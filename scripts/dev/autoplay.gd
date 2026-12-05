@@ -5977,9 +5977,18 @@ func _reels_fog() -> void:
 	save.map_pieces = SaveData.MAX_MAP_PIECES
 	save.flags[Secret.DOUGH_FLAG] = true
 	Bosses.debug_catch_all(GameState.db, save)
+	# Gölün Bekçisi en iyi dip takımını ister (yapı 4, fight.gear): yoksa "Çok iri!", hemen kopar, dalış görünmez.
+	var db := GameState.db
+	for id: String in ["rod_carp_3", "reel_master", "line_braid_pro"]:
+		if not id in save.owned:
+			save.owned.append(id)
+		Economy.equip(db, save, id, "bottom")
 	GameState.changed.emit()
+	main.call("_on_gear_changed")
 	(main.get("world_clock") as WorldClock).refresh(save)
 	await _reels_technique("bottom")
+	_check("reels: X: Bekçi'nin istediği takım kuşanıldı", ReelModel.missing_gear(
+			db.fish_by_id(Secret.KEEPER_ID)["fight"], _session().gear).is_empty())
 	_park_all()
 	var boat := _angler().pos2()
 	_set_shot(func() -> Dictionary: return _frame(Vector3(boat.x, 0.0, boat.y), _ease(1.2, 1.05, 6.0, _shot_t),
@@ -6298,6 +6307,8 @@ func _reels_boss() -> void:
 				_session().gear)), false)
 		return
 	boss.enabled = true
+	# Canavarın rütbe puanı sayılmaz: sonraki çekimler rütbe 9'da kalsın (efsaneviler rütbe 10'a çıkarmasın).
+	var xp := save.xp
 	_take("boss")
 	_mark("start")
 	var plan := {}
@@ -6344,6 +6355,8 @@ func _reels_boss() -> void:
 			and str(_session().last_catch.get("fish", "")) == "pier_king")
 	var shown := caught and await _reels_show("İskele Reisi", 2.6)
 	_check("reels: canavar: elde ve Efsanevi kart", shown)
+	save.xp = xp
+	GameState.changed.emit()
 	boss.enabled = false
 	await _wait(0.6)
 

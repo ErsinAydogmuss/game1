@@ -1493,13 +1493,13 @@
 				},
 				{
 					"id": "reis",
-					"beats": 5,
+					"beats": 6,
 					"src": "boss.show",
 					"offset": -4
 				},
 				{
 					"id": "harita",
-					"beats": 4,
+					"beats": 3,
 					"src": "map.open",
 					"offset": 0,
 					"crop": "panel:map"
@@ -1620,8 +1620,8 @@
 				"button": "ÜCRETSİZ İNDİR!"
 			},
 			"end_background": {
-				"src": "dusk.night",
-				"offset": 40
+				"src": "dusk.evening",
+				"offset": 0
 			},
 			"cover": {
 				"src": "moon.show",
@@ -1827,8 +1827,8 @@
 				{
 					"id": "besle",
 					"beats": 4,
-					"src": "cat.feed",
-					"offset": -6
+					"src": "cat.hungry",
+					"offset": -4
 				},
 				{
 					"id": "akvaryum",
