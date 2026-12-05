@@ -17,7 +17,7 @@ Her video için üç dosya var:
 
 1. `tanitim`: "Yayında!" duyurusu. Paylaştıktan sonra profilde **sabitle** (üç nokta → Profile sabitle).
 2. `p1_sir`: en güçlü merak kancası.
-3. `p2_altin`: kısa ve tatmin edici bir av (16 sn); tekrar izlenmeye en yatkın olan.
+3. `p2_altin`: kısa ve tatmin edici bir av (17 sn); tekrar izlenmeye en yatkın olan.
 4. `p3_canavar`: yeni özellik, bölge canavarları.
 5. `p5_yuva`: rahat, sevimli taraf (Tekir, akvaryum, kıyafet, fotoğraf).
 6. `p4_gece`: gece ve fırtınanın efsaneleri.
