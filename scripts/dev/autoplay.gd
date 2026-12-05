@@ -222,10 +222,10 @@ const REELS_V05_TAKES: Array[String] = ["dusk", "lantern", "moon", "storm", "bot
 ## Reels v1.0 (mağaza öncesi tanıtım filmi, --reels-set=v10; kurgu listesinde "tanitim" kesimi): v0.4'ün ve v0.5'in
 ## seçilmiş çekimleri (iskelede Nine ve Dede, altın sazan, spin, sinek, harita ve mersin; gün batımı, Ay Turnası,
 ## fırtına, şişe, haritanın parçaları, X, dev gölge, Gölün Bekçisi) ve Dalga 5'in yuvası: Tekir (mırlar, acıkır, yer),
-## akvaryum, balık kartından fotoğraf (polaroid), dolap (oğlan balıkçı, şapka, yelek). Gündüz çekimleri sabah;
-## gün batımı öğleden geceye.
+## akvaryum, balık kartından fotoğraf (polaroid), dolap (oğlan balıkçı, şapka, yelek); yapı 5'in bölge canavarı (iskele
+## koyunda İskele Reisi: belirir, iki dalış, tutulur, Efsanevi kart). Gündüz çekimleri sabah; gün batımı öğleden geceye.
 const REELS_V10_TAKES: Array[String] = ["dock", "gold", "spin", "fly", "legend", "cat", "aquarium", "photo", "wardrobe",
-		"dusk", "moon", "storm", "bottle", "pieces", "xmap", "fog", "keeper"]
+		"boss", "dusk", "moon", "storm", "bottle", "pieces", "xmap", "fog", "keeper"]
 ## Gün batımı: öğlenin saniyesinden (ışık sabit) başlar, saat karede REELS_DUSK_STEP oyun saniyesi ilerler (vaktin son
 ## dakikası DayLook'un karışımı: 30 fps'te ~1,3 sn; LakeScene LOOK_RATE ile kayar): öğleden akşama, akşamın sabit
 ## kısmı atlanır, akşamdan geceye. Gecenin saniyesi: v0.5'in gece çekimleri (vaktin son dakikasından uzak).
@@ -5313,6 +5313,8 @@ func _play_reels() -> void:
 				await _reels_photo()
 			"wardrobe":
 				await _reels_wardrobe()
+			"boss":
+				await _reels_boss()
 	_set_shot(Callable())
 	_check("reels: rütbe değişmedi (%d), kova dolmadı (%d/%d)" % [Rank.rank(db, save), save.bucket.size(),
 			Bucket.capacity(db, save)], Rank.rank(db, save) == start_rank and not Bucket.is_full(db, save))
@@ -6272,6 +6274,78 @@ func _reels_wardrobe() -> void:
 	main.call("_on_outfit_chosen", "hat_bucket")
 	main.call("_on_outfit_chosen", "vest_yellow")
 	await _wait(0.4)
+
+
+## İskele koyunun canavarı İskele Reisi (yapı 5): rütbe 9'un şamandıra takımı (karbon kamış, iri iğne, parlak şamandıra,
+## örgü misina, usta makara) canavarın istediğini karşılar; atışın zarı tutar (_boss_roll_next), şamandıranın yanında
+## altın halkalarla belirir (kamera şamandırayla belireceği yerin arasına bakar), dürter, dalar: VUR; çekişmede iki
+## dalış (oyuncu gibi bırakılır), tutulur, elde, Efsanevi kart "Göle bırak". Canavar yalnızca bu çekimde çıkar.
+func _reels_boss() -> void:
+	var db := GameState.db
+	var save := GameState.save
+	var spot := str(main.get("spot_id"))
+	var boss: BossPresenter = main.get("boss")
+	_set_shot(func() -> Dictionary: return _game_frame(0.9))
+	await _reels_go("dock_cove")
+	await _reels_technique("float")
+	await _wait_state(FishingSession.State.IDLE, 5.0)
+	# Öteki gölgeler uzağa; takım suya düşünce canavara ayrılır (BossPresenter: session.reserve), öteki balık yaklaşmaz.
+	_park_all()
+	_no_bites = false
+	var ready := Bosses.ready(db, save, spot, "dock_cove", "float", _session().gear)
+	if not ready:
+		_check("reels: canavar: İskele Reisi'nin şartları (eksik %s)" % str(Bosses.missing(db, "pier_king",
+				_session().gear)), false)
+		return
+	boss.enabled = true
+	_take("boss")
+	_mark("start")
+	var plan := {}
+	_set_shot(func() -> Dictionary:
+		var session := _session()
+		var me := _angler().global_position
+		if session.state == FishingSession.State.FIGHTING:
+			var p := session.fight_point()
+			var f := Vector3(p.x, 0.0, p.y)
+			return _frame(me.lerp(f, 0.5), clampf(me.distance_to(f) / 8.0, 0.8, 1.3), float(main.get("LINE_PITCH")))
+		if session.state in [FishingSession.State.WAITING, FishingSession.State.NIBBLING, FishingSession.State.BITING]:
+			var b := Vector3(session.bobber.x, 0.0, session.bobber.y)
+			var aim := b
+			var king := session.summoned()
+			if king != null:
+				aim = Vector3(king.pos.x, 0.0, king.pos.y)
+				plan.erase("rise")
+			elif plan.has("rise"):
+				var rise: Vector2 = plan["rise"]
+				aim = Vector3(rise.x, 0.0, rise.y)
+			return _frame(b.lerp(aim, 0.5), _ease(1.0, 0.72, 5.0, _shot_t), float(main.get("LINE_PITCH")))
+		return _game_frame(0.88))
+	await _wait(0.6)
+	_boss_roll_next(true)
+	var spot_at := _reels_spot(5.0, 0.0)
+	if spot_at.is_empty():
+		_check("reels: canavar: atılacak su", false)
+		boss.enabled = false
+		return
+	await _tap_world(spot_at[0])
+	if not await _wait_state(FishingSession.State.WAITING, 4.0):
+		_check("reels: canavar: atış", false)
+		boss.enabled = false
+		return
+	var point := Bosses.rise_point(db, spot, _session().angler, _session().bobber)
+	if point != Dice.NO_POINT:
+		plan["rise"] = point
+	var rose := await _wait_until(func() -> bool:
+		var king := _session().summoned()
+		return king != null and king.fish_id == "pier_king", BossPresenter.RISE_DELAY + 4.0)
+	var caught := rose and await _reels_bite("İskele Reisi", 6)
+	var dives := int(_marks.get("boss.dive", 0))
+	_check("reels: canavar: İskele Reisi belirir (%s), %d dalış, tutulur" % [rose, dives], caught and dives >= 1
+			and str(_session().last_catch.get("fish", "")) == "pier_king")
+	var shown := caught and await _reels_show("İskele Reisi", 2.6)
+	_check("reels: canavar: elde ve Efsanevi kart", shown)
+	boss.enabled = false
+	await _wait(0.6)
 
 
 ## Gölün Bekçisi'nin dev gölgesi sandalın yanından geçer (yalnızca görünüş, StoryFilm'in bitiş çekimi gibi: oturuma ve gölgelerin

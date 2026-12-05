@@ -13,7 +13,8 @@ kararmış kopyası; ortada 1000×1000 oyun kartı (kaydın ortasındaki kare; k
 çerçeve, gölge); kartın üstünde Luckiest Guy başlık (en çok 2 satır) ve Baloo 2 satır; kartın üst
 kenarında "Oyun içi görüntüler · geliştirme sürümü" (kesimin kendi notu: note). Son kart: logo, "YAKINDA APP
 STORE'DA", nabız gibi atan "TAKİP ET" (mağaza bağlantısı, rozet ya da indirme sözü yok); kesimin kendi son kartı
-end_card: {top, title, button} (v1.0 tanıtımı: "GOOGLE PLAY VE APP STORE'DA", "ÇOK YAKINDA!", "TAKİPTE KAL!").
+end_card: {top, title, button} (v1.0 tanıtımı ve Instagram kesimleri: "GOOGLE PLAY VE APP STORE'DA", "ŞİMDİ YAYINDA!",
+"ÜCRETSİZ İNDİR!"; yayından önce "ÇOK YAKINDA!", "TAKİPTE KAL!").
 
 Ses: oyunun sesleri (parçaların kendi sesi) + kesintisiz göl ortam sesi + müzik (oyun sesi
 geldikçe kısılır); müziksiz kopyada müzik yok. Hepsi -14 LUFS; tepe kodlamadan önce -1,5 dBTP, AAC'den

@@ -616,7 +616,12 @@
 					"offset": 0,
 					"crop": "panel:xmap",
 					"pad": 10,
-					"rect": [0.13, 0.16, 0.54, 0.565],
+					"rect": [
+						0.13,
+						0.16,
+						0.54,
+						0.565
+					],
 					"through_cut": true
 				},
 				{
@@ -1122,8 +1127,8 @@
 			"note": "Oyun içi görüntüler",
 			"end_card": {
 				"top": "GOOGLE PLAY VE APP STORE'DA",
-				"title": "ÇOK YAKINDA!",
-				"button": "TAKİPTE KAL!"
+				"title": "ŞİMDİ YAYINDA!",
+				"button": "ÜCRETSİZ İNDİR!"
 			},
 			"end_background": {
 				"src": "dock.outro",
@@ -1132,9 +1137,828 @@
 			"cover": {
 				"src": "keeper.rise",
 				"offset": 24,
-				"title": "ÇOK YAKINDA!",
+				"title": "ŞİMDİ YAYINDA!",
 				"sub": "Google Play ve App Store'da"
 			}
+		},
+		"p1_sir": {
+			"set": "v10",
+			"frames": 738,
+			"end": 34,
+			"ambience": [
+				{
+					"at": 0,
+					"name": "night"
+				}
+			],
+			"note": "Oyun içi görüntüler",
+			"end_card": {
+				"top": "GOOGLE PLAY VE APP STORE'DA",
+				"title": "ŞİMDİ YAYINDA!",
+				"button": "ÜCRETSİZ İNDİR!"
+			},
+			"end_background": {
+				"src": "fog.gone",
+				"offset": 0
+			},
+			"cover": {
+				"src": "keeper.rise",
+				"offset": 24,
+				"title": "GÖLÜN SIRRI"
+			},
+			"shots": [
+				{
+					"id": "golge",
+					"beats": 6,
+					"src": "fog.ghost",
+					"offset": 20
+				},
+				{
+					"id": "sise",
+					"beats": 4,
+					"src": "bottle.tap",
+					"offset": -56
+				},
+				{
+					"id": "mektup",
+					"beats": 5,
+					"src": "bottle.letter",
+					"offset": -2,
+					"crop": "panel:letter",
+					"pad": 16
+				},
+				{
+					"id": "parcalar",
+					"beats": 5,
+					"src": "pieces.open",
+					"offset": 24,
+					"crop": "panel:pieces",
+					"pad": 16
+				},
+				{
+					"id": "harita",
+					"beats": 4,
+					"src": "xmap.open",
+					"offset": 0,
+					"crop": "panel:xmap",
+					"pad": 10,
+					"rect": [
+						0.13,
+						0.16,
+						0.54,
+						0.565
+					],
+					"through_cut": true
+				},
+				{
+					"id": "bekci",
+					"beats": 6,
+					"src": "keeper.rise",
+					"offset": -20
+				},
+				{
+					"id": "dalis",
+					"beats": 4,
+					"src": "keeper.dive_warn",
+					"offset": -10
+				}
+			],
+			"captions": [
+				{
+					"from": 0,
+					"to": 6,
+					"title": "DEDE ONU ÖMRÜNDE|BİR KEZ GÖRDÜ…"
+				},
+				{
+					"from": 6,
+					"to": 10,
+					"title": "SAZLIKTA BİR ŞİŞE…"
+				},
+				{
+					"from": 10,
+					"to": 15,
+					"title": "İÇİNDE ESKİ BİR MEKTUP",
+					"sub": "Yıllar önce yazılmış"
+				},
+				{
+					"from": 15,
+					"to": 20,
+					"title": "4 PARÇALIK HARİTA",
+					"sub": "Dede'nin altın isteklerinde"
+				},
+				{
+					"from": 20,
+					"to": 24,
+					"title": "X İŞARETLİ YER",
+					"sub": "Derin orta, sisli bir gece"
+				},
+				{
+					"from": 24,
+					"to": 30,
+					"title": "GÖLÜN BEKÇİSİ!",
+					"sub": "Göle iyi bakana görünürmüş"
+				},
+				{
+					"from": 30,
+					"to": 34,
+					"title": "SEN ONU|GÖREBİLECEK MİSİN?"
+				}
+			],
+			"music": [
+				{
+					"at": 0,
+					"beats": 6,
+					"chord": "Em9",
+					"style": "mist"
+				},
+				{
+					"at": 6,
+					"beats": 4,
+					"chord": "Cmaj7",
+					"style": "drift"
+				},
+				{
+					"at": 10,
+					"beats": 5,
+					"chord": "Am7",
+					"style": "drift"
+				},
+				{
+					"at": 15,
+					"beats": 5,
+					"chord": "Am7",
+					"style": "build"
+				},
+				{
+					"at": 20,
+					"beats": 4,
+					"chord": "B7",
+					"style": "tension"
+				},
+				{
+					"at": 24,
+					"beats": 6,
+					"chord": "Em",
+					"style": "awe"
+				},
+				{
+					"at": 30,
+					"beats": 4,
+					"chord": "B7",
+					"style": "tension"
+				},
+				{
+					"at": 34,
+					"beats": 7,
+					"chord": "Em9",
+					"style": "outro"
+				}
+			]
+		},
+		"p2_altin": {
+			"set": "v10",
+			"frames": 504,
+			"end": 21,
+			"ambience": [
+				{
+					"at": 0,
+					"name": "lake"
+				}
+			],
+			"note": "Oyun içi görüntüler",
+			"end_card": {
+				"top": "GOOGLE PLAY VE APP STORE'DA",
+				"title": "ŞİMDİ YAYINDA!",
+				"button": "ÜCRETSİZ İNDİR!"
+			},
+			"end_background": {
+				"src": "dock.outro",
+				"offset": 20
+			},
+			"cover": {
+				"src": "gold.show",
+				"offset": 24,
+				"title": "PARLAYAN GÖLGE"
+			},
+			"shots": [
+				{
+					"id": "yaklas",
+					"beats": 5,
+					"src": "gold.nibbling",
+					"offset": -100
+				},
+				{
+					"id": "durt",
+					"beats": 4,
+					"src": "gold.nibbling",
+					"offset": -4
+				},
+				{
+					"id": "vur",
+					"beats": 2,
+					"src": "gold.biting",
+					"offset": -4
+				},
+				{
+					"id": "cekis",
+					"beats": 5,
+					"src": "gold.burst",
+					"offset": -14
+				},
+				{
+					"id": "altin",
+					"beats": 5,
+					"src": "gold.show",
+					"offset": -4
+				}
+			],
+			"captions": [
+				{
+					"from": 0,
+					"to": 5,
+					"title": "BU GÖLGE|NEDEN PARLIYOR?"
+				},
+				{
+					"from": 5,
+					"to": 9,
+					"title": "ŞAMANDIRA OYNUYOR…",
+					"sub": "Sabret, daha değil!"
+				},
+				{
+					"from": 9,
+					"to": 16,
+					"title": "VUR VE ÇEK!",
+					"sub": "Çırpınınca bırak, yoksa misina kopar"
+				},
+				{
+					"from": 16,
+					"to": 21,
+					"title": "DESTANSI|ALTIN SAZAN!"
+				}
+			],
+			"music": [
+				{
+					"at": 0,
+					"beats": 5,
+					"chord": "Em9",
+					"style": "mist"
+				},
+				{
+					"at": 5,
+					"beats": 4,
+					"chord": "B7",
+					"style": "tension"
+				},
+				{
+					"at": 9,
+					"beats": 2,
+					"chord": "C",
+					"style": "hit"
+				},
+				{
+					"at": 11,
+					"beats": 5,
+					"chord": "Em",
+					"style": "groove"
+				},
+				{
+					"at": 16,
+					"beats": 5,
+					"chord": "G",
+					"style": "hit"
+				},
+				{
+					"at": 21,
+					"beats": 7,
+					"chord": "Cmaj7",
+					"style": "outro"
+				}
+			]
+		},
+		"p3_canavar": {
+			"set": "v10",
+			"frames": 666,
+			"end": 30,
+			"ambience": [
+				{
+					"at": 0,
+					"name": "lake"
+				}
+			],
+			"note": "Oyun içi görüntüler",
+			"end_card": {
+				"top": "GOOGLE PLAY VE APP STORE'DA",
+				"title": "ŞİMDİ YAYINDA!",
+				"button": "ÜCRETSİZ İNDİR!"
+			},
+			"end_background": {
+				"src": "dock.outro",
+				"offset": 20
+			},
+			"cover": {
+				"src": "boss.show",
+				"offset": 20,
+				"title": "İSKELE REİSİ"
+			},
+			"shots": [
+				{
+					"id": "belir",
+					"beats": 6,
+					"src": "boss.rise",
+					"offset": -6
+				},
+				{
+					"id": "yaklas",
+					"beats": 4,
+					"src": "boss.nibbling",
+					"offset": -20
+				},
+				{
+					"id": "vur",
+					"beats": 2,
+					"src": "boss.biting",
+					"offset": -4
+				},
+				{
+					"id": "dalis",
+					"beats": 5,
+					"src": "boss.dive_warn",
+					"offset": -14
+				},
+				{
+					"id": "ikinci",
+					"beats": 4,
+					"src": "boss.dive@2",
+					"offset": -30
+				},
+				{
+					"id": "reis",
+					"beats": 5,
+					"src": "boss.show",
+					"offset": -4
+				},
+				{
+					"id": "harita",
+					"beats": 4,
+					"src": "map.open",
+					"offset": 0,
+					"crop": "panel:map"
+				}
+			],
+			"captions": [
+				{
+					"from": 0,
+					"to": 6,
+					"title": "İSKELENİN ALTINDA|BİR ŞEY YAŞIYOR…"
+				},
+				{
+					"from": 6,
+					"to": 12,
+					"title": "ÇOCUK BOYUNDA|BİR SAZAN!"
+				},
+				{
+					"from": 12,
+					"to": 17,
+					"title": "DALINCA BIRAK!",
+					"sub": "Yoksa misina kopar"
+				},
+				{
+					"from": 17,
+					"to": 21,
+					"title": "BİR DAHA DALDI!"
+				},
+				{
+					"from": 21,
+					"to": 26,
+					"title": "İSKELE REİSİ!",
+					"sub": "Efsanevi bölge canavarı"
+				},
+				{
+					"from": 26,
+					"to": 30,
+					"title": "6 BÖLGE, 6 CANAVAR",
+					"sub": "Hepsini yenebilir misin?"
+				}
+			],
+			"music": [
+				{
+					"at": 0,
+					"beats": 6,
+					"chord": "Em9",
+					"style": "mist"
+				},
+				{
+					"at": 6,
+					"beats": 4,
+					"chord": "B7",
+					"style": "tension"
+				},
+				{
+					"at": 10,
+					"beats": 2,
+					"chord": "C",
+					"style": "hit"
+				},
+				{
+					"at": 12,
+					"beats": 5,
+					"chord": "Em",
+					"style": "groove"
+				},
+				{
+					"at": 17,
+					"beats": 4,
+					"chord": "B7",
+					"style": "tension"
+				},
+				{
+					"at": 21,
+					"beats": 5,
+					"chord": "G",
+					"style": "hit"
+				},
+				{
+					"at": 26,
+					"beats": 4,
+					"chord": "D",
+					"style": "rise"
+				},
+				{
+					"at": 30,
+					"beats": 7,
+					"chord": "Em9",
+					"style": "outro"
+				}
+			]
+		},
+		"p4_gece": {
+			"set": "v10",
+			"frames": 738,
+			"end": 34,
+			"ambience": [
+				{
+					"at": 0,
+					"name": "lake"
+				},
+				{
+					"at": 5,
+					"name": "night"
+				},
+				{
+					"at": 20,
+					"name": "rain"
+				},
+				{
+					"at": 34,
+					"name": "night"
+				}
+			],
+			"note": "Oyun içi görüntüler",
+			"end_card": {
+				"top": "GOOGLE PLAY VE APP STORE'DA",
+				"title": "ŞİMDİ YAYINDA!",
+				"button": "ÜCRETSİZ İNDİR!"
+			},
+			"end_background": {
+				"src": "dusk.night",
+				"offset": 40
+			},
+			"cover": {
+				"src": "moon.show",
+				"offset": 16,
+				"title": "GECENİN EFSANELERİ"
+			},
+			"shots": [
+				{
+					"id": "aksam",
+					"beats": 7,
+					"src": "dusk.fall",
+					"offset": -10
+				},
+				{
+					"id": "isik",
+					"beats": 4,
+					"src": "moon.nibbling",
+					"offset": -76
+				},
+				{
+					"id": "vur",
+					"beats": 2,
+					"src": "moon.biting",
+					"offset": -6
+				},
+				{
+					"id": "sicra",
+					"beats": 3,
+					"src": "moon.jump",
+					"offset": -14
+				},
+				{
+					"id": "ay",
+					"beats": 4,
+					"src": "moon.show",
+					"offset": -4
+				},
+				{
+					"id": "firtina",
+					"beats": 3,
+					"src": "storm.flash",
+					"offset": -4
+				},
+				{
+					"id": "dev",
+					"beats": 4,
+					"src": "storm.swim",
+					"offset": 12
+				},
+				{
+					"id": "kosu",
+					"beats": 3,
+					"src": "storm.biting",
+					"offset": 2
+				},
+				{
+					"id": "kocabas",
+					"beats": 4,
+					"src": "storm.show",
+					"offset": -4
+				}
+			],
+			"captions": [
+				{
+					"from": 0,
+					"to": 7,
+					"title": "GÜNEŞ BATINCA|GÖL DEĞİŞİR…"
+				},
+				{
+					"from": 7,
+					"to": 11,
+					"title": "KARANLIKTA|BİR IŞIK…"
+				},
+				{
+					"from": 11,
+					"to": 16,
+					"title": "SUDAN FIRLADI!"
+				},
+				{
+					"from": 16,
+					"to": 20,
+					"title": "AY TURNASI!",
+					"sub": "Yalnızca gece çıkar"
+				},
+				{
+					"from": 20,
+					"to": 24,
+					"title": "FIRTINA KOPUNCA…"
+				},
+				{
+					"from": 24,
+					"to": 30,
+					"title": "DİPTEN BİR DEV|YÜKSELİR…"
+				},
+				{
+					"from": 30,
+					"to": 34,
+					"title": "KOCABAŞ!",
+					"sub": "Fırtınanın efsanesi"
+				}
+			],
+			"music": [
+				{
+					"at": 0,
+					"beats": 7,
+					"chord": "Cmaj7",
+					"style": "intro"
+				},
+				{
+					"at": 7,
+					"beats": 4,
+					"chord": "Em9",
+					"style": "night"
+				},
+				{
+					"at": 11,
+					"beats": 2,
+					"chord": "Am7",
+					"style": "tension"
+				},
+				{
+					"at": 13,
+					"beats": 3,
+					"chord": "C",
+					"style": "hit"
+				},
+				{
+					"at": 16,
+					"beats": 4,
+					"chord": "G",
+					"style": "groove"
+				},
+				{
+					"at": 20,
+					"beats": 7,
+					"chord": "Em",
+					"style": "storm"
+				},
+				{
+					"at": 27,
+					"beats": 3,
+					"chord": "Cmaj7",
+					"style": "storm"
+				},
+				{
+					"at": 30,
+					"beats": 4,
+					"chord": "G",
+					"style": "hit"
+				},
+				{
+					"at": 34,
+					"beats": 7,
+					"chord": "Em9",
+					"style": "outro"
+				}
+			]
+		},
+		"p5_yuva": {
+			"set": "v10",
+			"frames": 738,
+			"end": 34,
+			"ambience": [
+				{
+					"at": 0,
+					"name": "lake"
+				}
+			],
+			"note": "Oyun içi görüntüler",
+			"end_card": {
+				"top": "GOOGLE PLAY VE APP STORE'DA",
+				"title": "ŞİMDİ YAYINDA!",
+				"button": "ÜCRETSİZ İNDİR!"
+			},
+			"end_background": {
+				"src": "dock.outro",
+				"offset": 20
+			},
+			"cover": {
+				"src": "cat.purr",
+				"offset": 10,
+				"title": "TEKİR SENİ BEKLİYOR"
+			},
+			"shots": [
+				{
+					"id": "nine",
+					"beats": 3,
+					"src": "dock.nine",
+					"offset": -20
+				},
+				{
+					"id": "dede",
+					"beats": 3,
+					"src": "dock.dede",
+					"offset": -14
+				},
+				{
+					"id": "tekir",
+					"beats": 5,
+					"src": "cat.tap",
+					"offset": -10
+				},
+				{
+					"id": "besle",
+					"beats": 4,
+					"src": "cat.feed",
+					"offset": -6
+				},
+				{
+					"id": "akvaryum",
+					"beats": 5,
+					"src": "aquarium.open",
+					"offset": 0,
+					"crop": "panel:tank",
+					"pad": 12
+				},
+				{
+					"id": "dolap",
+					"beats": 2,
+					"src": "wardrobe.hat",
+					"offset": -6,
+					"crop": "panel:wardrobe",
+					"pad": 12
+				},
+				{
+					"id": "giyindi",
+					"beats": 3,
+					"src": "wardrobe.worn",
+					"offset": 2
+				},
+				{
+					"id": "foto",
+					"beats": 4,
+					"src": "photo.frame",
+					"offset": -10
+				},
+				{
+					"id": "huzur",
+					"beats": 5,
+					"src": "dock.outro",
+					"offset": 10
+				}
+			],
+			"captions": [
+				{
+					"from": 0,
+					"to": 6,
+					"title": "BU YAZ GÖL KÖYÜNDESİN",
+					"sub": "Dede ve Nine seni bekliyor"
+				},
+				{
+					"from": 6,
+					"to": 11,
+					"title": "TEKİR MIRLIYOR!",
+					"sub": "Dokun, sev, besle"
+				},
+				{
+					"from": 11,
+					"to": 15,
+					"title": "ACIKTI!",
+					"sub": "Kovadan bir balık yeter"
+				},
+				{
+					"from": 15,
+					"to": 20,
+					"title": "KENDİ AKVARYUMUN",
+					"sub": "Her türün en irisi yüzer"
+				},
+				{
+					"from": 20,
+					"to": 25,
+					"title": "BALIKÇINI GİYDİR",
+					"sub": "Şapka, yelek, olta"
+				},
+				{
+					"from": 25,
+					"to": 29,
+					"title": "FOTOĞRAF ÇEK!",
+					"sub": "En güzel avın albümünde"
+				},
+				{
+					"from": 29,
+					"to": 34,
+					"title": "HUZURLU BİR GÖL…",
+					"sub": "Ama derinlerde bir sır var"
+				}
+			],
+			"music": [
+				{
+					"at": 0,
+					"beats": 6,
+					"chord": "Cmaj7",
+					"style": "intro"
+				},
+				{
+					"at": 6,
+					"beats": 5,
+					"chord": "G",
+					"style": "groove"
+				},
+				{
+					"at": 11,
+					"beats": 4,
+					"chord": "D",
+					"style": "groove"
+				},
+				{
+					"at": 15,
+					"beats": 5,
+					"chord": "Em",
+					"style": "groove"
+				},
+				{
+					"at": 20,
+					"beats": 5,
+					"chord": "C",
+					"style": "montage"
+				},
+				{
+					"at": 25,
+					"beats": 4,
+					"chord": "G",
+					"style": "montage"
+				},
+				{
+					"at": 29,
+					"beats": 5,
+					"chord": "Em9",
+					"style": "mist"
+				},
+				{
+					"at": 34,
+					"beats": 7,
+					"chord": "Cmaj7",
+					"style": "outro"
+				}
+			]
 		}
 	},
 	"end_background": {
