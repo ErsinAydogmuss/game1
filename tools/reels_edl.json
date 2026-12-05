@@ -1,5 +1,5 @@
 {
-	"_note": "Reels reklamının kurgu listesi (tools/reels_ad.py ve tools/reels_music.py okur). Zaman vuruşla (bpm, beat_frames): 100 BPM'de bir vuruş tam 18 kare (30 fps, 0,6 sn). cuts: kesimler; adı çıktı dosyasının adıdır (45 → olta_reels_45.mp4). Okunsun diye: tek satırlık başlık en az 4 vuruş, başlık ve alt satır 4–5 vuruş, iki satırlık yazı 6 vuruş ekranda. shots: sırayla parçalar; src kaydın günlüğündeki işaret (REELS MARK <kare> <çekim>.<olay>; ad@last sonuncusu, ad@2 ikincisi), offset işaretten kaç kare önce/sonra başlar, beats uzunluk. crop: center (kaydın ortasındaki kare: yükseklik kadar genişlik; dx/dy kaydırma, zoom < 1 daha dar kare, aspect > 1 geniş dikdörtgen: uzun sözlü balık kartı gibi ortadaki kareden taşan arayüz; karta sığdırılır, boşluğu aynı görüntünün bulanığı doldurur) ya da panel:<ad> (REELS PANEL satırındaki dikdörtgen, pad payıyla; rect [x, y, w, h] o dikdörtgenin 0–1 arası bir parçası). through_cut: parça bilerek bir kesimden geçer (harita kararmayla biter). captions: from/to vuruş (bir yazı birkaç parçanın üstünde ya da bir parçanın ortasında değişebilir), title (Luckiest Guy; | satır böler), sub (Baloo 2). music: bölüm başına akor ve tarz (reels_music.py). end: son kartın başladığı vuruş; end_background son kartın arkasındaki görüntü, cover kapağın karesi (kesimin kendi end_background'u ve cover'ı olabilir: cover'da title kapağın yazısı, dosyası olta_reels_<kesim>_kapak.jpg). set: kesimin çekim takımı (yoksa v04; v05: --reels-set=v05 kaydı); --cut all kaydın takımının kesimlerini keser. ambience: ortam sesinin bölümleri [{at, name}] (vuruş; göl lake, gece night, yağmur rain; yoksa göl).",
+	"_note": "Reels reklamının kurgu listesi (tools/reels_ad.py ve tools/reels_music.py okur). Zaman vuruşla (bpm, beat_frames): 100 BPM'de bir vuruş tam 18 kare (30 fps, 0,6 sn). cuts: kesimler; adı çıktı dosyasının adıdır (45 → olta_reels_45.mp4). Okunsun diye: tek satırlık başlık en az 4 vuruş, başlık ve alt satır 4–5 vuruş, iki satırlık yazı 6 vuruş ekranda. shots: sırayla parçalar; src kaydın günlüğündeki işaret (REELS MARK <kare> <çekim>.<olay>; ad@last sonuncusu, ad@2 ikincisi), offset işaretten kaç kare önce/sonra başlar, beats uzunluk. crop: center (kaydın ortasındaki kare: yükseklik kadar genişlik; dx/dy kaydırma, zoom < 1 daha dar kare, aspect > 1 geniş dikdörtgen: uzun sözlü balık kartı gibi ortadaki kareden taşan arayüz; karta sığdırılır, boşluğu aynı görüntünün bulanığı doldurur) ya da panel:<ad> (REELS PANEL satırındaki dikdörtgen, pad payıyla; rect [x, y, w, h] o dikdörtgenin 0–1 arası bir parçası). through_cut: parça bilerek bir kesimden geçer (harita kararmayla biter). captions: from/to vuruş (bir yazı birkaç parçanın üstünde ya da bir parçanın ortasında değişebilir), title (Luckiest Guy; | satır böler), sub (Baloo 2). music: bölüm başına akor ve tarz (reels_music.py). end: son kartın başladığı vuruş; end_background son kartın arkasındaki görüntü, cover kapağın karesi (kesimin kendi end_background'u ve cover'ı olabilir: cover'da title kapağın yazısı, dosyası olta_reels_<kesim>_kapak.jpg). set: kesimin çekim takımı (yoksa v04; v05: --reels-set=v05 kaydı); --cut all kaydın takımının kesimlerini keser. ambience: ortam sesinin bölümleri [{at, name}] (vuruş; göl lake, gece night, yağmur rain; yoksa göl). mix: müzikli kopyanın ses dengesi, dB: music_db müziğin kazancı, duck_db oyun sesi gelince en çok kısılması, ambience_db ortam sesinin RMS'i (yoksa -6, 9, -30: müzik oyunun seslerinin altında; Instagram kesimlerinde 0, 4, -40: müzik önde; müziksiz kopya değişmez).",
 	"fps": 30,
 	"bpm": 100,
 	"beat_frames": 18,
@@ -748,6 +748,7 @@
 			"set": "v10",
 			"frames": 1476,
 			"end": 74,
+			"mix": {"music_db": 0.0, "duck_db": 4.0, "ambience_db": -40.0},
 			"shots": [
 				{
 					"id": "golge",
@@ -999,7 +1000,7 @@
 					"at": 0,
 					"beats": 5,
 					"chord": "Em9",
-					"style": "mist"
+					"style": "drift"
 				},
 				{
 					"at": 5,
@@ -1047,7 +1048,8 @@
 					"at": 39,
 					"beats": 6,
 					"chord": "Em",
-					"style": "storm"
+					"style": "storm",
+					"lead": true
 				},
 				{
 					"at": 45,
@@ -1071,7 +1073,8 @@
 					"at": 57,
 					"beats": 4,
 					"chord": "C",
-					"style": "montage"
+					"style": "montage",
+					"lead": true
 				},
 				{
 					"at": 61,
@@ -1089,7 +1092,8 @@
 					"at": 70,
 					"beats": 4,
 					"chord": "B7",
-					"style": "tension"
+					"style": "tension",
+					"lead": true
 				},
 				{
 					"at": 74,
@@ -1145,6 +1149,7 @@
 			"set": "v10",
 			"frames": 738,
 			"end": 34,
+			"mix": {"music_db": 0.0, "duck_db": 4.0, "ambience_db": -40.0},
 			"ambience": [
 				{
 					"at": 0,
@@ -1269,7 +1274,7 @@
 					"at": 0,
 					"beats": 6,
 					"chord": "Em9",
-					"style": "mist"
+					"style": "night"
 				},
 				{
 					"at": 6,
@@ -1293,7 +1298,8 @@
 					"at": 20,
 					"beats": 4,
 					"chord": "B7",
-					"style": "tension"
+					"style": "tension",
+					"lead": true
 				},
 				{
 					"at": 24,
@@ -1305,7 +1311,8 @@
 					"at": 30,
 					"beats": 4,
 					"chord": "B7",
-					"style": "tension"
+					"style": "tension",
+					"lead": true
 				},
 				{
 					"at": 34,
@@ -1319,6 +1326,7 @@
 			"set": "v10",
 			"frames": 504,
 			"end": 21,
+			"mix": {"music_db": 0.0, "duck_db": 4.0, "ambience_db": -40.0},
 			"ambience": [
 				{
 					"at": 0,
@@ -1401,13 +1409,14 @@
 					"at": 0,
 					"beats": 5,
 					"chord": "Em9",
-					"style": "mist"
+					"style": "drift"
 				},
 				{
 					"at": 5,
 					"beats": 4,
 					"chord": "B7",
-					"style": "tension"
+					"style": "tension",
+					"lead": true
 				},
 				{
 					"at": 9,
@@ -1439,6 +1448,7 @@
 			"set": "v10",
 			"frames": 666,
 			"end": 30,
+			"mix": {"music_db": 0.0, "duck_db": 4.0, "ambience_db": -40.0},
 			"ambience": [
 				{
 					"at": 0,
@@ -1545,13 +1555,14 @@
 					"at": 0,
 					"beats": 6,
 					"chord": "Em9",
-					"style": "mist"
+					"style": "drift"
 				},
 				{
 					"at": 6,
 					"beats": 4,
 					"chord": "B7",
-					"style": "tension"
+					"style": "tension",
+					"lead": true
 				},
 				{
 					"at": 10,
@@ -1569,7 +1580,8 @@
 					"at": 17,
 					"beats": 4,
 					"chord": "B7",
-					"style": "tension"
+					"style": "tension",
+					"lead": true
 				},
 				{
 					"at": 21,
@@ -1595,6 +1607,7 @@
 			"set": "v10",
 			"frames": 738,
 			"end": 34,
+			"mix": {"music_db": 0.0, "duck_db": 4.0, "ambience_db": -40.0},
 			"ambience": [
 				{
 					"at": 0,
@@ -1740,7 +1753,8 @@
 					"at": 11,
 					"beats": 2,
 					"chord": "Am7",
-					"style": "tension"
+					"style": "tension",
+					"lead": true
 				},
 				{
 					"at": 13,
@@ -1758,13 +1772,15 @@
 					"at": 20,
 					"beats": 7,
 					"chord": "Em",
-					"style": "storm"
+					"style": "storm",
+					"lead": true
 				},
 				{
 					"at": 27,
 					"beats": 3,
 					"chord": "Cmaj7",
-					"style": "storm"
+					"style": "storm",
+					"lead": true
 				},
 				{
 					"at": 30,
@@ -1784,6 +1800,7 @@
 			"set": "v10",
 			"frames": 738,
 			"end": 34,
+			"mix": {"music_db": 0.0, "duck_db": 4.0, "ambience_db": -40.0},
 			"ambience": [
 				{
 					"at": 0,
@@ -1938,19 +1955,21 @@
 					"at": 20,
 					"beats": 5,
 					"chord": "C",
-					"style": "montage"
+					"style": "montage",
+					"lead": true
 				},
 				{
 					"at": 25,
 					"beats": 4,
 					"chord": "G",
-					"style": "montage"
+					"style": "montage",
+					"lead": true
 				},
 				{
 					"at": 29,
 					"beats": 5,
 					"chord": "Em9",
-					"style": "mist"
+					"style": "drift"
 				},
 				{
 					"at": 34,

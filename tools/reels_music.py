@@ -11,7 +11,8 @@ oyunun vakit müzikleriyle ortak).
 v0.5'in kesimleri (gece ve sır) için gizemli tarzlar: mist (sisli gece: koyu pad, alçak uğultu, kalp atışı, seyrek
 çan), drift (kutu müziği gibi kalimba arpeji ve kalp atışı), night (gece: kalimba ezgisi, ateşböceği gibi çelesta
 pırıltıları), storm (fırtına: titreyen pad, timpani gümbürtüsü), awe (masalsı belirme: bakır, zil ve timpani, sonra
-pad ve çan; davulsuz). Eski kesimler bu tarzları kullanmaz: müzikleri bit bit aynı.
+pad ve çan; davulsuz). Eski kesimler bu tarzları kullanmaz: müzikleri bit bit aynı. Instagram kesimlerinde
+bölümün "lead"i (true) üstüne marimba ezgisi ekler: gerilim ve montaj telefon hoparlöründe de duyulsun.
 
 Kullanım:  python3 -I tools/reels_music.py --out /mutlak/klasör [--cut <kesim>|all] [--edl liste.json]
 Çıktı:     kurgu listesindeki her kesim için music_<kesim>.wav (kesimin süresi kadar: 45,00 ve 15,00 sn);
@@ -269,6 +270,22 @@ def section(m, cue, seed):
         for k, note in enumerate([81, 79, 76, 74, 76, 78]):
             m.add(celesta(note, seed + k, 1.0, 0.9), at(k * 0.5), 0.2, pan=0.3, rev=0.7)
         m.add(riser(1.5, seed + 5), at(beats - 1.5), 0.35, rev=0.3, humanize=False)
+    if cue.get("lead"):
+        _lead(m, start, beats, chord, seed)
+
+
+def _lead(m, start, beats, chord, seed):
+    """Bölümün üstüne ezgi (bölümün "lead"i; Instagram kesimleri): sekizlik marimba ostinatosu ve iki vuruşta bir tel
+    notası. Gerilim ve montaj gibi bas ve davuldan oluşan bölümler telefon hoparlöründe susmuş gibi duyulmasın diye
+    (300 Hz üstü); lead'siz bölüm bit bit aynı."""
+    up = arp_notes(chord, 24, 8)
+    order = [0, 2, 4, 2, 1, 3, 5, 3]
+    for k in range(int(beats * 2)):
+        m.add(marimba(up[order[k % len(order)]], seed + 500 + k), start + b2n(k * 0.5),
+              0.34 if k % 2 == 0 else 0.26, pan=-0.3 if k % 4 < 2 else 0.3, rev=0.25)
+    for b in range(0, int(np.ceil(beats - 1e-6)), 2):
+        m.add(pluck(up[(4 + b // 2) % len(up)] + 12, 0.9, seed + 600 + b), start + b2n(b + 0.5), 0.3, pan=0.3,
+              rev=0.4)
 
 
 def _heartbeat(m, start, beats, first):

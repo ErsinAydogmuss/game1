@@ -17,7 +17,8 @@ end_card: {top, title, button} (v1.0 tanıtımı ve Instagram kesimleri: "GOOGLE
 "ÜCRETSİZ İNDİR!"; yayından önce "ÇOK YAKINDA!", "TAKİPTE KAL!").
 
 Ses: oyunun sesleri (parçaların kendi sesi) + kesintisiz göl ortam sesi + müzik (oyun sesi
-geldikçe kısılır); müziksiz kopyada müzik yok. Hepsi -14 LUFS; tepe kodlamadan önce -1,5 dBTP, AAC'den
+geldikçe kısılır); müziksiz kopyada müzik yok. Müzikli kopyanın dengesi kesimin mix'i (MIX_DEFAULT: müzik
+oyunun seslerinin altında; Instagram kesimlerinde müzik önde, ortam sesi hafif). Hepsi -14 LUFS; tepe kodlamadan önce -1,5 dBTP, AAC'den
 sonra en çok -1 dBTP (ölçülür). Oyun seslerinin tepeleri yüksek olduğu için loudnorm genellikle dinamik
 modda çalışır (kısa süreli ses düzeyi hedefe çekilir; mod günlüğe yazılır).
 
@@ -60,6 +61,9 @@ DISPLAY_FONT = os.path.join(ROOT, "assets", "fonts", "LuckiestGuy-Regular.ttf")
 BODY_FONT = os.path.join(ROOT, "assets", "fonts", "Baloo2-Variable.ttf")
 LOGO = os.path.join(ROOT, "assets", "ui", "art", "logo.png")
 AMBIENCE_DIR = os.path.join(ROOT, "assets", "audio", "ambience")
+# Müzikli kopyanın ses dengesi (kesimin "mix"i yoksa): müzik -6 dB ve oyun sesi gelince 9 dB'ye kadar kısılır,
+# ortam sesi -30 dB RMS. Müziksiz kopyada ortam sesi hep -30 dB.
+MIX_DEFAULT = {"music_db": -6.0, "duck_db": 9.0, "ambience_db": -30.0}
 DEFAULT_COVER = {"src": "legend.show", "offset": 12, "title": "EFSANEVİ MERSİN!"}
 DEFAULT_END_CARD = {"title": "YAKINDA APP STORE'DA", "button": "TAKİP ET"}
 
@@ -700,8 +704,11 @@ def mixes(cut, shots, avi_audio, music_dir, tmp):
     tail = np.ones(n)
     tail[end:] = np.linspace(1.0, 0.15, n - end)
     sfx *= tail[:, None]
-    # Müzik oyunun seslerinin altında (şamandıranın plop'u, makara, buluntu ezgisi önde duyulsun).
-    music = duck(music, sfx) * 10 ** (-6.0 / 20.0)
+    # Müzik oyunun seslerinin altında (şamandıranın plop'u, makara, buluntu ezgisi önde duyulsun); kesimin mix'i
+    # müziği öne alabilir, ortam sesini kısabilir (yalnızca müzikli kopyada).
+    mix_spec = dict(MIX_DEFAULT, **spec.get("mix", {}))
+    music = duck(music, sfx, mix_spec["duck_db"]) * 10 ** (mix_spec["music_db"] / 20.0)
+    amb_music = amb * 10 ** ((mix_spec["ambience_db"] - MIX_DEFAULT["ambience_db"]) / 20.0)
 
     def db(x):
         return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
@@ -710,9 +717,9 @@ def mixes(cut, shots, avi_audio, music_dir, tmp):
     for s in shots:
         a, b = s["at"] * SPF, (s["at"] + s["frames"]) * SPF
         print("    ses %-9s oyun %6.1f dB  müzik %6.1f dB  ortam %6.1f dB" % (s["id"], db(sfx[a:b]), db(music[a:b]),
-                                                                         db(amb[a:b])))
+                                                                         db(amb_music[a:b])))
     out = {}
-    for name, mix in (("music", sfx + amb + music), ("dry", sfx + amb)):
+    for name, mix in (("music", sfx + amb_music + music), ("dry", sfx + amb)):
         raw = os.path.join(tmp, "%s_%s_raw.wav" % (cut, name))
         write_wav(raw, mix / max(1.0, np.max(np.abs(mix)) / 0.98))
         final = os.path.join(tmp, "%s_%s.wav" % (cut, name))
