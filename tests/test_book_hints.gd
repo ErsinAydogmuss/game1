@@ -147,3 +147,15 @@ func test_ice_lake_page() -> void:
 	Records.add(save.records, "white_beard", 130, 5, 0)
 	assert_eq(ZonePanel.boss_text(db, save, IceLake.ID, "ice"), tr("UI_ZONE_BOSS_DONE") % tr("FISH_white_beard"),
 			"tutulunca yenildi")
+
+
+## Buzdayken defterde ana gölün sayfası: oranlar oyunun ana göle dönünce seçeceği teknikle (elindeki buz tekniğiyle
+## ana gölde balık gelmez: hepsi %0 görünürdü).
+func test_main_lake_page_from_ice() -> void:
+	var db := content()
+	var save := SaveData.create_new(7)
+	save.technique = ContentDB.ICE
+	var home := ZonePanel.technique_for(db, save, db.main_spot, "")
+	assert_eq(home, "float", "buzdan ana göle bakınca şamandıra")
+	assert_true(BookPanel.odds(db, save, db.main_spot, "", ContentDB.ICE).is_empty(), "buzla ana gölde oran yok")
+	assert_true(int(BookPanel.odds(db, save, db.main_spot, "", home).get("rudd", 0)) > 0, "şamandırayla kızılkanat gelir")

@@ -8353,6 +8353,10 @@ func _ice_species() -> void:
 		await _tap_control(lake_button)
 		await _wait(0.6)
 	lake_button = book.find_child("LakeButton", true, false) as Button
+	# Ana gölün oranları oraya dönünce seçilecek teknikle (buz değil: buzla ana gölde balık gelmez).
+	var home := ZonePanel.technique_for(db, save, db.main_spot, "")
+	_check("ana gölün sayfasında oranlar %s ile (buz değil)" % home, home != ContentDB.ICE
+			and _label_with_text(book, tr("UI_BOOK_ODDS") % tr("UI_TECH_" + home)) != null)
 	_check("KÖY GÖLÜ → ana gölün sayfası (%s), Gölün Sırrı ve BUZ GÖLÜ düğmeleri" % title.text, book.lake() == db.main_spot
 			and title.text == UiKit.upper(tr("UI_BOOK")) and book.find_child("ViewButton", true, false) != null
 			and lake_button != null and lake_button.text == UiKit.upper(tr("SPOT_ice_lake")))

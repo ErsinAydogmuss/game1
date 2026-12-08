@@ -133,9 +133,14 @@ func _zone() -> String:
 	return zone_id if lake() == spot_id else ""
 
 
-## Oranların tekniği: donmuş gölde buz (yalnızca onunla avlanılır), başka gölde elindeki teknik.
+## Oranların tekniği: donmuş gölde buz (yalnızca onunla avlanılır); oyuncunun gölünde elindeki teknik; öteki gölde
+## oyunun oraya dönünce seçeceği teknik (buzdan ana göle bakarken buz değil: ZonePanel.technique_for).
 func _technique(db: ContentDB, save: SaveData) -> String:
-	return ContentDB.ICE if IceLake.is_frozen(db, lake()) else save.technique
+	if IceLake.is_frozen(db, lake()):
+		return ContentDB.ICE
+	if lake() != spot_id:
+		return ZonePanel.technique_for(db, save, lake(), "")
+	return save.technique
 
 
 ## Gösterilen görünüş ("fish" ya da "secret").
