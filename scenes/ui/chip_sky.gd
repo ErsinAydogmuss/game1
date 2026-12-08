@@ -75,7 +75,7 @@ func _build_atlas() -> void:
 	_atlas_built = true
 	var kinds_all: Array[String] = []
 	for kind in SkyIcons.KINDS:
-		if kind.begins_with("phase_") or kind.begins_with("weather_"):
+		if (kind.begins_with("phase_") or kind.begins_with("weather_")) and not kind in SkyIcons.DRAWN_ONLY:
 			kinds_all.append(kind)
 	var images: Array[Image] = []
 	for kind in kinds_all:

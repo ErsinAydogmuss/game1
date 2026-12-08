@@ -1854,11 +1854,8 @@ func _sync_world_chip() -> void:
 	var cond := world_clock.conditions()
 	var phase := str(cond["phase"])
 	var weather := str(cond["weather"])
-	var icon := ""
-	if Weather.stormy(weather, phase):
-		icon = "weather_storm"
-	elif weather != "clear":
-		icon = "weather_" + weather
+	var shown := Weather.shown(weather, phase, on_ice)
+	var icon := "" if shown == "clear" else "weather_" + shown
 	hud.set_world(phase, icon, DayClock.clock_text(GameState.db.rules, GameState.save.clock_s))
 
 
@@ -1958,10 +1955,12 @@ func _world_line() -> bool:
 	var cond := world_clock.conditions()
 	var phase := str(cond["phase"])
 	var weather := str(cond["weather"])
-	var kind := "storm" if Weather.stormy(weather, phase) else weather
-	if kind != "clear" and not save.flags.has(WEATHER_FLAG % kind):
-		save.flags[WEATHER_FLAG % kind] = true
-		_say("UI_DEDE_WEATHER_" + kind)
+	var kind := Weather.shown(weather, phase, on_ice)
+	# Buz Gölü'nde havanın kendi sözleri (kar, dağın sisi; ilk kez orada).
+	var told := WEATHER_FLAG % (("ice_" if on_ice else "") + kind)
+	if kind != "clear" and not save.flags.has(told):
+		save.flags[told] = true
+		_say(("UI_DEDE_ICE_WEATHER_" if on_ice else "UI_DEDE_WEATHER_") + kind)
 		return true
 	var new_day := phase == "morning" and DayClock.day(GameState.db.rules, save.clock_s) > 0
 	if (phase in ["noon", "evening"] or new_day) and not save.flags.has(TIME_FLAG % phase):
@@ -1982,6 +1981,8 @@ func _current_look() -> Dictionary:
 		_look_day = day
 		_look_kind = kind
 		_look_cache = DayLook.at(GameState.db.rules, save)
+		if on_ice:
+			_look_cache = DayLook.icy(_look_cache)
 	return _look_cache
 
 
@@ -1999,8 +2000,10 @@ func _sync_look(delta: float) -> void:
 			var at := angler.pos2()
 			pools.append(Vector4(at.x, at.y, LANTERN_POOL.x, LANTERN_POOL.y * lamps))
 		if on_ice:
-			# Buz Gölü: Dede'nin yanındaki fener.
-			pools.append(Vector4(elder.global_position.x, elder.global_position.z, CAMP_POOL.x, CAMP_POOL.y * lamps))
+			# Buz Gölü: Dede'nin yanındaki fener (yoksa Dede'nin yeri).
+			var lamp := scene.lamp_points()
+			var at := lamp[0] if not lamp.is_empty() else Vector2(elder.global_position.x, elder.global_position.z)
+			pools.append(Vector4(at.x, at.y, CAMP_POOL.x, CAMP_POOL.y * lamps))
 		else:
 			var lamp_spots := scene.lamp_points()
 			pools.append(Vector4(lamp_spots[0].x, lamp_spots[0].y, CAMP_POOL.x, CAMP_POOL.y * lamps))
@@ -2008,8 +2011,12 @@ func _sync_look(delta: float) -> void:
 			pools.append(Vector4(shop.global_position.x, shop.global_position.z, SHOP_POOL.x, SHOP_POOL.y * lamps))
 	scene.set_pools(pools)
 	var kind := ""
-	if float(look["rain"]) > 0.5:
-		kind = "rain"
+	var falling := float(look["rain"]) > 0.5
+	if falling:
+		kind = "snow" if on_ice else "rain"
+	elif on_ice:
+		# Buz Gölü: kışın ateşböceği ve kelebek yok.
+		kind = ""
 	elif float(look["night"]) > 0.5 and float(look["fog_begin"]) > 20.0:
 		kind = "fireflies"
 	elif float(look["night"]) < 0.3 and float(look["fog_begin"]) > 20.0 \
@@ -2017,8 +2024,12 @@ func _sync_look(delta: float) -> void:
 		kind = "butterflies"
 	ambient.set_kind(kind)
 	ambient.follow(Vector3(camera.target.x, 0.0, camera.target.z))
-	# Ortam sesi görünüşle: yağmur, gece (cırcır böceği, kurbağa) ya da göl (kuşlar).
-	Sounds.set_ambience("rain" if float(look["rain"]) > 0.5 else ("night" if float(look["night"]) > 0.5 else "lake"))
+	# Ortam sesi görünüşle: yağmur, gece (cırcır böceği, kurbağa) ya da göl (kuşlar); Buz Gölü'nde kar ya da
+	# rüzgâr ve buzun çıtırtısı.
+	if on_ice:
+		Sounds.set_ambience("snow" if falling else "ice")
+	else:
+		Sounds.set_ambience("rain" if falling else ("night" if float(look["night"]) > 0.5 else "lake"))
 	# Fırtına (yağmurlu gece): en az STORM_GAP.x saniye arayla yumuşak şimşek, biraz sonra uzak gök gürültüsü
 	# (titreşimiyle).
 	if _thunder_wait >= 0.0:
@@ -2028,7 +2039,8 @@ func _sync_look(delta: float) -> void:
 			Sounds.haptic(40, 0.3)
 			thunder_count += 1
 	var cond := world_clock.conditions()
-	if Weather.stormy(str(cond["weather"]), str(cond["phase"])) and _film == null:
+	# Kar yağarken (Buz Gölü) şimşek çakmaz.
+	if Weather.stormy(str(cond["weather"]), str(cond["phase"])) and _film == null and not on_ice:
 		_storm_clock += delta
 		_storm_wait -= delta
 		if _storm_wait <= 0.0:
@@ -2589,15 +2601,8 @@ func _seat_elder() -> void:
 	var spot := GameState.db.spot(spot_id)
 	var seat: Vector2 = spot["elder"]
 	if Dice.is_point(seat):
-		# Buz Gölü: Dede ters çevrilmiş bir kovanın üstünde oturur (çayı buzun üstünde).
-		var box := ModelLibrary.bounds("bucket")
-		if box.size.y > 0.01:
-			var k := ICE_SEAT / box.size.y
-			var bucket := ModelLibrary.spawn(scene, "bucket", Vector3(seat.x, 0.0, seat.y), 0.4, k)
-			if bucket != null:
-				# Ters çevrilir: altı üstte, oturulan yer ICE_SEAT yüksekliğinde.
-				bucket.rotation.x = PI
-				bucket.position.y = box.end.y * k
+		# Buz Gölü: Dede ters çevrilmiş bir kovanın üstünde oturur (çayı buzun üstünde); yanında feneri ve kızağı.
+		scene.build_ice_camp(seat, spot["elder_face"], ICE_SEAT)
 		elder.seat(seat, spot["elder_face"], ICE_SEAT, 0.0)
 		return
 	var dock := lake.dock
@@ -2612,6 +2617,7 @@ func _place_shop() -> void:
 	if on_ice:
 		# Buz Gölü'nde dükkân yok: yalnızca Dede engel; kıyı yolu buzun üstünden de geçer.
 		var only: Array[Vector3] = [elder.blocker()]
+		only.append_array(scene.camp_blockers())
 		angler.blockers = only
 		path = ShorePath.new(lake, lake.world_rect if lake.world_band != INF else Rect2())
 		var obstacles := only.duplicate()

@@ -1,17 +1,24 @@
 class_name AmbientParticles
 extends CPUParticles3D
-## Gölün havası ve gecesi (Dalga 4): yağmur damlaları, ateşböcekleri ya da gündüz kelebekler (göl sevgisi).
+## Gölün havası ve gecesi (Dalga 4): yağmur damlaları, ateşböcekleri ya da gündüz kelebekler (göl sevgisi); Buz Gölü'nde
+## yağmurlu günde kar taneleri.
 ## Tek CPUParticles3D: tek çizim (iskelede 150 çizim sınırı); aynı anda tek tür. Kameranın baktığı yerin
 ## çevresinde: main her kare follow ile taşır. Parçacıklar dünyada kalır (local_coords kapalı): taşınınca
 ## düşen damla kaymaz. Görsel; oynanışı etkilemez.
 
-## Türler: "" (yok), "rain", "fireflies", "butterflies".
-const KINDS: Array[String] = ["", "rain", "fireflies", "butterflies"]
+## Türler: "" (yok), "rain", "fireflies", "butterflies", "snow".
+const KINDS: Array[String] = ["", "rain", "fireflies", "butterflies", "snow"]
 ## Yağmur: damla sayısı, kutunun yarı boyu (m) ve yüksekliği, düşüş hızı (m/sn).
 const RAIN_AMOUNT := 260
 const RAIN_BOX := Vector3(11.0, 0.1, 9.0)
 const RAIN_HEIGHT := 7.0
 const RAIN_SPEED := 10.0
+## Kar (Buz Gölü): tane sayısı, kutunun yarı boyu (m) ve yüksekliği, düşüş hızı (m/sn), tanenin boyu (m).
+const SNOW_AMOUNT := 240
+const SNOW_BOX := Vector3(11.0, 0.1, 9.0)
+const SNOW_HEIGHT := 6.0
+const SNOW_SPEED := 1.0
+const SNOW_FLAKE := 0.075
 ## Ateşböceği: sayı, kutunun yarı boyu ve yerden yüksekliği (m).
 const FIREFLY_AMOUNT := 28
 const FIREFLY_BOX := Vector3(9.0, 0.5, 7.0)
@@ -50,6 +57,8 @@ func set_kind(value: String) -> void:
 			_fireflies()
 		"butterflies":
 			_butterflies()
+		"snow":
+			_snow()
 	visible = not kind.is_empty()
 	if visible:
 		restart()
@@ -96,6 +105,50 @@ func _rain() -> void:
 	material.disable_receive_shadows = true
 	quad.material = material
 	mesh = quad
+
+
+## Kar taneleri: yavaşça, biraz yana kayarak düşen yumuşak beyaz noktalar (kamera hep yukarıdan bakar: tane ona döner).
+func _snow() -> void:
+	_reset_butterfly()
+	_height = SNOW_HEIGHT
+	amount = SNOW_AMOUNT
+	lifetime = (SNOW_HEIGHT + 1.0) / SNOW_SPEED
+	preprocess = lifetime
+	explosiveness = 0.0
+	randomness = 0.6
+	emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	emission_box_extents = SNOW_BOX
+	direction = Vector3(0.3, -1.0, 0.12)
+	spread = 22.0
+	gravity = Vector3.ZERO
+	initial_velocity_min = SNOW_SPEED * 0.75
+	initial_velocity_max = SNOW_SPEED * 1.25
+	scale_amount_min = 0.6
+	scale_amount_max = 1.35
+	color_ramp = null
+	var quad := QuadMesh.new()
+	quad.size = Vector2(SNOW_FLAKE, SNOW_FLAKE)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.albedo_color = Color(0.97, 0.99, 1.0, 0.92)
+	material.albedo_texture = _soft_dot()
+	material.disable_receive_shadows = true
+	quad.material = material
+	mesh = quad
+
+
+## Yumuşak kenarlı beyaz nokta (kar tanesinin dokusu; tür değişince bir kez kurulur).
+static func _soft_dot() -> ImageTexture:
+	var side := 32
+	var image := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	var c := (side - 1) * 0.5
+	for y in side:
+		for x in side:
+			var d := Vector2(x - c, y - c).length() / c
+			image.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - smoothstep(0.35, 1.0, d), 0.0, 1.0)))
+	return ImageTexture.create_from_image(image)
 
 
 func _fireflies() -> void:

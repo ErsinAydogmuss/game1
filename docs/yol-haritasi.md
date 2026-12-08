@@ -307,9 +307,16 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
   SAT → Dede'nin kızağı (Nine'nin dükkânı yerinde açılır, satışlı); akvaryum yalnızca ana gölün türleri. Geçici
   görünüş: düz beyaz buz, atış yok (Dede "önce delik"). `ice` botunun ilk bölümü (18 KONTROL); HEPSİNİ AÇ buzun
   rütbesini de verir (paketi DESTEKÇİ düğmesi). Sürüm 1.2.0'a kadar yalnızca geliştirme sürümünde (`olta/ice_lake`).
-- [ ] B2 Kar ve buz: buzun gölgelendiricisi (yarı saydam, altındaki gölgeler görünür, çatlak ve kırağı), karlı zemin
-  (Ersin'in karoları yoksa kodla), ağaç ve kayalarda kar, uzakta beyaz dağlar, kar yağışı (yağmurlu gün), soğuk ışık
-  ve gece feneri; gölgelendirici ısındırma; ekran görüntüleri, çizim ≤150, `perf` ölçümü.
+- [x] B2 Kar ve buz: buzun gölgelendiricisi `ice.gdshader` (derinliğe göre sığda beyazımsı, derinde berrak koyu mavi;
+  çatlaklar iki katlı hücre ağı, kırağı, donmuş kabarcıklar, rüzgârın uzattığı kar öbekleri (kar yağarken artar),
+  güneşte pırıltı; buzun altındaki gölgeler mavi `ShadowLayer.UNDER_ICE`), karlı zemin (`ground.gdshader` `snow`: kar
+  dalgacıkları, ormanın gölgesi, çiğnenmiş yol, kıyıda buzlu kenar; Ersin'in karoları gelince onlarla), kayalarda,
+  ağaçlarda ve çalılarda kar (`moss.gdshader` `snow`: yukarı bakan yüzler beyaz, yosun yok), uzakta karlı dağlar (tek
+  ağ, doruğu kar çizgisinin üstünde), kar yağışı (yağmurlu gün; `AmbientParticles` "snow", tek çizim), soğuk ışık
+  (`DayLook.icy`), Dede'nin feneri (gece ışık havuzu) ve kızağı, haritada donmuş göl (`map.gdshader` `frozen`), saat
+  çipinde ve panellerde kar ikonu (`SkyIcons` "weather_snow", kodla), Dede'nin buzdaki hava sözleri, ortam sesi
+  rüzgâr ve buzun çıtırtısı (`ice`), kar yağarken `snow`; ısındırma rafında kar; `ice` botunda görünüşler (7 görünüş,
+  ÖLÇÜ satırları, gölge karşıtlığı ≥0,25, en çok 106 çizim), `test_ice_look`.
 - [ ] B3 Buz tekniği: `IceTechnique` (delik aç: en çok 3, oynatma: basılıyken yem çıkar, bırakınca iner, buzun
   altından gelen gölge yalnızca oynayan yemi fark eder, dürtme, VUR, dikey kısa çekişme), takım (3 buz kamışı, 3 jig;
   burgu Dede'nin hediyesi), dükkânda buz sekmeleri, Takım Çantası'nda buz karosu, ilk 3 atışın ipuçları, Dede'nin

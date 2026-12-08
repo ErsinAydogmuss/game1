@@ -137,13 +137,20 @@ const ZONE_KITS := {
 		"rocks": 9, "big_rocks": 0.3, "near": 6, "groves": 6, "far": 8, "bushes": 8, "bushes_far": 6, "grass": 16, "flowers": 6 },
 	# Derin orta: suyu kıyıya değmez; süsü şamandıralar.
 	"deep_water": {},
-	# Buz Gölü (donmuş dağ gölü): saz, nilüfer, çiçek ve çimen yok; kayalar ve ağaçlar (kar B2'de).
+	# Buz Gölü (donmuş dağ gölü): saz, nilüfer, çiçek ve çimen yok; karlı kayalar ve ağaçlar.
 	"ice": { "reeds": 0, "reed_band": Vector2(-0.35, 0.45), "lilies": 0, "lily_band": Vector2(0.7, 1.9), "lotus": 0.0,
 		"rocks": 10, "big_rocks": 0.5, "near": 10, "groves": 10, "far": 14, "bushes": 0, "bushes_far": 4, "grass": 0,
 		"flowers": 0 },
 }
-## Buzun rengi (B1: düz malzeme; buzun gölgelendiricisi B2'de).
-const ICE := Color("#d6ebf4")
+## Buz Gölü'nün karı (moss.gdshader): ağaçlarda ve çalılarda karın başladığı ve bittiği eğim (dalların üstü), uzaktaki
+## dağlarda kar çizgisi (m; doruklar beyaz).
+const TREE_SNOW := Vector2(0.05, 0.42)
+const ROCK_SNOW := Vector2(0.4, 0.72)
+const MOUNTAIN_SNOW_LINE := 3.0
+const MEDIEVAL_TEXTURE := "res://assets/models/medieval/hexagons_medieval.png"
+## Dede'nin buzdaki yeri (Buz Gölü): kovanın yanında fener (boyu m; gece ışık havuzu) ve kızak (satış; boyu ve eni m).
+const ICE_LANTERN_HEIGHT := 1.15
+const SLED_SIZE := Vector2(0.62, 1.25)
 ## Görünüş birden değişince (hava ya da vakit düğmesi) ışıkların yeni görünüşe kayma hızı (1/sn; vaktin
 ## kendi geçişi DayLook'ta 60 sn). Hedefe çok yaklaşınca (DayLook.close) kayma biter.
 const LOOK_RATE := 1.5
@@ -208,6 +215,7 @@ var _pools_set: bool = false
 ## Kamp ateşinin ve fener direğinin yeri (ışık havuzları).
 var _campfire := Vector2.ZERO
 var _lamp_post := Vector2.ZERO
+var _camp_blockers: Array[Vector3] = []
 
 
 func setup(shape: LakeShape) -> void:
@@ -345,11 +353,23 @@ func set_pools(pools: Array[Vector4]) -> void:
 		RenderingServer.global_shader_parameter_set("pool_%d" % i, pools[i] if i < pools.size() else Vector4.ZERO)
 
 
-## Gece yanan lambalar: kamp ateşi ve iskelenin başındaki fener direği (x, z).
+## Gece yanan lambalar: kamp ateşi ve iskelenin başındaki fener direği (x, z); Buz Gölü'nde Dede'nin feneri
+## (build_ice_camp kurulmadıysa boş).
 func lamp_points() -> Array[Vector2]:
+	var out: Array[Vector2] = []
 	if lake.frozen:
-		return []
-	return [_campfire, _lamp_post]
+		if _lamp_post != Vector2.ZERO:
+			out.append(_lamp_post)
+		return out
+	out.append(_campfire)
+	out.append(_lamp_post)
+	return out
+
+
+## Buz Gölü'nde Dede'nin fenerinin ve kızağının gövdesi (x, z, yarıçap): balıkçı düz yürürken de içlerinden geçmez
+## (main angler.blockers'a ekler; kıyı yolu blockers'tan bilir). build_ice_camp kurulmadıysa boş.
+func camp_blockers() -> Array[Vector3]:
+	return _camp_blockers.duplicate()
 
 
 func _apply_look() -> void:
@@ -451,6 +471,11 @@ func _apply_ground(material: ShaderMaterial, area: Rect2) -> void:
 	LakeTexture.apply_ground(material, area, LakeTexture.build_ground(lake, area, stony))
 	material.set_shader_parameter("path_at", PATH_AT)
 	material.set_shader_parameter("path_half", PATH_HALF)
+	# Donmuş gölün çevresi karlı (Ersin'in kar karoları gelene kadar kodla; çimen karoları kullanılmaz).
+	material.set_shader_parameter("snow", 1.0 if lake.frozen else 0.0)
+	if lake.frozen:
+		material.set_shader_parameter("use_tiles", false)
+		return
 	var tiles := true
 	for key: String in GROUND_TILES:
 		tiles = tiles and ResourceLoader.exists(str(GROUND_TILES[key]))
@@ -486,7 +511,8 @@ func _build_water() -> void:
 	add_child(water)
 
 
-## Donmuş göl (Buz Gölü): suyun yerinde buz. Karadaki zemin kıyıda suyun altına iner: görünen kenar buzun kenarı.
+## Donmuş göl (Buz Gölü): suyun yerinde buz (ice.gdshader: kar öbekleri, çatlaklar, kabarcıklar; derinde berrak, altından
+## geçen gölgeler seçilir). Karadaki zemin kıyıda suyun altına iner: görünen kenar buzun kenarı.
 func _build_ice() -> void:
 	var bounds := lake.water_bounds.grow(0.5)
 	var plane := PlaneMesh.new()
@@ -496,10 +522,7 @@ func _build_ice() -> void:
 	ice.mesh = plane
 	ice.position = Vector3(bounds.get_center().x, 0.0, bounds.get_center().y)
 	ice.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var material := StandardMaterial3D.new()
-	material.albedo_color = ICE
-	material.roughness = 0.3
-	ice.material_override = material
+	ice.material_override = _shader_material("res://scenes/world/ice.gdshader")
 	add_child(ice)
 
 
@@ -689,14 +712,14 @@ func _build_scenery() -> void:
 		_build_fallback_trees()
 		return
 	var center := lake.water_bounds.get_center()
-	var material := ShaderMaterial.new()
-	material.shader = load("res://scenes/world/moss.gdshader")
-	material.set_shader_parameter("albedo_texture", load(FOREST_TEXTURE))
+	var material := _moss_material(FOREST_TEXTURE, ROCK_SNOW, 1.0)
+	# Donmuş gölde ağaçların ve çalıların üstü de karlı (aynı gölgelendirici; dokuları aynı: yine tek ağ).
+	var plant: Material = _moss_material(FOREST_TEXTURE, TREE_SNOW, 0.0) if lake.frozen else null
 	for node in ModelLibrary.merge(self, "Rocks", rocks, CHUNK, material, center):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for node in ModelLibrary.merge(self, "Trees", trees, CHUNK, null, center):
+	for node in ModelLibrary.merge(self, "Trees", trees, CHUNK, plant, center):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for node in ModelLibrary.merge(self, "Undergrowth", low, CHUNK, null, center):
+	for node in ModelLibrary.merge(self, "Undergrowth", low, CHUNK, plant, center):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_backdrop()
 	if not lake.frozen:
@@ -726,8 +749,89 @@ func _build_backdrop() -> void:
 			["hills", Vector2(w.end.x + 22.0, w.get_center().y + 4.0), 4.4],
 		]
 		center = Vector2.ZERO
+	if lake.frozen:
+		# Karlı dağlar: aynı paketin modelleri tek ağda, karın gölgelendiricisiyle (doruklar ve yukarı bakan yüzler beyaz).
+		var parts: Array[Array] = []
+		for f in far:
+			var p := center + (f[1] as Vector2)
+			parts.append([f[0], Transform3D(Basis(Vector3.UP, float(f[2])), Vector3(p.x, maxf(ground_height(p), -0.05), p.y))])
+		var snowy := _moss_material(MEDIEVAL_TEXTURE, ROCK_SNOW, 0.0)
+		snowy.set_shader_parameter("snow_line", MOUNTAIN_SNOW_LINE)
+		for node in ModelLibrary.merge(self, "Mountains", parts, 0.0, snowy):
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
 	for f in far:
 		_spawn(f[0], center + (f[1] as Vector2), f[2], 1.0, false)
+
+
+## Kayaların malzemesi (moss.gdshader): dokunun üstünde yosun (moss: payı); donmuş gölde yukarı bakan yüzler karlı
+## (snow_slope: karın başladığı ve bittiği eğim).
+func _moss_material(texture: String, snow_slope: Vector2, moss: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://scenes/world/moss.gdshader")
+	material.set_shader_parameter("albedo_texture", load(texture))
+	material.set_shader_parameter("moss_amount", 0.0 if lake.frozen else moss)
+	material.set_shader_parameter("snow", 1.0 if lake.frozen else 0.0)
+	material.set_shader_parameter("snow_from", snow_slope.x)
+	material.set_shader_parameter("snow_to", snow_slope.y)
+	return material
+
+
+## Buz Gölü'nde Dede'nin yeri (main verir: oturduğu yer, baktığı yön, kovanın üstü m): ters çevrilmiş kova (oturak),
+## yanında fener (gece ışık havuzu: lamp_points) ve öbür yanında kızak (satış: Dede'nin kızağı). Engeller (blockers)
+## olarak eklenir. Kova ve fener modelden, kızak kodla (tek ağ).
+func build_ice_camp(seat: Vector2, face: Vector2, seat_height: float) -> void:
+	var forward := face.normalized() if face.length_squared() > 0.0001 else Vector2(0.0, 1.0)
+	var side := Vector2(-forward.y, forward.x)
+	var box := ModelLibrary.bounds("bucket")
+	if box.size.y > 0.01:
+		var k := seat_height / box.size.y
+		var bucket := ModelLibrary.spawn(self, "bucket", Vector3(seat.x, 0.0, seat.y), 0.4, k)
+		if bucket != null:
+			# Ters çevrilir: altı üstte, oturulan yer seat_height yüksekliğinde.
+			bucket.rotation.x = PI
+			bucket.position.y = box.end.y * k
+	_lamp_post = seat - side * 0.75 + forward * 0.15
+	var post := ModelLibrary.bounds("lantern_post")
+	if post.size.y > 0.01:
+		var node := ModelLibrary.spawn(self, "lantern_post", Vector3(_lamp_post.x, 0.0, _lamp_post.y),
+				atan2(forward.x, forward.y), ICE_LANTERN_HEIGHT / post.size.y)
+		if node != null:
+			set_shadows(node, false)
+	_occupied.append(Vector3(_lamp_post.x, _lamp_post.y, 0.7))
+	var sled_at := seat + side * 1.0 - forward * 0.1
+	_build_sled(sled_at, forward)
+	_occupied.append(Vector3(sled_at.x, sled_at.y, 1.2))
+	_camp_blockers.clear()
+	_camp_blockers.append(Vector3(_lamp_post.x, _lamp_post.y, 0.2))
+	_camp_blockers.append(Vector3(sled_at.x, sled_at.y, 0.5))
+
+
+## Dede'nin kızağı (kodla, tek ağ): iki kızak demiri (önü kıvrık), ayaklar, tahta döşeme, üstünde iple bağlı çuval ve
+## sandık. Uzun kenarı forward boyunca.
+func _build_sled(at: Vector2, forward: Vector2) -> void:
+	var batch := MeshBatch.new()
+	var wood := Color("#9a6a3f")
+	var dark := Color("#6e4a2c")
+	var iron := Color("#3a3f47")
+	var half := SLED_SIZE * 0.5
+	for x: float in [-half.x + 0.05, half.x - 0.05]:
+		batch.box(Vector3(0.04, 0.035, SLED_SIZE.y), Vector3(x, 0.02, 0.0), iron)
+		# Önü yukarı kıvrık.
+		batch.box(Vector3(0.04, 0.035, 0.22), Vector3(x, 0.08, half.y + 0.06), iron, Vector3(deg_to_rad(-50.0), 0.0, 0.0))
+		for z: float in [-half.y + 0.18, 0.0, half.y - 0.18]:
+			batch.box(Vector3(0.05, 0.14, 0.05), Vector3(x, 0.1, z), dark)
+	for i in 6:
+		var z := -half.y + 0.12 + i * (SLED_SIZE.y - 0.24) / 5.0
+		batch.box(Vector3(SLED_SIZE.x, 0.035, 0.15), Vector3(0.0, 0.19, z), wood)
+	batch.box(Vector3(0.42, 0.26, 0.36), Vector3(0.0, 0.34, -0.25), Color("#b5793f"))
+	batch.box(Vector3(0.46, 0.03, 0.4), Vector3(0.0, 0.485, -0.25), dark)
+	batch.sphere(0.2, Vector3(0.02, 0.36, 0.25), Color("#d8c08a"), Vector3(1.0, 0.85, 1.25))
+	batch.box(Vector3(SLED_SIZE.x + 0.02, 0.02, 0.03), Vector3(0.0, 0.42, 0.25), Color("#7a5a3a"))
+	var node := batch.build(self, "Sled")
+	node.position = Vector3(at.x, maxf(ground_height(at), 0.0), at.y)
+	node.rotation.y = atan2(forward.x, forward.y)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 ## Kilitli bölgelerin çitleri: çizginin karada kalan yeri boyunca çit parçaları, kıyı ucunda tabela.

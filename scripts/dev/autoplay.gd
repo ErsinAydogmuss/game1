@@ -291,7 +291,8 @@ var _intro: bool = false
 ## world senaryosunda yalnızca bu bölüm (--world-part=looks: vakit × hava görünüşleri; boşsa hepsi).
 var _world_part: String = ""
 ## perf senaryosu: bölüm (--part=), soak'un süresi (--seconds=, gerçek saniye), ölçülen karelerin süresi (ms; _perf_on
-## iken, gerçek saatle), sıradaki olayın adı (PERF_KARE satırında).
+## iken, gerçek saatle), sıradaki olayın adı (PERF_KARE satırında). ice senaryosunda --part=looks: yalnızca Buz Gölü'nün
+## görünüşleri.
 var _perf_part: String = ""
 var _perf_seconds: float = PERF_SOAK_SECONDS
 var _perf_frames := PackedFloat32Array()
@@ -7985,6 +7986,20 @@ func _play_ice() -> void:
 	save.xp = db.rank_xp[IceLake.rank_of(db) - 1]
 	GameState.changed.emit()
 	await _wait(1.0)
+	if _perf_part == "looks":
+		# Yalnızca görünüşler: paketli, doğrudan buza.
+		StoreRules.grant(save, StoreRules.SUPPORTER)
+		var first := main
+		main.call("_travel_lake", IceLake.ID)
+		_check("buza geçildi", await _adopt_main(first, 15.0) and bool(main.get("on_ice")))
+		await _wait(1.0)
+		var onto := Vector2(2.5, 3.0)
+		await _tap_world(onto)
+		await _wait_until(func() -> bool: return _angler().pos2().distance_to(onto) < 0.5, 8.0)
+		await _wait_until(func() -> bool: return not _angler().is_walking(), 2.0)
+		await _ice_looks()
+		_finish_checks()
+		return
 	# 1) Paketsiz: haritada Buz Gölü düğmesi; dokununca not ve Destekçi paneli (ısrar yok), göl aynı.
 	var map: MapPanel = main.get("map_panel")
 	await _tap_control(_hud().map_button)
@@ -8059,6 +8074,7 @@ func _play_ice() -> void:
 			and str(main.get("_hint_shown")) == "UI_DEDE_ICE_SOON")
 	await _wait(0.5)
 	await _shot("04_buzda_yurudu")
+	await _ice_looks()
 	# 5) Kova dolu → SAT → Dede'nin kızağı: dükkân yerinde (kararmadan) Kova sekmesinde açılır, satış olur.
 	save.bucket.clear()
 	for i in Bucket.capacity(db, save):
@@ -8109,6 +8125,98 @@ func _play_ice() -> void:
 	moved = await _adopt_main(old, 15.0)
 	_check("paket silinince ana gölde açılır", moved and str(main.get("spot_id")) == db.main_spot)
 	_finish_checks()
+
+
+## Buz Gölü'nün görünüşleri (B2): açık havada dört vakit, öğle bulutlu, sabah ve gece kar (yağmurlu gün), sabah sis.
+## Her birinde ekran görüntüsü, ÖLÇÜ satırı (doygunluk, en koyu %5, ortalama, gölgenin buza karşıtlığı) ve çizim. Kar
+## yağarken kar taneleri, karın sesi ve çipte kar ikonu (fırtına değil; şimşek yok); yağmasa parçacık yok (ateşböceği,
+## kelebek yok), rüzgârın sesi. Buz ve zemin donmuş gölün gölgelendiricileriyle (görünüş değişince günlükte SHADER ERROR
+## ara: headless'ta derlenmez).
+func _ice_looks() -> void:
+	var db := GameState.db
+	var rules := db.rules
+	var save := GameState.save
+	var clock: WorldClock = main.get("world_clock")
+	var scene: LakeScene = main.get("scene")
+	var ambient: AmbientParticles = main.get("ambient")
+	clock.frozen = true
+	var ice := scene.find_child("Ice", false, false) as MeshInstance3D
+	var ground := scene.find_child("Terrain", false, false) as MeshInstance3D
+	var ice_mat := ice.material_override as ShaderMaterial if ice != null else null
+	var ground_mat := ground.material_override as ShaderMaterial if ground != null else null
+	_check("buz ve karlı zemin kendi gölgelendiricileriyle", ice_mat != null
+			and ice_mat.shader.resource_path.ends_with("ice.gdshader") and ground_mat != null
+			and float(ground_mat.get_shader_parameter("snow")) > 0.5)
+	var thunder := int(main.get("thunder_count"))
+	# Gölge berrak buzda (derin, kıyıdan uzak): balıkçının önünde (ekranın yukarısı).
+	var lake := _session().lake
+	var at := Vector2.INF
+	for r: float in [2.6, 3.2, 3.8, 2.0, 4.5, 5.5]:
+		for a: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+			var p := _angler().pos2() + Vector2(0.0, -r).rotated(a)
+			var side := p + Vector2(1.6, 0.0)
+			if at == Vector2.INF and lake.depth_at(p) > 1.8 and lake.shore_distance(p) > 2.5 and lake.depth_at(side) > 1.5:
+				at = p
+	_check("gölgenin yeri berrak buzda (%s)" % str(at), at != Vector2.INF)
+	if at == Vector2.INF:
+		at = _angler().pos2() + Vector2(0.0, -2.6)
+	var looks := [["morning", "clear"], ["noon", "cloudy"], ["evening", "clear"], ["night", "clear"], ["morning", "rain"],
+			["night", "rain"], ["morning", "fog"]]
+	var day := 3
+	var wrong: PackedStringArray = []
+	var worst_contrast := 1.0
+	var worst_at := ""
+	var worst_draws := 0
+	var index := 20
+	for look: Array in looks:
+		var phase: String = look[0]
+		var weather: String = look[1]
+		save.clock_s = day * DayClock.day_s(rules) + DayClock.PHASES.find(phase) * rules.phase_s + (rules.phase_s >> 1)
+		save.flags[Weather.DEBUG_DAY] = day
+		save.flags[Weather.DEBUG_KIND] = weather
+		clock.refresh(save)
+		main.call("_sync_world_chip")
+		scene.set_look(main.call("_current_look"), true)
+		_shadow_at(at, Vector2(0, 1), "arctic_char", 900000)
+		await _wait(1.0)
+		scene.set_look(main.call("_current_look"), true)
+		var draws := await _measure_draws()
+		await RenderingServer.frame_post_draw
+		var image := get_viewport().get_texture().get_image()
+		var stats := _image_stats(image)
+		var contrast := _shadow_contrast(image, at, at + Vector2(1.6, 0.0))
+		var shown := Weather.shown(Weather.at(rules, save), phase, true)
+		var label := "%s/%s" % [phase, shown]
+		var falling := weather == "rain"
+		var chip: ChipSky = _hud().get("_sky")
+		var want_amb := "snow" if falling else "ice"
+		if Sounds.ambience_name() != want_amb:
+			wrong.append("%s: ses %s" % [label, Sounds.ambience_name()])
+		if ambient.kind != ("snow" if falling else ""):
+			wrong.append("%s: parçacık %s" % [label, ambient.kind])
+		if falling and not ("weather_snow" in chip.kinds()):
+			wrong.append("%s: çip %s" % [label, ",".join(chip.kinds())])
+		print("ÖLÇÜ buz %-14s doygunluk %.3f, en koyu %%5 %.3f, ortalama %.3f, gölge karşıtlığı %.2f, %d çizim" % [label,
+				stats["saturation"], stats["dark5"], stats["mean"], contrast, draws["draws"]])
+		if contrast < worst_contrast:
+			worst_contrast = contrast
+			worst_at = label
+		worst_draws = maxi(worst_draws, int(draws["draws"]))
+		await _shot("%d_buz_%s_%s" % [index, phase, shown])
+		index += 1
+		day += 1
+	_check("buzda her vakit ve havada gölge seçilir (en düşük karşıtlık %.2f: %s; en az %.2f)" % [worst_contrast, worst_at,
+			LOOK_CONTRAST], worst_contrast >= LOOK_CONTRAST)
+	_check("buzda her vakit ve havada en çok %d çizim (%d)" % [TOUR_DRAWS, worst_draws], worst_draws <= TOUR_DRAWS)
+	_check("kar yağarken kar tanesi, karın sesi ve çipte kar; yağmasa parçacık yok, rüzgâr%s" % (
+			"" if wrong.is_empty() else ": " + ", ".join(wrong)), wrong.is_empty())
+	_check("buzda kar gecesinde şimşek ve gök gürültüsü yok", int(main.get("thunder_count")) == thunder
+			and (main.get("storm_log") as Array).is_empty())
+	save.flags.erase(Weather.DEBUG_DAY)
+	save.flags.erase(Weather.DEBUG_KIND)
+	save.clock_s = 0
+	clock.refresh(save)
+	scene.set_look(main.call("_current_look"), true)
 
 
 ## Göl değişince (Buz Gölü) sahne baştan kurulur: bot köke taşınır (adı AutoplayBot: yeni main ikinci bot kurmaz).

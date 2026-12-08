@@ -494,7 +494,15 @@ açıkken ~2 sn; telefonda ilk açılışta birkaç saniye (açılış perdesi b
   sıradaki şüphelileri (§3.6): Orta'daki 3D ölçeği ve parlama; bir seferde tek şey. Play Console'daki çökmenin
   "Durdurma mesajı" (abort message), yığını (§4.1) ve cihazın modeli / RAM'i istenir.
 
-### 8.7 Açık kalanlar
+### 8.7 Buz Gölü'nün görünüşü (B2, 8 Aralık 2026)
+
+- Yeni gölgelendirici yalnızca buz (`ice.gdshader`); karlı zemin, karlı kayalar, ağaçlar ve dağlar eski
+  gölgelendiricilerin `snow` dalı (uniform: ana gölde aynı program, aynı sonuç). Kar yağışı yağmurun parçacık düğümü
+  (tek çizim); ısındırma rafında `snow` da var. Buz göle geçişte kararmanın arkasında derlenir.
+- Ölçüm (`ice` botu `--part=looks`, `gl_count` ile, 1280×720): yedi görünüşün her birinde saniyede kurulan tampon
+  ortancası 0; görünüş değişirken bir kez birkaç tampon (kar tanesinin dörtgeni, ışık). Çizim 102–111 (telefon oranında).
+
+### 8.8 Açık kalanlar
 
 - Telefonda ölçüm: iPhone 14'te deneme listesi 50-53 (`docs/iphone-kurulum.md`). Android cihaz yok: Orta ayarın ve
   60 FPS sınırının etkisi ancak Play'deki kullanıcılarda görülür (Play Console'da "ANR ve çökme").

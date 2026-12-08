@@ -129,6 +129,8 @@ func show_lake(db: ContentDB, save: SaveData, spot_id: String, here: Vector2, cu
 	_marks.clear()
 	_stickers.clear()
 	_material.set_shader_parameter("fade_m", PAPER_FADE if ItemArt.has_frame("map_paper") else 0.0)
+	# Buz Gölü'nün haritası karlı ve buzlu.
+	_material.set_shader_parameter("frozen", 1.0 if lake.frozen else 0.0)
 	# Çıkartmalar önce eklenir: rozetlerin, işaretlerin ve iğnenin altında kalır.
 	_add_stickers(spot_id, zones, marks)
 	for k in zones.size():

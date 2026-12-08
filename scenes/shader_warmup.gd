@@ -141,8 +141,8 @@ func _build_shelf(main: Node) -> void:
 	beam.position = at + Vector3(0.0, 0.6, 0.3)
 	# Sahnede kurulmuş ama henüz görünmemiş (gizli, uzakta) her malzeme bir kez.
 	_sweep(main, at + Vector3(0.0, 0.8, -0.3))
-	# Yağmur, ateşböcekleri, kelebekler (her biri kendi düğümünde, hemen dolu).
-	for kind: String in ["rain", "fireflies", "butterflies"]:
+	# Yağmur, ateşböcekleri, kelebekler ve Buz Gölü'nün karı (her biri kendi düğümünde, hemen dolu).
+	for kind: String in ["rain", "fireflies", "butterflies", "snow"]:
 		var particles := AmbientParticles.new()
 		_shelf.add_child(particles)
 		particles.set_kind(kind)

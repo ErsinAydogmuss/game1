@@ -7,7 +7,9 @@ extends RefCounted
 ## ikonu vaktin ikonunun yanında durur: bulut ve sis güneşsiz (gece de doğru görünsün).
 
 const KINDS: Array[String] = ["phase_morning", "phase_noon", "phase_evening", "phase_night", "weather_clear",
-		"weather_cloudy", "weather_rain", "weather_fog", "weather_storm", "tea", "love", "requests", "lantern"]
+		"weather_cloudy", "weather_rain", "weather_fog", "weather_storm", "tea", "love", "requests", "lantern", "weather_snow"]
+## Ersin'in görseli olmayan, hep kodla çizilen havalar (Buz Gölü'nün karı): saat çipinin atlasına girmez.
+const DRAWN_ONLY: Array[String] = ["weather_snow"]
 
 const SUN := Color("#ffd23f")
 const SUN_RAY := Color("#ffb000")
@@ -23,6 +25,7 @@ const RAIN_CLOUD := Color("#c3ccd6")
 const STORM_CLOUD := Color("#5c6673")
 const DROP := Color("#3fa9f5")
 const REED := Color("#3d5a2a")
+const SNOW := Color("#7cc4f0")
 
 var points := PackedVector2Array()
 var colors := PackedColorArray()
@@ -96,6 +99,11 @@ func build(kind: String) -> void:
 			_cloud(Vector2(52, 42), RAIN_CLOUD, Color("#9fabb8"))
 			for p: Vector2 in [Vector2(36, 72), Vector2(52, 82), Vector2(68, 70)]:
 				_drop(p, DROP)
+		"weather_snow":
+			# Buz Gölü'nün karı: bulut ve altında üç kar tanesi.
+			_cloud(Vector2(52, 40), RAIN_CLOUD, Color("#9fabb8"))
+			for p: Vector2 in [Vector2(34, 72), Vector2(54, 84), Vector2(72, 68)]:
+				_flake(p, 8.5, SNOW)
 		"weather_fog":
 			# Gri-mavi bantlar: saat çipinin açık hapında da seçilsin.
 			for i in 4:
@@ -188,6 +196,15 @@ func _cloud(c: Vector2, color: Color, shade: Color) -> void:
 	_disc(c + Vector2(0, -5), 18.0, color)
 	_disc(c + Vector2(16, 5), 12.0, color)
 	_rect(Rect2(c.x - 16, c.y + 2, 32, 12), color)
+
+
+## Kar tanesi: altı kol (ince dörtgenler), ortada küçük altıgen.
+func _flake(c: Vector2, r: float, color: Color) -> void:
+	for k in 3:
+		var dir := Vector2.from_angle(PI / 2.0 + k * PI / 3.0)
+		var side := Vector2(-dir.y, dir.x) * 1.6
+		_poly(PackedVector2Array([c - dir * r - side, c - dir * r + side, c + dir * r + side, c + dir * r - side]), color)
+	_poly(_circle(c, r * 0.32, 6), color)
 
 
 ## Yağmur damlası: üstte sivri, altta yuvarlak.

@@ -150,7 +150,7 @@ func refresh() -> void:
 static func conditions_pill(db: ContentDB, save: SaveData) -> PanelContainer:
 	var cond := WorldState.conditions(db, save)
 	var phase := str(cond["phase"])
-	var weather := "storm" if Weather.stormy(str(cond["weather"]), phase) else str(cond["weather"])
+	var weather := Weather.shown(str(cond["weather"]), phase, IceLake.frozen_now(db, save))
 	var pill := PanelContainer.new()
 	pill.add_theme_stylebox_override("panel", UiKit.pill_style(Color(0.18, 0.1, 0.04, 0.85)))
 	var row := HBoxContainer.new()

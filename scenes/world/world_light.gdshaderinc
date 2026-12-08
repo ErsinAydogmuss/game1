@@ -1,6 +1,6 @@
 // Gölün vakti ve havası (Dalga 4; DayLook → LakeScene, global shader uniform'ları: project.godot
 // [shader_globals]). Çizim eklemeyen etkiler: suyun kendi ışığı (gece), yağmur halkaları ve ıslak zemin,
-// kayan bulut gölgeleri, lambaların ışık havuzları (fener, kamp ateşi, dükkân, fener direği).
+// kayan bulut gölgeleri, lambaların ışık havuzları (fener, kamp ateşi, dükkân, fener direği); karın pırıltısı.
 // noise.gdshaderinc'ten sonra eklenir. Görsel; oynanışı etkilemez.
 
 global uniform float world_glow;
@@ -71,4 +71,18 @@ float rain_rings(vec2 p) {
 		return 0.0;
 	}
 	return world_rain * max(_rain_layer(p, 0.8, 1.1, 0.0), _rain_layer(p + 0.37, 0.55, 1.4, 19.0));
+}
+
+// Karın ve buzun pırıltısı (Buz Gölü): küçük hücrelerde (≈9 cm) arada bir yanıp sönen nokta (0..1); gece ve bulutta az.
+// Fragment'te EMISSION'a eklenir.
+float snow_glitter(vec2 p) {
+	vec2 sp = p * 11.0;
+	vec2 sc = floor(sp);
+	float h = hash12(sc + 5.0);
+	if (h < 0.965) {
+		return 0.0;
+	}
+	float twinkle = pow(0.5 + 0.5 * sin(TIME * 2.3 + h * 60.0), 8.0);
+	float dot_ = 1.0 - smoothstep(0.05, 0.16, length(fract(sp) - 0.5));
+	return dot_ * twinkle * (1.0 - world_night * 0.6) * (1.0 - world_cloud * 0.5);
 }

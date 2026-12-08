@@ -6,7 +6,8 @@ sesleri bu oyun için yazıldı.
 Çıktı (assets/audio/):
   sfx/<ad>_<n>.wav   kısa efektler (mono, 44,1 kHz, 16 bit); aynı adın 1..n çeşidi
   loops/<ad>.wav     döngüler (makara, gerilim gıcırtısı)
-  ambience/<ad>.ogg  ortam döngüleri (göl: su, kuş, rüzgâr; gece: cırcır böceği, kurbağa; yağmur)
+  ambience/<ad>.ogg  ortam döngüleri (göl: su, kuş, rüzgâr; gece: cırcır böceği, kurbağa; yağmur; Buz Gölü: rüzgâr ve
+                     buzun çınlaması (ice), kar (snow))
   music/<ad>.ogg     müzik: dört vaktin sakin döngüleri ve Nine'nin dükkânının valsi (stereo)
 
 Kullanım:  python3 tools/make_sounds.py            (hepsi)
@@ -1298,6 +1299,72 @@ def amb_rain():
     return finish(loop_seam(x, 3.0), -10.0, 0.0)
 
 
+def ice_ping(n, seed, f_hi, f_lo):
+    """Göl buzunun "şarkısı": uzaktan gelen, perdesi hızla düşen tiz bir çınlama (buz çatlarken dalga yayılır)."""
+    t = tl(n)
+    dur = n / SR
+    f = f_lo + (f_hi - f_lo) * np.exp(-t / (dur * 0.28))
+    tone = sine(f, n) + 0.35 * sine(f * 2.01, n)
+    x = band(tone, 150, 5000) * env_ar(n, 0.004, dur * 0.85)
+    return x + 0.15 * unit(band(noise(n, seed), 1500, 6000)) * env_exp(n, 0.01)
+
+
+def amb_ice():
+    """Buz Gölü: soğuk dağ rüzgârı (yavaş esintiler), arada uzaktan buzun şarkısı (perdesi düşen çınlama), alçak bir
+    gümbürtü ve küçük çıtırtılar (24 sn döngü; kuş, dalga ve böcek yok)."""
+    dur = 24.0
+    n = frames(dur + 3.0)
+    t = tl(n)
+    wind = spectral(brown(n, 121), 50.0, 900.0, 1.0)
+    gust = 0.45 + 0.3 * np.sin(2 * np.pi * 0.05 * t) + 0.15 * np.sin(2 * np.pi * 0.13 * t + 1.1)
+    whistle = spectral(noise(n, 122), 600.0, 1600.0, 1.5, ((950.0, 180.0, 1.0),))
+    x = 0.55 * unit(wind) * gust + 0.05 * unit(whistle) * np.clip(gust - 0.5, 0.0, 1.0)
+    r = rng(123)
+    pings = np.zeros(n)
+    at = 1.5
+    while at < dur + 1.0:
+        pn = frames(r.uniform(0.5, 0.9))
+        place(pings, ice_ping(pn, int(at * 10) + 124, r.uniform(1700, 2600), r.uniform(220, 380)) * r.uniform(0.5, 1.0), frames(at))
+        at += r.uniform(5.0, 8.5)
+    x += 0.16 * unit(pings) + 0.1 * reverb(pings, 2.2, 125)[:n]
+    booms = np.zeros(n)
+    for start in (7.3, 18.6):
+        bn = frames(1.6)
+        boom = spectral(brown(bn, int(start * 10) + 126), 30.0, 160.0, 1.0) * env_ar(bn, 0.03, 1.4)
+        place(booms, boom, frames(start))
+    x += 0.16 * unit(booms)
+    ticks = np.zeros(n)
+    for _ in range(int(dur * 1.2)):
+        tn = frames(0.03)
+        tick = band(r.standard_normal(tn), 2500, 8000) * env_exp(tn, 0.004)
+        place(ticks, tick * r.uniform(0.2, 0.8), frames(r.uniform(0.0, dur + 2.5)))
+    x += 0.06 * unit(ticks)
+    return finish(loop_seam(x, 3.0), -4.5, 0.0)
+
+
+def amb_snow():
+    """Kar yağarken Buz Gölü: karın yuttuğu sessizlik: yumuşak, boğuk rüzgâr, çok hafif kar hışırtısı, arada uzun bir
+    esinti (20 sn döngü)."""
+    dur = 20.0
+    n = frames(dur + 3.0)
+    t = tl(n)
+    wind = spectral(brown(n, 131), 40.0, 500.0, 1.0)
+    swell = 0.55 + 0.2 * np.sin(2 * np.pi * 0.05 * t) + 0.12 * np.sin(2 * np.pi * 0.17 * t + 0.6)
+    x = 0.6 * unit(wind) * swell
+    hush = spectral(noise(n, 132), 2500.0, 9000.0, 1.0)
+    x += 0.05 * unit(hush) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.11 * t))
+    r = rng(133)
+    gusts = np.zeros(n)
+    at = 2.0
+    while at < dur + 1.0:
+        gn = frames(r.uniform(2.5, 4.0))
+        g = spectral(noise(gn, int(at * 10) + 134), 200.0, 1400.0, 1.2) * env_ar(gn, gn / SR * 0.45, gn / SR * 0.5)
+        place(gusts, g * r.uniform(0.5, 1.0), frames(at))
+        at += r.uniform(5.0, 8.0)
+    x += 0.14 * unit(gusts)
+    return finish(loop_seam(x, 3.0), -9.0, 0.0)
+
+
 def thunder():
     """Uzak gök gürültüsü (çocuklar için yumuşak): kısa bir çatırtı, sonra dalga dalga uğultu."""
     n = frames(4.8)
@@ -1565,6 +1632,8 @@ def registry():
     items.append(("ambience", "lake", amb_lake))
     items.append(("ambience", "night", amb_night))
     items.append(("ambience", "rain", amb_rain))
+    items.append(("ambience", "ice", amb_ice))
+    items.append(("ambience", "snow", amb_snow))
     for name in SONGS:
         items.append(("music", name, lambda name=name: music(name)))
     return items

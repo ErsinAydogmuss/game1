@@ -53,6 +53,17 @@ static func stormy(weather: String, phase: String) -> bool:
 	return weather == "rain" and phase == "night"
 
 
+## Ekranda gösterilen hava (saat çipi, Bugün paneli, defter, Dede'nin sözü): yağmurlu gece fırtına; donmuş gölde
+## (Buz Gölü, docs/gdd.md §10.10) yağış kar ("snow"; kar yağarken şimşek çakmaz). Oynanışta hava aynı
+## (WorldState.conditions: "rain"). phase boşsa günün havası (fırtına yok).
+static func shown(weather: String, phase: String, frozen: bool) -> String:
+	if weather == "rain" and frozen:
+		return "snow"
+	if stormy(weather, phase):
+		return "storm"
+	return weather
+
+
 ## Bugünden başlayarak günlerin havası (bugün, yarın ...).
 static func forecast(rules: FishingRules, save: SaveData, days: int = 2) -> Array[String]:
 	var today := DayClock.day(rules, save.clock_s)

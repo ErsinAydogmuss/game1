@@ -59,6 +59,15 @@ const WEATHERS := {
 ## Sisli havada sisin rengi gündüz biraz açılır (beyaz pus); gece koyu kalır.
 const FOG_LIGHTEN := 0.35
 
+## Buz Gölü'nün soğuk ışığı (icy): gündüz güneş beyaza, ortam ve gök açık maviye kayar (payları), kar ışığı yansıtır
+## (ortam güçlü), 3B parlaklık biraz kısık (beyaz kar patlamasın). Gece ay zaten mavi: değişmez.
+const ICY_SUN := Color("#f3f7ff")
+const ICY_AMBIENT := Color("#cfe0f6")
+const ICY_SKY := Color("#d3e6f6")
+const ICY_MIX := Vector3(0.45, 0.35, 0.4)
+const ICY_AMBIENT_ENERGY := 1.12
+const ICY_EXPOSURE := 0.9
+
 
 ## Bir vaktin bir havadaki görünüşü.
 static func of(phase: String, weather: String) -> Dictionary:
@@ -91,6 +100,20 @@ static func of(phase: String, weather: String) -> Dictionary:
 		"rain": float(w["rain"]),
 		"cloud": float(w["cloud"]),
 	}
+
+
+## Donmuş gölün (Buz Gölü, docs/gdd.md §10.10) görünüşü: aynı vakit ve hava, soğuk ışıkla (ICY_*). Yağış ("rain")
+## kalır: main kar tanesi ve karın sesini seçer; buz ve karlı zemin ıslanmaz.
+static func icy(look: Dictionary) -> Dictionary:
+	var out := look.duplicate()
+	var day := 1.0 - float(look["night"])
+	out["sun"] = (look["sun"] as Color).lerp(ICY_SUN, ICY_MIX.x * day)
+	out["ambient"] = (look["ambient"] as Color).lerp(ICY_AMBIENT, ICY_MIX.y * day)
+	out["ambient_energy"] = float(look["ambient_energy"]) * ICY_AMBIENT_ENERGY
+	out["sky"] = (look["sky"] as Color).lerp(ICY_SKY, ICY_MIX.z * day)
+	out["fog"] = (look["fog"] as Color).lerp(ICY_SKY, ICY_MIX.z * day)
+	out["exposure"] = float(look["exposure"]) * lerpf(ICY_EXPOSURE, 1.0, 1.0 - day)
+	return out
 
 
 ## Kaydın şimdiki görünüşü: vaktin son BLEND_S saniyesinde sonraki vakte (ve onun havasına) geçer.

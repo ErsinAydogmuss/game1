@@ -50,7 +50,7 @@ const MUSIC := ["morning", "noon", "evening", "night", "shop", "keeper", "ending
 ## Her seferinde baştan çalan parçalar (Bekçi'nin gelişi, bitiş filmi): kaldığı yerden sürmez.
 const RESTART := ["keeper", "ending"]
 ## Ortam sesleri: göl (gündüz), gece (cırcır böceği, kurbağa), yağmur (ambience/<ad>.ogg).
-const AMBIENCE := ["lake", "night", "rain"]
+const AMBIENCE := ["lake", "night", "rain", "ice", "snow"]
 const MUSIC_DB := -15.0
 const AMBIENCE_DB := -12.0
 const FADE_TIME := 2.0
@@ -208,7 +208,7 @@ func set_loop(loop_name: String, on: bool, volume_db: float = 0.0, pitch: float 
 		player.stop()
 
 
-## Ortam sesi (AMBIENCE: "lake", "night", "rain"): yumuşak geçişle değişir.
+## Ortam sesi (AMBIENCE: "lake", "night", "rain"; Buz Gölü: "ice", "snow"): yumuşak geçişle değişir.
 func set_ambience(track: String) -> void:
 	if not _silent:
 		_switch(_ambience, track, AMBIENCE_DIR, AMBIENCE_DB, false)

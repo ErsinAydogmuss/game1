@@ -47,3 +47,8 @@ static func spot_of(db: ContentDB, save: SaveData, on: bool) -> String:
 ## Donmuş göl mü (Buz Gölü).
 static func is_frozen(db: ContentDB, spot_id: String) -> bool:
 	return bool(db.spot(spot_id).get("frozen", false))
+
+
+## Oyuncu şimdi donmuş gölde mi (açılışta kurulan göl: spot_of; paneller havayı kar diye göstersin).
+static func frozen_now(db: ContentDB, save: SaveData) -> bool:
+	return is_frozen(db, spot_of(db, save, enabled()))

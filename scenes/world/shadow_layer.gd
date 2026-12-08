@@ -23,6 +23,8 @@ const BUBBLE_EVERY := Vector2(0.9, 1.7)
 const WAKE_EVERY := 0.32
 ## Havuzda bekleyen en çok gölge (fazlası silinir).
 const POOL_MAX := 12
+## Donmuş gölde (Buz Gölü) gölgenin rengi: buzun altındaymış gibi mavi ve biraz soluk (shadow.gdshader "color").
+const UNDER_ICE := Color(0.04, 0.15, 0.27, 0.6)
 
 ## Nadirliklerin tanımı (main verir); yoksa ipucu çizilmez.
 var db: ContentDB
@@ -58,9 +60,16 @@ func set_lake(lake: LakeShape, texture: Texture2D) -> void:
 	_lake = lake
 	_lake_texture = texture
 	for node: MeshInstance3D in _nodes.values():
-		LakeTexture.apply_shore(node.material_override as ShaderMaterial, lake, texture)
+		_apply_lake(node.material_override as ShaderMaterial)
 	for node: MeshInstance3D in _pool:
-		LakeTexture.apply_shore(node.material_override as ShaderMaterial, lake, texture)
+		_apply_lake(node.material_override as ShaderMaterial)
+
+
+## Gölün malzemeye geçenleri: kıyıda solma; donmuş gölde buzun altının rengi.
+func _apply_lake(material: ShaderMaterial) -> void:
+	LakeTexture.apply_shore(material, _lake, _lake_texture)
+	if _lake.frozen:
+		material.set_shader_parameter("color", UNDER_ICE)
 
 
 ## Gölgeleri oturumla eşler. angler: balıkçının yeri (oltadaki balık ona ters bakar);
@@ -181,7 +190,7 @@ func _make() -> MeshInstance3D:
 	material.shader = _shader
 	material.render_priority = 1
 	if _lake != null:
-		LakeTexture.apply_shore(material, _lake, _lake_texture)
+		_apply_lake(material)
 	node.material_override = material
 	add_child(node)
 	return node

@@ -1355,7 +1355,11 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
 - **Görünüş:** buz yarı saydam (altındaki gölgeler görünür, buzun çatlakları ve kırağısı), delikler koyu su halkası,
   karlı zemin (Ersin'in kar karoları gelince onlarla), ağaçlarda ve kayalarda kar (malzemede yukarı bakan yüz beyaz),
   kar yağışı (yağmurun parçacığı gibi tek çizim), soğuk ışık. Çizim sınırı ≤150 (Buz Gölü'nde dükkân, kedi ve sandal
-  yok: daha az çizim).
+  yok: daha az çizim). B2'de yapıldı: buz derine doğru berrak ve koyu mavi (gölgeler orada iyi seçilir), kıyıda ve
+  rüzgârın öbeklediği yerlerde karla örtülü; uzakta karlı dağlar; Dede'nin yanında fener (gece ışık havuzu) ve kızak;
+  haritada göl buz mavisi; ekranda yağmurlu gün "Karlı" (kar gecesi fırtına değil, şimşek yok); ortam sesi rüzgâr ve
+  buzun çıtırtısı, kar yağarken yumuşak uğultu. Ölçü (`ice` botu, telefon oranı): her görünüşte 102–106 çizim,
+  balığın gölgesi buzda her vakit ve havada seçilir.
 
 ## 11. Gelir
 

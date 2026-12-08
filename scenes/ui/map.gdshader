@@ -3,7 +3,7 @@ shader_type canvas_item;
 // Veri: R kıyıya işaretli uzaklık (m; suda +), G derinlik (m), B bölge sırası + 1 (0 = yok),
 // A yürünebilir (dünyanın içi ya da iskele). Ağaçlar ve tarama dünya metresinde: harita büyüse de
 // aynı görünür. Kilitli bölgenin suyu gri ve taralı. Kâğıtlı haritada (MapPanel) kenarlar kâğıda
-// karışır (fade_m).
+// karışır (fade_m). Donmuş gölde (frozen; Buz Gölü) kara karlı, ağaçların tepesi karlı, göl buz.
 
 uniform sampler2D map_data : filter_linear, repeat_disable;
 uniform sampler2D map_zone : filter_nearest, repeat_disable;
@@ -15,6 +15,7 @@ uniform vec2 texel = vec2(0.01);
 uniform float locked[8];
 // Haritanın kenarından bu kadar metre içeriye kadar saydamlaşır, altındaki kâğıt görünür (0: kapalı).
 uniform float fade_m = 0.0;
+uniform float frozen = 0.0;
 
 const vec3 MEADOW = vec3(0.72, 0.80, 0.50);
 const vec3 SAND = vec3(0.91, 0.83, 0.60);
@@ -26,6 +27,11 @@ const vec3 DEEP = vec3(0.19, 0.43, 0.71);
 const vec3 INK = vec3(0.20, 0.31, 0.40);
 const vec3 LOCK_A = vec3(0.64, 0.67, 0.69);
 const vec3 LOCK_B = vec3(0.54, 0.57, 0.61);
+const vec3 SNOW = vec3(0.93, 0.96, 0.99);
+const vec3 SNOW_EDGE = vec3(0.82, 0.90, 0.96);
+const vec3 SNOW_CANOPY = vec3(0.86, 0.92, 0.95);
+const vec3 ICE_SHALLOW = vec3(0.80, 0.92, 0.97);
+const vec3 ICE_DEEP = vec3(0.42, 0.65, 0.82);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -46,16 +52,17 @@ void fragment() {
 	vec2 world = region_origin + UV * region_size;
 	float aa = max(fwidth(sd), 0.0005);
 	// Kara: çayır, kıyıya doğru kum; yürünmeyen yer orman (ağaç tepeleri).
-	vec3 land = mix(MEADOW, SAND, smoothstep(-0.9, -0.1, sd));
+	bool ice = frozen > 0.5;
+	vec3 land = mix(ice ? SNOW : MEADOW, ice ? SNOW_EDGE : SAND, smoothstep(-0.9, -0.1, sd));
 	land *= 0.97 + 0.05 * hash(floor(world * 2.0));
 	vec2 cell = floor(world / 1.5);
 	vec2 jitter = vec2(hash(cell), hash(cell + 7.3)) - 0.5;
 	float r = length(fract(world / 1.5) - 0.5 - jitter * 0.35);
 	float canopy = 1.0 - smoothstep(0.36, 0.42, r);
-	vec3 forest = mix(FOREST, mix(CANOPY_DARK, CANOPY, 1.0 - smoothstep(0.1, 0.4, r)), canopy);
+	vec3 forest = mix(FOREST, mix(CANOPY_DARK, ice ? SNOW_CANOPY : CANOPY, 1.0 - smoothstep(0.1, 0.4, r)), canopy);
 	land = mix(land, forest, 1.0 - smoothstep(0.35, 0.65, d.a));
 	// Su: sığdan derine.
-	vec3 water = mix(SHALLOW, DEEP, smoothstep(0.3, 6.0, depth));
+	vec3 water = mix(ice ? ICE_SHALLOW : SHALLOW, ice ? ICE_DEEP : DEEP, smoothstep(0.3, 6.0, depth));
 	// Kilitli bölge: dört komşu örnekle yumuşak kenarlı, gri ve taralı.
 	float lock = 0.25 * (zone_locked(UV + vec2(-0.5, -0.5) * texel) + zone_locked(UV + vec2(0.5, -0.5) * texel)
 			+ zone_locked(UV + vec2(-0.5, 0.5) * texel) + zone_locked(UV + vec2(0.5, 0.5) * texel));

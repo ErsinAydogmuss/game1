@@ -175,6 +175,7 @@ func _weather_card(rules: FishingRules, save: SaveData) -> Control:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(column)
 	var days := Weather.forecast(rules, save, 2)
+	var frozen := IceLake.frozen_now(GameState.db, save)
 	for i in days.size():
 		var row := HBoxContainer.new()
 		row.name = "Day%d" % i
@@ -184,7 +185,7 @@ func _weather_card(rules: FishingRules, save: SaveData) -> Control:
 		when.custom_minimum_size.x = DAY_COLUMN
 		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(when)
-		var kind := days[i]
+		var kind := Weather.shown(days[i], "", frozen)
 		var icon := GameIcon.make("weather_" + kind, WEATHER_ICON)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
