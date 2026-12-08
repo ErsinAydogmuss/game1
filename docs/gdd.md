@@ -1313,9 +1313,12 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
   bölgelerinden bağımsız). Gölün üstü buz: balıkçı buzun üstünde yürür (kıyıda durmaz); kıyı karlı çam ormanı, uzakta
   beyaz dağlar. Ana göl hiç değişmez.
 - **Kimler girer:** Destekçi Paketi olan ve rütbesi 5'e gelen oyuncu. Paketi önceden alan da alır (paket aynı ürün).
-  Haritanın köşesinde "Buz Gölü" kartı: paketsizde "Destekçi Paketi'nde" (dokununca yalnızca bilgi: paketin paneli
-  açılır, ısrar yok), rütbe yetmezse "Rütbe 5", yoksa GİT. Ekran kararır, dağ gölünde açılır; dönüş haritadaki
-  "Büyük Göl" kartıyla. Oyun kapanıp açılınca kaldığı gölde açılır (paket ya da rütbe yoksa ana gölde).
+  Haritanın başlığında kar tanesiyle "BUZ GÖLÜ" düğmesi: paketsizde gri (dokununca notta "Destekçi Paketi'nde" ve
+  paketin paneli açılır: yalnızca bilgi, ısrar yok), rütbe yetmezse gri ("Buz Gölü rütbe 5 olunca açılır."), yoksa
+  mavi: dokununca ekran kararır, dağ gölünde açılır. Buzda aynı yerde "KÖY GÖLÜ" düğmesi (dönüş; buzda harita düğmesi
+  hep görünür, haritada gölün tek rozeti: bölge kartı). Oyun kapanıp açılınca kaldığı gölde açılır (paket ya da rütbe
+  yoksa, ya da yapıda Buz Gölü kapalıysa ana gölde). Sürüm 1.2.0'a kadar Buz Gölü yalnızca geliştirme sürümünde
+  (`olta/ice_lake` ayarı: 1.1.0'ın paketinde görünmez).
 - **Kimler var:** yalnızca Dede: deliklerden birinin yanında ters çevrilmiş kovanın üstünde oturur, öğüt verir,
   canavarı anlatır; gece yanında fener (ışık havuzu). Nine, dükkân, Tekir, akvaryum, sandal, tuzak, şişe ana gölde
   kalır.
@@ -1336,7 +1339,7 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
   |---|---|---|
   | Ripus | Sıradan | sürü balığı, küçük, gümüş |
   | Kutup Alabalığı | İyi | kırmızı karınlı |
-  | Gelincik Balığı | Nadir | gece daha çok (×3), çenesinde tek bıyık |
+  | Gelincik Balığı | Nadir | gece daha çok (×2; gündüz az), çenesinde tek bıyık |
   | Göl Alası | Destansı | iri, benekli |
   | Kristal Balık | Efsanevi | yarı saydam, buz mavisi; korunur, göle bırakılır |
   | Ak Sakal (canavar) | Efsanevi | dev, ak bıyıklı gelincik; en iyi buz takımıyla; göle bırakılır, ödül parası |

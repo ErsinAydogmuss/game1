@@ -44,7 +44,7 @@ en çok %30 (bölgenin tabanıyla birleşir). Tablolardaki ortalama değer ve pu
 
 ## İri balık ve takım
 
-İri türlerin (sazan, turna, yayın, kadife, sudak, altın sazan, mersin balığı, aynalı sazan, dere alabalığı, ay turnası, kocabaş) boyu çekişini artırır. Bir iri balığı ancak yıldızını taşıyan kamış ve
+İri türlerin (sazan, turna, yayın, kadife, sudak, altın sazan, mersin balığı, aynalı sazan, dere alabalığı, ay turnası, kocabaş, gelincik balığı, göl alası, kristal balık) boyu çekişini artırır. Bir iri balığı ancak yıldızını taşıyan kamış ve
 misina rahat tutar; ikisinin küçüğü işler. Takım taşımıyorsa balık fazla iridir: takılınca "Çok iri!"
 çıkar, sakinken de gerilim kırmızıya çeker, bırakınca balık hızla uzaklaşır. Misina koparsa ya da balık
 kaçarsa Dede eksik takımı söyler. Öteki türler her boyda bambu oltayla tutulur.
@@ -126,6 +126,11 @@ Türlerin teknik yatkınlığı (çarpan; boş: o teknikle gelmez) ve tuzağa gi
 | Kaya Dişi | Efsanevi |  | ×1 |  |  |  |
 | Dere Hayaleti | Efsanevi |  |  |  | ×1 |  |
 | Derin Bey | Efsanevi |  |  | ×1 |  |  |
+| Ripus | Sıradan | ×1 |  |  |  |  |
+| Kutup Alabalığı | Güzel | ×1 |  |  |  |  |
+| Gelincik Balığı | Nadir | ×1 |  |  |  |  |
+| Göl Alası | Destansı | ×1 |  |  |  |  |
+| Kristal Balık | Efsanevi | ×1 |  |  |  |  |
 
 ## Vakit ve hava
 
@@ -164,6 +169,11 @@ Türlerin teknik yatkınlığı (çarpan; boş: o teknikle gelmez) ve tuzağa gi
 | Kaya Dişi | 1 | 1 | 1 | 1 |  |
 | Dere Hayaleti | 1 | 1 | 1 | 1 |  |
 | Derin Bey | 1 | 1 | 1 | 1 |  |
+| Ripus | 1,1 | 1,2 | 1 | 0,7 |  |
+| Kutup Alabalığı | 1,3 | 0,9 | 1,2 | 0,6 | bulutlu 1,2 |
+| Gelincik Balığı | 0,6 | 0,5 | 0,9 | 2 | sisli 1,3 |
+| Göl Alası | 1,2 | 0,8 | 1,2 | 0,8 | bulutlu 1,2, sisli 1,2 |
+| Kristal Balık | 1,2 | 0,8 | 1 | 1 | sisli 1,5 |
 
 ### İskele Koyu, şamandıra: vakte göre (açık hava) ve havaya göre (öğle)
 

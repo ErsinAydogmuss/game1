@@ -141,6 +141,12 @@ extends Node
 ##     bekliyor, hata, mağaza yok (YİNE DENE), boşa GERİ YÜKLE; SATIN AL → paket, fular, boya, Dede, geçiş reklamı yok;
 ##     süslerin düğmeleri; dükkân kapanınca teşekkür ve üç kıyafetin duyurusu; iskelede çizim (fular ve boya çizim
 ##     eklemez); dolapta paketin kıyafetleri giyilir; altın çerçeve; geliştirme düğmesiyle paket silinince eski hâl.
+##   ice: Buz Gölü (B1; Destekçi Paketi, docs/gdd.md §10.10; telefon oranında ve --safe-inset=130 ile). Göl değişince
+##     sahne baştan kurulur: bot köke taşınır (AutoplayBot), yeni sahneye bağlanır. Paketsiz haritanın göl düğmesi
+##     Destekçi panelini açar (göl aynı); paketli rütbe 4'te rütbeyi söyler (geçilmez); rütbe 5'te GİT: ekran kararır,
+##     buzda açılır (kayıtta), Dede kovanın üstünde, Nine, dükkân ve Tekir yok, çizim ≤150; buza dokununca yürünür
+##     (atış yok), AT'ta Dede "yakında"; kova dolunca SAT → Dede'nin kızağı (dükkân yerinde, Kova sekmesi, satış);
+##     haritada Köy Gölü düğmesiyle dönüş; yine buza, paket silinince ana gölde açılır.
 ##   ads: reklamlar (A2; sahte sağlayıcı "reward", sonra "fail"). Isınmadan önce kart yok; 3. balıktan sonra
 ##     "Reklamlar hakkında" kartı (küçülmeden sığar, politika ve ANLADIM), ANLADIM → reklamlar başlar; satıştan sonra
 ##     Kova sekmesinde "Reklam izle: 2 katı" (reklam açıkken oyun durur, ses kısılır; para bir kez daha, Nine söyler;
@@ -400,6 +406,8 @@ func _ready() -> void:
 			_play_ads.call_deferred()
 		"supporter":
 			_play_supporter.call_deferred()
+		"ice":
+			_play_ice.call_deferred()
 		"store":
 			_play_store.call_deferred()
 		"perf":
@@ -7968,6 +7976,168 @@ func _play_photo() -> void:
 
 
 ## Destekçi Paketi (D3): bkz. dosyanın başı.
+## Buz Gölü (B1): haritanın göl düğmesi, kilitler, göl değiştirme, buzun iskeleti, Dede'nin kızağı, dönüş.
+func _play_ice() -> void:
+	_to_root()
+	_use_save(5)
+	var db := GameState.db
+	var save := GameState.save
+	save.xp = db.rank_xp[IceLake.rank_of(db) - 1]
+	GameState.changed.emit()
+	await _wait(1.0)
+	# 1) Paketsiz: haritada Buz Gölü düğmesi; dokununca not ve Destekçi paneli (ısrar yok), göl aynı.
+	var map: MapPanel = main.get("map_panel")
+	await _tap_control(_hud().map_button)
+	await _wait_frames(4)
+	var lake_button := map.find_child("Lake", true, false) as Button
+	_check("haritada Buz Gölü düğmesi (%s), ≥122" % (lake_button.text if lake_button else "-"), map.visible
+			and lake_button != null and lake_button.text == UiKit.upper(tr("SPOT_ice_lake"))
+			and lake_button.get_global_rect().size.y >= 121.5)
+	_check_map_badges(map)
+	await _shot("01_harita_paketsiz")
+	await _tap_control(lake_button)
+	await _wait_frames(4)
+	var supporter: SupporterPanel = main.get("supporter_panel")
+	var note: Label = map.get("_note")
+	_check("paketsiz: not paketi söyler, Destekçi paneli açılır, göl aynı", supporter.visible
+			and note.text == tr("UI_ICE_LOCK_SUPPORTER") and str(main.get("spot_id")) == db.main_spot)
+	await _shot("02_paket_paneli")
+	await _tap(supporter.close_button.get_global_rect().get_center())
+	await _wait(0.5)
+	await _tap(map.close_button.get_global_rect().get_center())
+	await _wait(0.5)
+	# 2) Paketli, rütbe 4: düğme rütbeyi söyler, geçilmez.
+	StoreRules.grant(save, StoreRules.SUPPORTER)
+	save.xp = db.rank_xp[IceLake.rank_of(db) - 2]
+	GameState.changed.emit()
+	await _wait_frames(3)
+	await _tap_control(_hud().map_button)
+	await _wait_frames(4)
+	await _tap_control(map.find_child("Lake", true, false) as Control)
+	await _wait_frames(6)
+	_check("paketli rütbe 4: not rütbeyi söyler (%s), geçilmez" % note.text, note.text == tr("UI_ICE_LOCK_RANK")
+			% IceLake.rank_of(db) and not supporter.visible and map.visible and not (main.get("fade") as Fade).busy())
+	await _tap(map.close_button.get_global_rect().get_center())
+	await _wait(0.5)
+	# 3) Rütbe 5: GİT → ekran kararır, sahne buzda baştan kurulur.
+	save.xp = db.rank_xp[IceLake.rank_of(db) - 1]
+	GameState.changed.emit()
+	await _wait_frames(3)
+	var old := main
+	await _tap_control(_hud().map_button)
+	await _wait_frames(4)
+	await _tap_control(map.find_child("Lake", true, false) as Control)
+	var moved := await _adopt_main(old, 15.0)
+	var spot := db.spot(IceLake.ID)
+	var elder := _elder()
+	var seat: Vector2 = spot["elder"]
+	_check("rütbe 5: GİT → buzda açılır, kayıtta (%s, %s)" % [str(main.get("spot_id")), save.place], moved
+			and str(main.get("spot_id")) == IceLake.ID and bool(main.get("on_ice")) and save.place == IceLake.ID)
+	var stall: Node3D = main.get("shop")
+	var sits := elder.get("_seat") as Vector3
+	_check("buzda Nine, dükkân ve Tekir yok (%s, %s, %s); Dede kovanın üstünde (%.2f m, oturak %.2f m)" % [
+			_nine().visible, stall.visible, (main.get("cat") as Node3D).visible, Vector2(sits.x, sits.z).distance_to(seat),
+			sits.y], not _nine().visible and not stall.visible and not (main.get("cat") as Node3D).visible
+			and Vector2(sits.x, sits.z).distance_to(seat) < 0.05 and sits.y > 0.3)
+	_check("buzda harita düğmesi (dönüş için)", _hud().map_button.visible)
+	await _wait(1.0)
+	var m := await _measure_draws()
+	print("ÇİZİM buz: %d çizim, %d üçgen" % [m["draws"], m["primitives"]])
+	_check("buzda çizim ≤%d (%d)" % [TOUR_DRAWS, m["draws"]], int(m["draws"]) <= TOUR_DRAWS)
+	await _shot("03_buz")
+	# 4) Buza dokununca oraya yürünür (atış yok); AT'ta Dede "önce delik".
+	var target := Vector2(2.5, 3.0)
+	var lake := _session().lake
+	await _tap_world(target)
+	await _wait_until(func() -> bool: return _angler().pos2().distance_to(target) < 0.5, 8.0)
+	_check("buza dokun → yürür (%.2f m), atış yok" % _angler().pos2().distance_to(target), lake.is_water(target)
+			and _angler().pos2().distance_to(target) < 0.5 and _state() == FishingSession.State.IDLE)
+	await _wait_until(func() -> bool: return not _angler().is_walking(), 2.0)
+	await _tap_control(_hud().action_button)
+	await _wait_frames(4)
+	_check("AT → atılmaz, Dede söyler (%s)" % str(main.get("_hint_shown")), _state() == FishingSession.State.IDLE
+			and str(main.get("_hint_shown")) == "UI_DEDE_ICE_SOON")
+	await _wait(0.5)
+	await _shot("04_buzda_yurudu")
+	# 5) Kova dolu → SAT → Dede'nin kızağı: dükkân yerinde (kararmadan) Kova sekmesinde açılır, satış olur.
+	save.bucket.clear()
+	for i in Bucket.capacity(db, save):
+		save.bucket.append({ "fish": "rudd", "size_cm": 20 + i % 8, "stars": 2 })
+	GameState.changed.emit()
+	await _wait_frames(3)
+	var hud := _hud()
+	_check("buzda kova dolu → SAT", str(hud.get("_action_kind")) == "sell")
+	var shop: ShopPanel = main.get("shop_panel")
+	await _tap_control(hud.action_button)
+	await _wait_frames(4)
+	_check("SAT → Dede'nin kızağı: dükkân yerinde, Kova sekmesi, Nine'nin kızak sözü", shop.visible
+			and shop.current_tab() == "sell" and not shop.is_remote() and not (main.get("fade") as Fade).busy()
+			and str(shop.get("_line_key")) == "UI_NINE_SLED")
+	await _shot("05_kizak")
+	var value := Economy.bucket_value(db, save)
+	var coins := save.coins
+	await _tap_control(shop.find_child("SellAll", true, false) as Control)
+	await _wait_frames(3)
+	_check("kızaktan satış → para (+%d)" % value, save.bucket.is_empty() and save.coins == coins + value and value > 0)
+	await _tap(shop.close_button.get_global_rect().get_center())
+	await _wait(0.5)
+	# 6) Haritada Köy Gölü düğmesiyle dönüş: ana gölde, kayıtta boş, Nine yerinde.
+	map = main.get("map_panel")
+	await _tap_control(_hud().map_button)
+	await _wait_frames(4)
+	lake_button = map.find_child("Lake", true, false) as Button
+	_check("buzda haritada Köy Gölü düğmesi (%s)" % (lake_button.text if lake_button else "-"), map.visible
+			and lake_button != null and lake_button.text == UiKit.upper(tr("SPOT_" + db.main_spot)))
+	_check_map_badges(map)
+	await _shot("06_buz_harita")
+	old = main
+	await _tap_control(lake_button)
+	moved = await _adopt_main(old, 15.0)
+	_check("Köy Gölü'ne dönüş: ana gölde, kayıtta boş, Nine yerinde", moved and str(main.get("spot_id")) == db.main_spot
+			and save.place == "" and _nine().visible and not bool(main.get("on_ice")))
+	# 7) Yine buza; paket silinince (iade, geliştirme düğmesi) sahne ana gölde baştan kurulur.
+	old = main
+	map = main.get("map_panel")
+	await _tap_control(_hud().map_button)
+	await _wait_frames(4)
+	await _tap_control(map.find_child("Lake", true, false) as Control)
+	moved = await _adopt_main(old, 15.0)
+	_check("yine buzda", moved and str(main.get("spot_id")) == IceLake.ID)
+	old = main
+	StoreRules.debug_revoke(save, StoreRules.SUPPORTER)
+	GameState.changed.emit()
+	moved = await _adopt_main(old, 15.0)
+	_check("paket silinince ana gölde açılır", moved and str(main.get("spot_id")) == db.main_spot)
+	_finish_checks()
+
+
+## Göl değişince (Buz Gölü) sahne baştan kurulur: bot köke taşınır (adı AutoplayBot: yeni main ikinci bot kurmaz).
+func _to_root() -> void:
+	if get_parent() != get_tree().root:
+		name = "AutoplayBot"
+		reparent(get_tree().root)
+
+
+## Sahne yeniden kurulunca yeni main'e bağlanır (eskisi gidip yenisi hazır olana kadar bekler) ve botun ayarlarını ona
+## da verir (saat donuk, canavar kapalı, güvenli alan); yeni sahnenin kararması açılınca döner.
+func _adopt_main(old: Node, timeout: float) -> bool:
+	# Eski sahne silinir: lambda onu değil kimliğini tutar (silinmiş nesneyi yakalayan lambda hata basar).
+	var old_id := old.get_instance_id()
+	var ok := await _wait_until(func() -> bool:
+		var now := get_tree().current_scene
+		return now != null and now.get_instance_id() != old_id and now.is_node_ready(), timeout)
+	if not ok:
+		return false
+	main = get_tree().current_scene
+	(main.get("boss") as BossPresenter).enabled = _scenario == "boss"
+	(main.get("world_clock") as WorldClock).frozen = true
+	if _inset > 0.0:
+		_hud().call("_apply_safe_area")
+	await _wait_until(func() -> bool: return not (main.get("fade") as Fade).busy(), 4.0)
+	await _wait_frames(3)
+	return true
+
+
 func _play_supporter() -> void:
 	_use_save(5)
 	var db := GameState.db

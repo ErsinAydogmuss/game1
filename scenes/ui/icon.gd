@@ -673,6 +673,8 @@ func _boat() -> void:
 ## Bölge rozeti (Ersin'in görseli yoksa): yuvarlak su zemininde bölgenin simgesi.
 func _zone(id: String) -> void:
 	var water := Color("#5cc4dc") if id != "deep_water" else Color("#2f6fa8")
+	if id == "ice":
+		water = Color("#cfe9f3")
 	draw_circle(Vector2(50, 50), 46, Color("#2b4a5c"))
 	draw_circle(Vector2(50, 50), 41, water)
 	match id:
@@ -709,6 +711,16 @@ func _zone(id: String) -> void:
 				draw_polyline(pts, Color.WHITE, 5.0, true)
 			_ellipse(Vector2(30, 76), 8, 5, Color("#9aa1a8"))
 			_ellipse(Vector2(70, 74), 7, 4, Color("#9aa1a8"))
+		"ice":
+			# Buz Gölü: buzun üstünde kar tanesi (üç kol, uçlarında çatallar).
+			var flake := Color("#3f7fa6")
+			for k in 6:
+				var dir := Vector2.from_angle(TAU * k / 6.0 - PI * 0.5)
+				var tip := Vector2(50, 50) + dir * 30.0
+				draw_line(Vector2(50, 50), tip, flake, 5.0, true)
+				var mid := Vector2(50, 50) + dir * 18.0
+				draw_line(mid, mid + dir.rotated(0.8) * 9.0, flake, 4.0, true)
+				draw_line(mid, mid + dir.rotated(-0.8) * 9.0, flake, 4.0, true)
 		"deep_water":
 			_bobber_at(Vector2(50, 56), 20.0)
 			draw_arc(Vector2(50, 76), 20, 0.2, PI - 0.2, 12, Color(1, 1, 1, 0.7), 4.0, true)

@@ -43,6 +43,9 @@ func test_roundtrip_keeps_every_field() -> void:
 	s.cat_fed = 3
 	s.cat_meal_at = 8
 	s.outfit = { "hat": "hat_straw", "vest": "vest_red" }
+	# v10 (Buz Gölü): oynanan göl ve buzun şans garantisi.
+	s.place = "ice_lake"
+	s.ice_pity = { "rare": 3 }
 	var back := SaveData.from_dict(s.to_dict())
 	assert_eq(back.to_dict(), s.to_dict(), "bütün alanlar aynen döner")
 	assert_eq(back.to_dict()["version"], SaveData.VERSION, "sürüm yazılır")
@@ -651,6 +654,44 @@ func test_v9_save_reads_back() -> void:
 			var plain := Economy.value_in(db, str(entry["fish"]), int(entry["size_cm"]), str(entry.get("zone", "")))
 			assert_true(Economy.entry_value(db, entry) >= plain, "etkili tekniğin çarpanı değeri düşürmez")
 	assert_true(eff > 0 and eff < s.bucket.size(), "kovada etkili teknikle tutulan ve tutulmayan balık var")
+	assert_eq(SaveData.from_dict(s.to_dict()).to_dict(), s.to_dict(), "gidiş-dönüşte aynı")
+
+
+## v10 (Buz Gölü, docs/gdd.md §10.10): oynanan göl "place" (boş: ana göl) ve buzun ayrı şans garantisi "ice_pity".
+## v9'un kaydı ana gölde açılır, buzun garantisi boş başlar; bozuk değerler ayıklanır.
+func test_v9_save_moves_to_v10_on_the_main_lake() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_v9.json"))
+	if typeof(raw) != TYPE_DICTIONARY:
+		assert_true(false, "v9 kaydı okunur")
+		return
+	var before := SaveData.from_dict(raw)
+	var s := SaveData.from_dict(raw)
+	assert_eq(int(s.to_dict()["version"]), SaveData.VERSION, "güncel sürüme göçtü")
+	assert_eq(s.place, "", "eski kayıt ana gölde")
+	assert_true(s.ice_pity.is_empty(), "buzun garantisi boş başlar")
+	assert_eq(s.pity, before.pity, "ana gölün garantisi aynen")
+	var bad := SaveData.from_dict({ "version": 10, "seed": 1, "place": 5, "ice_pity": { "rare": -4, "epic": "x", "fine": 7 } })
+	assert_eq(bad.place, "", "yazı olmayan göl boş")
+	assert_eq(bad.ice_pity.get("fine", 0), 7, "doğru sayaç kalır")
+	assert_true(int(bad.ice_pity.get("rare", 0)) >= 0, "eksi sayaç düşer")
+	assert_true(not bad.ice_pity.has("epic"), "sayı olmayan sayaç düşer")
+	assert_eq(SaveData.from_dict(bad.to_dict()).to_dict(), bad.to_dict(), "gidiş-dönüşte aynı")
+
+
+## v10'un gerçek kaydı (tests/fixtures/save_v10.json): denge botu (seed 10010) rütbe 5'e kadar oynadı, Destekçi
+## Paketi'ni aldı ve Buz Gölü'ne geçti. Örnek değiştirilmez.
+func test_v10_save_reads_back() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_v10.json"))
+	assert_eq(typeof(raw), TYPE_DICTIONARY, "v10 kaydı okunur")
+	if typeof(raw) != TYPE_DICTIONARY:
+		return
+	assert_eq(int((raw as Dictionary)["version"]), 10, "örnek v10 kaydı")
+	var db := content()
+	var s := SaveData.from_dict(raw)
+	assert_eq(s.place, IceLake.ID, "Buz Gölü'nde")
+	assert_true(IceLake.is_open(db, s), "paket ve rütbe 5: buz açık")
+	assert_eq(IceLake.spot_of(db, s, true), IceLake.ID, "açılışta buzda")
+	assert_eq(IceLake.spot_of(db, s, false), db.main_spot, "buzu kapalı yapıda ana gölde")
 	assert_eq(SaveData.from_dict(s.to_dict()).to_dict(), s.to_dict(), "gidiş-dönüşte aynı")
 
 

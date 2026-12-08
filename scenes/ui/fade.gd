@@ -38,6 +38,17 @@ func play(job: Callable, hold: float = HOLD) -> bool:
 	return true
 
 
+## Ekran karanlıkta başlar ve açılır (göl değişince yeni sahne bununla başlar: Fade yeni sahnede yeniden kurulur).
+func cover(hold: float = 0.3) -> void:
+	_job = Callable()
+	_hold = maxf(0.0, hold)
+	_clock = TIME
+	_done = true
+	color = Color(DARK, 1.0)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	show()
+
+
 func busy() -> bool:
 	return _clock >= 0.0
 

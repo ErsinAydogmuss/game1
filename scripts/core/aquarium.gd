@@ -21,11 +21,13 @@ extends RefCounted
 const UNIT := 3600
 
 
-## Tanka girebilen türler (değeri olan; fish.json sırasıyla).
+## Tanka girebilen türler (ana gölün değeri olan türleri; fish.json sırasıyla).
 static func species(db: ContentDB) -> PackedStringArray:
 	var out := PackedStringArray()
+	# Yalnızca ana gölün türleri: Buz Gölü'nün (Destekçi Paketi) balıkları tanka girmez (docs/gdd.md §10.10).
+	var lake: PackedStringArray = db.spot(db.main_spot).get("fish_ids", PackedStringArray())
 	for f in db.fish:
-		if int(f["value"]) > 0 and not bool(f.get("release_only", false)):
+		if int(f["value"]) > 0 and not bool(f.get("release_only", false)) and str(f["id"]) in lake:
 			out.append(str(f["id"]))
 	return out
 

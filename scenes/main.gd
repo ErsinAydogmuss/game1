@@ -51,6 +51,8 @@ const WAKE_EVERY := 0.2
 const FLY_TRAIL_EVERY := 0.45
 ## Takım çantasından açılan dükkânda balıkçı Nine'ye bundan uzaksa kova satılmaz (tezgâha gelinir).
 const SHOP_NEAR := 6.0
+## Buz Gölü'nde Dede'nin oturduğu ters kovanın yüksekliği (m).
+const ICE_SEAT := 0.42
 ## SAT ile (kova dolu) tezgâha geçince balıkçının durduğu yer: tezgâhın önünden bu kadar ileride (m).
 const SELL_GAP := 1.3
 ## Olta sudayken kameranın odağı balıkçıyla takımın arasında, yolun bu kadarında.
@@ -335,13 +337,20 @@ var _ending_due: bool = false
 var _ending: bool = false
 var _ending_replay: bool = false
 var _dawn_done: bool = false
+## Buz Gölü'nde mi (donmuş dağ gölü; Destekçi Paketi, docs/gdd.md §10.10). Nine, dükkân, akvaryum, Tekir, sandal,
+## tuzak, şişe ve Bekçi ana gölde kalır; Dede ters bir kovanın üstünde oturur; satış Dede'nin kızağıyla (dükkân
+## buradan açılır, satış da yapılır). Göl değişince sahne baştan kurulur (_travel_lake).
+var on_ice: bool = false
 
 
 func _ready() -> void:
-	spot_id = GameState.db.main_spot
+	# Kaldığı göl (kayıtta): Buz Gölü'ne girebiliyorsa orada, yoksa ana gölde açılır.
+	spot_id = IceLake.spot_of(GameState.db, GameState.save, IceLake.enabled())
+	on_ice = IceLake.is_frozen(GameState.db, spot_id)
 	lake = GameState.db.lake(spot_id)
 	scene = LakeScene.new()
-	scene.keep_clear.append_array(ShopStall.clear_zones(lake.dock))
+	if not on_ice:
+		scene.keep_clear.append_array(ShopStall.clear_zones(lake.dock))
 	scene.zones = GameState.db.zones_of(spot_id)
 	add_child(scene)
 	scene.setup(lake)
@@ -383,7 +392,12 @@ func _ready() -> void:
 	_seat_elder()
 	_place_shop()
 	cat.path = path
-	_cat_zone = str(Zones.at(GameState.db, spot_id, _cat_home()).get("id", ""))
+	if on_ice:
+		shop.visible = false
+		nine.visible = false
+		cat.visible = false
+	else:
+		_cat_zone = str(Zones.at(GameState.db, spot_id, _cat_home()).get("id", ""))
 	bobber = Bobber.new()
 	add_child(bobber)
 	stand = RodStand.new()
@@ -445,11 +459,18 @@ func _ready() -> void:
 	_load_faces()
 	# Gölgelendirici ısındırma: açılış perdesinin arkasında, oyunda sonradan görünen malzemeler birkaç kare çizilir
 	# (ilk balıkta, ilk gecede, dolapta takılma olmasın; docs/performans-notlari.md §2.1). Ekransızda çizim yok.
-	if DisplayServer.get_name() != "headless":
+	# Göl değişti (sahne yeniden kuruldu): gölgelendiriciler zaten ısındı; ekran karanlıktan açılır.
+	var arriving := GameState.arriving
+	GameState.arriving = false
+	if arriving:
+		fade.cover()
+	elif DisplayServer.get_name() != "headless":
 		var warmup := ShaderWarmup.new()
 		add_child(warmup)
 		warmup.run(self)
-	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--autoplay"):
+	# Bot göl değişirken kökte bekler (AutoplayBot), yeni sahneye kendisi bağlanır: ikinci bir bot kurulmaz.
+	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--autoplay") \
+			and get_tree().root.get_node_or_null("AutoplayBot") == null:
 		var bot: Node = load("res://scripts/dev/autoplay.gd").new()
 		bot.set("main", self)
 		add_child(bot)
@@ -532,7 +553,7 @@ func _start_session() -> void:
 			# Yeni oyun: önce balıkçı seçilir (dolabın seçim ekranı), film seçilenle oynar.
 			_choosing = true
 			wardrobe_panel.open_first()
-	elif save.keeper > 0 and not save.flags.has(Story.ENDING_FLAG):
+	elif save.keeper > 0 and not save.flags.has(Story.ENDING_FLAG) and not on_ice:
 		# Bekçi göle döndü ama bitiş filmi görülmedi (kart açıkken uygulama kapandı): film şimdi.
 		_play_ending()
 
@@ -705,6 +726,11 @@ func _on_state_changed() -> void:
 	shop.refresh()
 	# Kayıt dışarıdan değiştiyse (ayarlar, bot) para, kova ve rütbe de güncel olsun.
 	_refresh_status()
+	# Kaydın gölü artık bu değil (kayıt sıfırlandı, paket silindi, rütbe düştü): sahne o gölle baştan kurulur.
+	if IceLake.spot_of(GameState.db, GameState.save, IceLake.enabled()) != spot_id:
+		if not GameState.arriving:
+			_reload_lake()
+		return
 	if GameState.save != _save_ref:
 		# Kayıt değişti (sıfırlama): göl baştan. Eski kaydın Bekçi kartı yeni kayıtta bitiş filmi açmasın.
 		_ending_due = false
@@ -840,7 +866,8 @@ func _process(delta: float) -> void:
 	# Oyun saati: filmde ve kararmada da durur (panel ve odak kaybı yukarıda). Gölün Bekçisi de (sisli gece, X).
 	if _film == null and not fade.busy():
 		world_clock.tick(delta, GameState.save)
-		keeper.update(delta, session, GameState.save, world_clock.conditions(), in_boat and _buoy == Secret.KEEPER_BUOY)
+		if not on_ice:
+			keeper.update(delta, session, GameState.save, world_clock.conditions(), in_boat and _buoy == Secret.KEEPER_BUOY)
 		boss.update(delta, session, GameState.save, keeper.due())
 	_sync_look(delta)
 	_trap_clock += delta
@@ -880,20 +907,21 @@ func _build_input() -> void:
 	input.line_out = func() -> bool: return session.line_out()
 	input.hit_targets = [
 		# Tekir küçük ve dar dokunma alanlı: Dede'den önce (Dede'nin yanında oturabilir).
-		["cat", func(screen: Vector2) -> bool: return not in_boat and cat.hit(camera, screen)],
+		["cat", func(screen: Vector2) -> bool: return not in_boat and not on_ice and cat.hit(camera, screen)],
 		# Şişe ve tuzak küçük: balıkçıdan önce (bırakılan tuzak balıkçının hemen önüne düşer, ekranda başının
 		# üstünde görünür; yoksa ona dokunmak dolabı açardı).
-		["bottle", func(screen: Vector2) -> bool: return bottle.hit(camera, screen)],
+		["bottle", func(screen: Vector2) -> bool: return not on_ice and bottle.hit(camera, screen)],
 		["trap", func(screen: Vector2) -> bool:
-			_trap_tap = -1 if in_boat else traps.hit(camera, screen)
+			_trap_tap = -1 if in_boat or on_ice else traps.hit(camera, screen)
 			return _trap_tap >= 0],
 		# Balıkçının kendisi: dolap (sandalda değil: orada her dokunuş atış).
 		["angler", func(screen: Vector2) -> bool: return not in_boat and angler.hit(camera, screen)],
 		["dede", func(screen: Vector2) -> bool: return elder.hit(camera, screen)],
 		# Tezgâhtaki akvaryum dükkândan önce (dükkânın zarfı tankı da kapsar).
-		["aquarium", func(screen: Vector2) -> bool: return shop.tank_hit(camera, screen)],
-		["shop", func(screen: Vector2) -> bool: return nine.hit(camera, screen) or shop.hit(camera, screen)],
-		["boat", func(screen: Vector2) -> bool: return not in_boat and scene.boat_hit(camera, screen)],
+		["aquarium", func(screen: Vector2) -> bool: return not on_ice and shop.tank_hit(camera, screen)],
+		["shop", func(screen: Vector2) -> bool:
+			return not on_ice and (nine.hit(camera, screen) or shop.hit(camera, screen))],
+		["boat", func(screen: Vector2) -> bool: return not in_boat and not on_ice and scene.boat_hit(camera, screen)],
 	]
 	input.targets_active = func() -> bool: return session.state == FishingSession.State.IDLE and not _card_up()
 	add_child(input)
@@ -1044,6 +1072,11 @@ func _try_cast(target: Vector2) -> void:
 	if _bucket_full():
 		_refuse_cast()
 		return
+	# Buz Gölü: buza olta atılmaz (buz tekniği, delik açmak: B3).
+	if on_ice:
+		Sounds.play("error")
+		_say("UI_DEDE_ICE_SOON")
+		return
 	# Balıkçının yeri ve avlandığı bölge hemen (yürüyüş bu karede bittiyse): teknik bölgeye uyar
 	# (sinek dere ağzı dışında atılmasın), kamış ve takımın görünüşü de.
 	session.locate(angler.pos2())
@@ -1148,6 +1181,9 @@ func _action_kind() -> String:
 ## doğar; kararma bitince dükkân Kova sekmesinde açılır (_pending_sell).
 func _go_sell() -> void:
 	if session.state != FishingSession.State.IDLE or _card_up() or fade.busy():
+		return
+	if on_ice:
+		_on_shop()
 		return
 	if not in_boat and angler.global_position.distance_to(nine.global_position) <= SHOP_NEAR:
 		_on_shop()
@@ -1962,10 +1998,14 @@ func _sync_look(delta: float) -> void:
 		if bool(save.flags.get(LANTERN_FLAG, false)):
 			var at := angler.pos2()
 			pools.append(Vector4(at.x, at.y, LANTERN_POOL.x, LANTERN_POOL.y * lamps))
-		var lamp_spots := scene.lamp_points()
-		pools.append(Vector4(lamp_spots[0].x, lamp_spots[0].y, CAMP_POOL.x, CAMP_POOL.y * lamps))
-		pools.append(Vector4(lamp_spots[1].x, lamp_spots[1].y, POST_POOL.x, POST_POOL.y * lamps))
-		pools.append(Vector4(shop.global_position.x, shop.global_position.z, SHOP_POOL.x, SHOP_POOL.y * lamps))
+		if on_ice:
+			# Buz Gölü: Dede'nin yanındaki fener.
+			pools.append(Vector4(elder.global_position.x, elder.global_position.z, CAMP_POOL.x, CAMP_POOL.y * lamps))
+		else:
+			var lamp_spots := scene.lamp_points()
+			pools.append(Vector4(lamp_spots[0].x, lamp_spots[0].y, CAMP_POOL.x, CAMP_POOL.y * lamps))
+			pools.append(Vector4(lamp_spots[1].x, lamp_spots[1].y, POST_POOL.x, POST_POOL.y * lamps))
+			pools.append(Vector4(shop.global_position.x, shop.global_position.z, SHOP_POOL.x, SHOP_POOL.y * lamps))
 	scene.set_pools(pools)
 	var kind := ""
 	if float(look["rain"]) > 0.5:
@@ -2546,6 +2586,20 @@ func _hint_key() -> String:
 
 ## Dede iskelenin +x kenarında oturur (bacakları suya sarkar); balıkçı onun içinden geçmez.
 func _seat_elder() -> void:
+	var spot := GameState.db.spot(spot_id)
+	var seat: Vector2 = spot["elder"]
+	if Dice.is_point(seat):
+		# Buz Gölü: Dede ters çevrilmiş bir kovanın üstünde oturur (çayı buzun üstünde).
+		var box := ModelLibrary.bounds("bucket")
+		if box.size.y > 0.01:
+			var k := ICE_SEAT / box.size.y
+			var bucket := ModelLibrary.spawn(scene, "bucket", Vector3(seat.x, 0.0, seat.y), 0.4, k)
+			if bucket != null:
+				# Ters çevrilir: altı üstte, oturulan yer ICE_SEAT yüksekliğinde.
+				bucket.rotation.x = PI
+				bucket.position.y = box.end.y * k
+		elder.seat(seat, spot["elder_face"], ICE_SEAT, 0.0)
+		return
 	var dock := lake.dock
 	var edge := Vector2(dock.end.x, dock.position.y + ELDER_ALONG)
 	elder.seat(edge, Vector2(1.0, 0.0).rotated(ELDER_TURN), LakeScene.DOCK_HEIGHT + 0.04)
@@ -2555,6 +2609,17 @@ func _seat_elder() -> void:
 ## zeminin en yüksek yerine oturur (eğimli kıyıda etek boşluğu örter). Balıkçı Dede'nin,
 ## dükkânın ve Nine'nin içinden geçmez.
 func _place_shop() -> void:
+	if on_ice:
+		# Buz Gölü'nde dükkân yok: yalnızca Dede engel; kıyı yolu buzun üstünden de geçer.
+		var only: Array[Vector3] = [elder.blocker()]
+		angler.blockers = only
+		path = ShorePath.new(lake, lake.world_rect if lake.world_band != INF else Rect2())
+		var obstacles := only.duplicate()
+		obstacles.append_array(scene.blockers())
+		path.set_obstacles(obstacles)
+		angler.can_step = func(a: Vector2, b: Vector2) -> bool: return not path.crosses_closed_gate(a, b)
+		_update_gates()
+		return
 	var front := ShopStall.front_for(lake.dock)
 	var facing := ShopStall.facing_dir()
 	var side := Vector2(facing.y, -facing.x)
@@ -2669,13 +2734,13 @@ func _on_card_release(fish_id: String) -> void:
 	_refresh_status()
 
 
-## Sol üstteki para, kova ve rütbe; harita düğmesi ilk balıktan sonra (bölgeli gölde).
+## Sol üstteki para, kova ve rütbe; harita düğmesi ilk balıktan sonra (bölgeli gölde; Buz Gölü'nde hep: dönüş haritadan).
 func _refresh_status() -> void:
 	var db := GameState.db
 	var save := GameState.save
 	hud.set_status(save.coins, save.bucket.size(), Bucket.capacity(db, save), Rank.rank(db, save),
 			Rank.progress(db, save))
-	hud.map_allowed = save.catches > 0 and db.zones_of(spot_id).size() > 1
+	hud.map_allowed = on_ice or (save.catches > 0 and db.zones_of(spot_id).size() > 1)
 	hud.technique_allowed = _other_technique_open()
 	# Kova artık dolu değil (balık bırakıldı, satıldı): Dede'nin "kovan doldu" sözü biter (ipucu çubuğu
 	# panel kapanınca eski sözü göstermesin).
@@ -2797,6 +2862,9 @@ func _snap_camera() -> void:
 ## Haritadaki işaretler: Nine'nin dükkânı, Dede, iskeledeki sandal (sandaldayken sandal iğnenin
 ## yerinde, işareti yok), kerevit tuzakları ve Gölün Sırrı'nın şişesi.
 func _map_marks() -> Array[Dictionary]:
+	if on_ice:
+		var only: Array[Dictionary] = [{ "kind": "dede", "pos": Vector2(elder.global_position.x, elder.global_position.z) }]
+		return only
 	var front := ShopStall.front_for(lake.dock)
 	var stall := front - ShopStall.facing_dir() * ShopStall.DEPTH * 0.5
 	var marks: Array[Dictionary] = [
@@ -2963,7 +3031,9 @@ func _on_boat() -> void:
 func _refresh_traps() -> void:
 	var save := GameState.save
 	TrapSim.update_all(GameState.db.rules, save, GameState.clock.now_unix())
-	traps.sync(save, GameState.db.rules)
+	# Tuzaklar ana gölde: Buz Gölü'ndeyken de dolar, işaretleri yok.
+	if not on_ice:
+		traps.sync(save, GameState.db.rules)
 	_sync_aquarium()
 
 
@@ -2976,6 +3046,8 @@ func _sync_aquarium() -> void:
 	var db := GameState.db
 	var save := GameState.save
 	Aquarium.update(db, save, GameState.clock.now_unix())
+	if on_ice:
+		return
 	var tank := Aquarium.fish(db, save)
 	# Sıra kararlı (değer, eşitse kimlik): her saniye aynı dizi, ağ boşuna yeniden kurulmaz.
 	tank.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -3155,6 +3227,8 @@ func _cat_target() -> Vector2:
 
 ## Oturumun başında kedi hemen yerinde (balıkçının yanında ya da evinde), balıkçıya bakar.
 func _place_cat() -> void:
+	if on_ice:
+		return
 	var target := _cat_target()
 	cat.place(target, angler.pos2() - target)
 	_cat_was_hungry = CatRules.wants_food(GameState.db, GameState.save)
@@ -3162,6 +3236,8 @@ func _place_cat() -> void:
 
 ## Her kare: kedinin hedefi ve açlığı. İlk açlıkta Dede söyler (olta boşa dönünce: _world_line).
 func _update_cat() -> void:
+	if on_ice:
+		return
 	var look := angler.pos2() if not in_boat and zone_id == _cat_zone else _cat_home() + Vector2(0.0, 1.0)
 	cat.go_to(_cat_target(), look)
 	var hungry := CatRules.wants_food(GameState.db, GameState.save)
@@ -3506,7 +3582,7 @@ func _forget_pickups() -> void:
 func _sync_bottle() -> void:
 	var db := GameState.db
 	var save := GameState.save
-	if not Secret.bottle_due(db, save, spot_id):
+	if on_ice or not Secret.bottle_due(db, save, spot_id):
 		if bottle.visible and not bottle.is_picking():
 			bottle.hide_bottle()
 		return
@@ -3693,6 +3769,9 @@ func _open_guide(page: String) -> void:
 func _on_shop() -> void:
 	if session.state != FishingSession.State.IDLE or _card_up():
 		return
+	if on_ice:
+		_sled_shop("", "")
+		return
 	nine.greet()
 	Sounds.haptic(10)
 	angler.stop()
@@ -3726,12 +3805,46 @@ func _on_shop() -> void:
 	shop_panel.open_shop("", "", false, line, args)
 
 
+## Buz Gölü'nde dükkân Dede'nin kızağıyla (Nine'nin kulübesi yok; docs/gdd.md §10.10): göl değişmeden açılır,
+## satış da yapılır; Nine'nin karşılaması kızağı anar.
+func _sled_shop(tab: String, look: String) -> void:
+	if session.state != FishingSession.State.IDLE or _card_up():
+		return
+	Sounds.haptic(10)
+	angler.stop()
+	_pending_cast = Dice.NO_POINT
+	_forget_pickups()
+	input.release_all()
+	shop_panel.open_shop(tab, look, false, "UI_NINE_SLED")
+
+
+## Haritadan öteki göle (Buz Gölü ↔ ana göl; docs/gdd.md §10.10): ekran kararır, kayıtta kaldığı göl değişir, sahne
+## baştan kurulur (yeni göl, yeni oturum), yeni sahne karanlıktan açılır (GameState.arriving).
+func _travel_lake(target: String) -> void:
+	var db := GameState.db
+	if target == spot_id or session.state != FishingSession.State.IDLE or _card_up() or fade.busy() \
+			or not IceLake.enabled() or not IceLake.is_open(db, GameState.save, target):
+		return
+	_stop_for_travel()
+	fade.play(func() -> void:
+		GameState.save.place = "" if target == db.main_spot else target
+		GameState.save_game()
+		_reload_lake())
+
+
+## Sahne baştan kurulur (göl değişti ya da kaydın gölü artık bu değil: kayıt sıfırlandı, paket silindi).
+func _reload_lake() -> void:
+	GameState.arriving = true
+	get_tree().reload_current_scene.call_deferred()
+
+
 ## Dükkân kapandı: tezgâhta açıldıysa Nine uğurlar (ipucu çubuğunda, sırayla uğurlama ve öğüt
 ## sözleri); takım çantasından uzaktan açıldıysa Nine yanında değil, susar.
 func _on_shop_closed() -> void:
 	var sold := _sold_here
 	_sold_here = false
-	if shop_panel.is_remote():
+	# Uzaktan (takım çantası) ya da Buz Gölü'nde Dede'nin kızağıyla açıldı: Nine yanında değil, susar.
+	if shop_panel.is_remote() or on_ice:
 		return
 	_nine_index = _nine_index % Nine.LINE_COUNT + 1
 	_say(Nine.LINE_KEY % _nine_index, "nine")
@@ -3975,6 +4088,9 @@ func _build_ui() -> void:
 	zone_panel.spot_id = spot_id
 	layer.add_child(zone_panel)
 	map_panel.zone_requested.connect(func(id: String) -> void: zone_panel.open_zone(id, id == zone_id, in_boat, angler.pos2()))
+	map_panel.lake_requested.connect(func(target: String) -> void:
+		map_panel.close_panel()
+		_travel_lake(target))
 	zone_panel.travel_requested.connect(func(id: String) -> void:
 		map_panel.close_panel()
 		_travel(id))
@@ -3984,6 +4100,9 @@ func _build_ui() -> void:
 	technique_panel.technique_selected.connect(_on_technique_selected)
 	technique_panel.shop_requested.connect(func(technique: String) -> void:
 		var far := in_boat or angler.global_position.distance_to(nine.global_position) > SHOP_NEAR
+		if on_ice:
+			_sled_shop("extra" if technique == "trap" else "rod", GameState.save.technique if technique == "trap" else technique)
+			return
 		# Tuzak Ekstra sekmesinde (bakılan teknik elindeki).
 		if technique == "trap":
 			shop_panel.open_shop("extra", GameState.save.technique, far)
@@ -4001,6 +4120,9 @@ func _build_ui() -> void:
 			technique_panel.refresh())
 	loadout_panel.shop_requested.connect(func(technique: String) -> void:
 		technique_panel.close_panel()
+		if on_ice:
+			_sled_shop("rod", technique)
+			return
 		var far := in_boat or angler.global_position.distance_to(nine.global_position) > SHOP_NEAR
 		shop_panel.open_shop("rod", technique, far))
 	trap_panel = TrapPanel.new()
@@ -4054,6 +4176,8 @@ func _build_ui() -> void:
 	supporter_panel = SupporterPanel.new()
 	layer.add_child(supporter_panel)
 	shop_panel.supporter_requested.connect(supporter_panel.open_supporter)
+	# Haritada paketsizin Buz Gölü düğmesi: yalnızca bilgi (paketin paneli; ısrar yok).
+	map_panel.supporter_requested.connect(supporter_panel.open_supporter)
 	supporter_panel.options_changed.connect(_sync_supporter)
 	Purchases.purchased.connect(_on_purchased)
 	settings_panel.privacy_requested.connect(ad_notice.open_info)

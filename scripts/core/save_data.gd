@@ -4,7 +4,7 @@ extends RefCounted
 ## taşınabilir. Alan eklerken VERSION'ı artır, migrate()'e adım ekle ve test_save_data.gd'ye
 ## göç testi yaz.
 
-const VERSION := 9
+const VERSION := 10
 ## Kayıtta en çok bu kadar tuzak ve tuzak başına içerik tutulur (bozuk kayıt büyümesin).
 const MAX_TRAPS := 8
 const MAX_TRAP_ITEMS := 8
@@ -107,6 +107,11 @@ var cat_meal_at: int = 0
 ## Kıyafetler (v6): yuva (OUTFIT_SLOTS) -> kıyafet kimliği; eksik yuva varsayılan. Hangilerinin açık
 ## olduğu kayıttan türer (rütbe, defter, istekler, Bekçi, Tekir'in hediyeleri): ayrı liste yok.
 var outfit: Dictionary = {}
+## Buz Gölü (v10; Destekçi Paketi, docs/gdd.md §10.10): kaldığı göl ("" ana göl; IceLake.spot_of açılışta
+## girebiliyorsa orada açar) ve Buz Gölü'nün kendi şans garantisi (nadirlik -> sayaç; ana gölün "pity"sine
+## karışmaz: paketli göl ana gölün garantisini ilerletmesin).
+var place: String = ""
+var ice_pity: Dictionary = {}
 
 
 static func create_new(now_unix: int) -> SaveData:
@@ -171,6 +176,8 @@ func to_dict() -> Dictionary:
 		"cat_fed": cat_fed,
 		"cat_meal_at": cat_meal_at,
 		"outfit": outfit.duplicate(),
+		"place": place,
+		"ice_pity": ice_pity.duplicate(),
 	}
 
 
@@ -235,6 +242,8 @@ static func from_dict(raw: Dictionary) -> SaveData:
 	# Kedinin sayacı da tutulan balıktan büyük olamaz (bozuk kayıtta kedi o kadar balık beklemesin).
 	s.cat_meal_at = clampi(_int(d, "cat_meal_at", s.catches), 0, s.catches)
 	s.outfit = _outfit(d.get("outfit", {}))
+	s.place = _text(d, "place", "")
+	s.ice_pity = _counts(d.get("ice_pity", {}))
 	return s
 
 
@@ -331,6 +340,12 @@ static func migrate(raw: Dictionary) -> Dictionary:
 		# v9 (yapı 5; testçi: "her bölgenin etkili oltası olsun"): kovadaki balık bölgenin etkili tekniğiyle tutulduysa
 		# "eff" (değeri bölgenin effective_pm katı: ContentDB.EFFECTIVE_PM 1,2). Eski kayıttaki balıklarda yok: çarpanı 1 (kova bir satışta boşalır).
 		v = 9
+	if v < 10:
+		# v10 (Buz Gölü, Destekçi Paketi): kaldığı göl ve Buz Gölü'nün şans garantisi. Eski kayıt ana gölde açılır,
+		# Buz Gölü'nün garantisi sıfırdan (ana gölün "pity"si aynen).
+		d["place"] = ""
+		d["ice_pity"] = {}
+		v = 10
 	d["version"] = v
 	return d
 

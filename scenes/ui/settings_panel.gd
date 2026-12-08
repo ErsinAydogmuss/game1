@@ -308,6 +308,9 @@ func _unlock_zones() -> void:
 	var top := 1
 	for z in db.zones_of(db.main_spot):
 		top = maxi(top, int(z["rank"]))
+	# Buz Gölü'nün rütbesi de (paketi DESTEKÇİ düğmesi verir).
+	if not db.spot(IceLake.ID).is_empty():
+		top = maxi(top, IceLake.rank_of(db))
 	save.xp = maxi(save.xp, db.rank_xp[top - 1])
 	if not Zones.BOAT in save.owned:
 		save.owned.append(Zones.BOAT)

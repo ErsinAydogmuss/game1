@@ -53,9 +53,10 @@ func _init(shape: LakeShape, bounds: Rect2 = Rect2()) -> void:
 	for y in _rows:
 		for x in _cols:
 			var p := _center(x, y)
-			var walk := lake.on_dock(p) or (lake.is_walkable(p) and lake.shore_distance(p) <= -SHORE_CLEAR)
+			# Donmuş gölde buzun üstü de yürünür; kıyı bandı ucuz değil (buzda her yer aynı).
+			var walk := lake.on_dock(p) or (lake.is_walkable(p) and (lake.frozen or lake.shore_distance(p) <= -SHORE_CLEAR))
 			_base[y * _cols + x] = 1 if walk else 0
-			if walk and not lake.on_dock(p):
+			if walk and not lake.on_dock(p) and not lake.frozen:
 				var shore := -lake.shore_distance(p)
 				if shore < SHORE_BAND.x or shore > SHORE_BAND.y:
 					_grid.set_point_weight_scale(Vector2i(x, y), INLAND)

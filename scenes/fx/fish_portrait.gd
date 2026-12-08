@@ -13,7 +13,10 @@ static func render_all(parent: Node, db: ContentDB) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	for f in db.fish:
-		if ItemArt.item(str(f["id"])) == null:
+		# Sahne bu arada silindiyse (göl değişti) durur; yeni sahne kalanları çeker. Çekilmiş portre yeniden çekilmez.
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return
+		if ItemArt.item(str(f["id"])) == null and not ItemArt.has_fish_portrait(str(f["id"])):
 			await render(parent, f)
 
 

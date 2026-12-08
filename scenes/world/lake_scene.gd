@@ -137,7 +137,13 @@ const ZONE_KITS := {
 		"rocks": 9, "big_rocks": 0.3, "near": 6, "groves": 6, "far": 8, "bushes": 8, "bushes_far": 6, "grass": 16, "flowers": 6 },
 	# Derin orta: suyu kıyıya değmez; süsü şamandıralar.
 	"deep_water": {},
+	# Buz Gölü (donmuş dağ gölü): saz, nilüfer, çiçek ve çimen yok; kayalar ve ağaçlar (kar B2'de).
+	"ice": { "reeds": 0, "reed_band": Vector2(-0.35, 0.45), "lilies": 0, "lily_band": Vector2(0.7, 1.9), "lotus": 0.0,
+		"rocks": 10, "big_rocks": 0.5, "near": 10, "groves": 10, "far": 14, "bushes": 0, "bushes_far": 4, "grass": 0,
+		"flowers": 0 },
 }
+## Buzun rengi (B1: düz malzeme; buzun gölgelendiricisi B2'de).
+const ICE := Color("#d6ebf4")
 ## Görünüş birden değişince (hava ya da vakit düğmesi) ışıkların yeni görünüşe kayma hızı (1/sn; vaktin
 ## kendi geçişi DayLook'ta 60 sn). Hedefe çok yaklaşınca (DayLook.close) kayma biter.
 const LOOK_RATE := 1.5
@@ -209,8 +215,11 @@ func setup(shape: LakeShape) -> void:
 	data_texture = LakeTexture.build(lake)
 	_build_environment()
 	_build_terrain()
-	_build_water()
-	_build_dock()
+	if lake.frozen:
+		_build_ice()
+	else:
+		_build_water()
+		_build_dock()
 	_build_scenery()
 
 
@@ -338,6 +347,8 @@ func set_pools(pools: Array[Vector4]) -> void:
 
 ## Gece yanan lambalar: kamp ateşi ve iskelenin başındaki fener direği (x, z).
 func lamp_points() -> Array[Vector2]:
+	if lake.frozen:
+		return []
 	return [_campfire, _lamp_post]
 
 
@@ -473,6 +484,23 @@ func _build_water() -> void:
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	water.material_override = _shader_material("res://scenes/world/water.gdshader")
 	add_child(water)
+
+
+## Donmuş göl (Buz Gölü): suyun yerinde buz. Karadaki zemin kıyıda suyun altına iner: görünen kenar buzun kenarı.
+func _build_ice() -> void:
+	var bounds := lake.water_bounds.grow(0.5)
+	var plane := PlaneMesh.new()
+	plane.size = bounds.size
+	var ice := MeshInstance3D.new()
+	ice.name = "Ice"
+	ice.mesh = plane
+	ice.position = Vector3(bounds.get_center().x, 0.0, bounds.get_center().y)
+	ice.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := StandardMaterial3D.new()
+	material.albedo_color = ICE
+	material.roughness = 0.3
+	ice.material_override = material
+	add_child(ice)
 
 
 func _shader_material(path: String) -> ShaderMaterial:
@@ -616,9 +644,10 @@ func _multimesh(mesh: Mesh, transforms: Array[Transform3D], rigid: bool) -> void
 func _build_scenery() -> void:
 	var dock := lake.dock
 	var land := Vector2(dock.get_center().x, dock.end.y)
-	# Kampın yeri boş kalsın (çalı, çimen, kaya oraya düşmesin).
-	_camp = Vector3(land.x + CAMP.x, land.y + CAMP.y, 2.1)
-	keep_clear.append(_camp)
+	# Kampın yeri boş kalsın (çalı, çimen, kaya oraya düşmesin). Donmuş gölde kamp, sandal ve iskele yok.
+	if not lake.frozen:
+		_camp = Vector3(land.x + CAMP.x, land.y + CAMP.y, 2.1)
+		keep_clear.append(_camp)
 	var plants := MeshBatch.new()
 	var blades: Array[Transform3D] = []
 	var heads: Array[Transform3D] = []
@@ -670,8 +699,9 @@ func _build_scenery() -> void:
 	for node in ModelLibrary.merge(self, "Undergrowth", low, CHUNK, null, center):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_backdrop()
-	_build_camp(land)
-	_build_boat()
+	if not lake.frozen:
+		_build_camp(land)
+		_build_boat()
 	_build_gates()
 	_build_buoys()
 	_flush_batches()
@@ -854,7 +884,9 @@ func _build_rocks(rocks: Array[Array]) -> void:
 		tries += 1
 		var c := Vector2(_rng.randf_range(near.position.x, near.end.x), _rng.randf_range(near.position.y, near.end.y))
 		var shore := lake.shore_distance(c)
-		if shore < -1.0 or shore > 0.3 or lake.on_dock(c, 1.8) or not _free_spot(c, 0.9) or not _mine(c):
+		# Donmuş gölde kayalar karada (buzdan çıkan kaya yarım görünürdü); öteki göllerde bir kısmı suyun içinde.
+		var band := Vector2(-2.6, -0.5) if lake.frozen else Vector2(-1.0, 0.3)
+		if shore < band.x or shore > band.y or lake.on_dock(c, 1.8) or not _free_spot(c, 0.9) or not _mine(c):
 			continue
 		clusters += 1
 		# Büyük kaya payı: her kümenin ilk kayası bu oranda büyük (iskele koyunda yarı yarıya, sırayla).
@@ -862,7 +894,7 @@ func _build_rocks(rocks: Array[Array]) -> void:
 		_rock(rocks, c, kinds[_rng.randi_range(0, kinds.size() - 1)], 0.9)
 		for k in _rng.randi_range(1, 3):
 			var p := c + Vector2(_rng.randf_range(0.7, 1.2), 0.0).rotated(_rng.randf() * TAU)
-			if lake.shore_distance(p) > 0.7 or lake.on_dock(p, 1.5) or not _free_spot(p, 0.35):
+			if lake.shore_distance(p) > (-0.3 if lake.frozen else 0.7) or lake.on_dock(p, 1.5) or not _free_spot(p, 0.35):
 				continue
 			_rock(rocks, p, SMALL_ROCKS[_rng.randi_range(0, SMALL_ROCKS.size() - 1)], 0.4)
 

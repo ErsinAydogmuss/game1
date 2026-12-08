@@ -1,0 +1,251 @@
+{
+	"aquarium_box": 2937,
+	"aquarium_unix": 1689,
+	"baits": {},
+	"bucket": [
+		{
+			"eff": true,
+			"fish": "tench",
+			"size_cm": 48,
+			"stars": 4,
+			"zone": "reeds"
+		},
+		{
+			"eff": true,
+			"fish": "mirror_carp",
+			"size_cm": 61,
+			"stars": 2,
+			"zone": "reeds"
+		},
+		{
+			"eff": true,
+			"fish": "tench",
+			"size_cm": 33,
+			"stars": 2,
+			"zone": "reeds"
+		}
+	],
+	"casts": 0,
+	"cat_fed": 5,
+	"cat_meal_at": 61,
+	"catches": 64,
+	"character": "girl",
+	"clock_s": 1282,
+	"coins": 125,
+	"created_unix": 0,
+	"flags": {},
+	"hint_step": 0,
+	"ice_pity": {},
+	"keeper": 0,
+	"last_seen_unix": 0,
+	"letter_at": 36,
+	"letters": 2,
+	"loadouts": {
+		"bottom": {
+			"rod": "rod_carp_1"
+		},
+		"shared": {
+			"line": "line_mono",
+			"reel": "reel_smooth"
+		},
+		"spin": {
+			"lure": "lure_spinner",
+			"rod": "rod_spin_light"
+		}
+	},
+	"love": 11,
+	"map_pieces": 0,
+	"outfit": {},
+	"owned": [
+		"rod_spin_light",
+		"line_mono",
+		"trap_1",
+		"lure_spinner",
+		"rod_carp_1",
+		"reel_smooth"
+	],
+	"pity": {
+		"epic": 19,
+		"rare": 1
+	},
+	"place": "ice_lake",
+	"player_id": "8a207d74e235255c1192a27c3d4713f1",
+	"records": {
+		"bream": {
+			"best_cm": 47,
+			"best_stars": 3,
+			"count": 1,
+			"first_unix": 995,
+			"released": 0
+		},
+		"carp": {
+			"best_cm": 44,
+			"best_stars": 2,
+			"count": 3,
+			"first_unix": 170,
+			"released": 0
+		},
+		"chub": {
+			"best_cm": 31,
+			"best_stars": 2,
+			"count": 1,
+			"first_unix": 1415,
+			"released": 0
+		},
+		"golden_carp": {
+			"best_cm": 45,
+			"best_stars": 1,
+			"count": 1,
+			"first_unix": 703,
+			"released": 0
+		},
+		"mirror_carp": {
+			"best_cm": 61,
+			"best_stars": 2,
+			"count": 1,
+			"first_unix": 1771,
+			"released": 0
+		},
+		"perch": {
+			"best_cm": 44,
+			"best_stars": 5,
+			"count": 24,
+			"first_unix": 63,
+			"released": 0
+		},
+		"pike": {
+			"best_cm": 95,
+			"best_stars": 3,
+			"count": 12,
+			"first_unix": 189,
+			"released": 0
+		},
+		"rudd": {
+			"best_cm": 30,
+			"best_stars": 5,
+			"count": 7,
+			"first_unix": 231,
+			"released": 0
+		},
+		"silverside": {
+			"best_cm": 14,
+			"best_stars": 3,
+			"count": 7,
+			"first_unix": 45,
+			"released": 0
+		},
+		"tench": {
+			"best_cm": 48,
+			"best_stars": 4,
+			"count": 3,
+			"first_unix": 247,
+			"released": 0
+		},
+		"wels": {
+			"best_cm": 101,
+			"best_stars": 1,
+			"count": 1,
+			"first_unix": 22,
+			"released": 0
+		},
+		"zander": {
+			"best_cm": 62,
+			"best_stars": 2,
+			"count": 2,
+			"first_unix": 1609,
+			"released": 0
+		}
+	},
+	"request_day": 0,
+	"request_serial": 5,
+	"requests": [
+		{
+			"day": 0,
+			"goal": 3,
+			"kind": "release",
+			"progress": 0,
+			"reward": {
+				"coins": 25,
+				"love": 5,
+				"xp": 14
+			},
+			"serial": 1,
+			"slot": 1,
+			"want": {}
+		},
+		{
+			"day": 0,
+			"goal": 5,
+			"kind": "species",
+			"progress": 1,
+			"reward": {
+				"coins": 35,
+				"love": 3,
+				"xp": 18
+			},
+			"serial": 2,
+			"slot": 2,
+			"want": {
+				"fish": "bream"
+			}
+		}
+	],
+	"reroll_day": -1,
+	"seed": 10010,
+	"session": 0,
+	"settings": {
+		"store": {
+			"owned": [
+				"supporter"
+			]
+		}
+	},
+	"stats": {
+		"aquarium_coins": 70,
+		"cat_fed": 5,
+		"earned": 1165,
+		"request_coins": 80,
+		"requests": 3,
+		"sold": 55,
+		"spent": 1190
+	},
+	"tea_at": -1,
+	"technique": "float",
+	"trap_serial": 1,
+	"traps": [
+		{
+			"id": 0,
+			"items": [
+				{
+					"fish": "crayfish",
+					"size_cm": 9,
+					"stars": 2
+				},
+				{
+					"fish": "crayfish",
+					"size_cm": 8,
+					"stars": 2
+				},
+				{
+					"fish": "crayfish",
+					"size_cm": 6,
+					"stars": 1
+				},
+				{
+					"fish": "crayfish",
+					"size_cm": 11,
+					"stars": 3
+				}
+			],
+			"last_unix": 1689,
+			"placed_unix": 830,
+			"progress_s": 859,
+			"trash": "",
+			"x": -17.5,
+			"z": -0.349999904632568,
+			"zone": "reeds"
+		}
+	],
+	"version": 10,
+	"xp": 1174
+}

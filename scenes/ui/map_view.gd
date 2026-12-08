@@ -141,7 +141,8 @@ func show_lake(db: ContentDB, save: SaveData, spot_id: String, here: Vector2, cu
 			for g: PackedVector2Array in z["gates"]:
 				_gates.append(g)
 		_buoys.append_array(PackedVector2Array(z["buoys"]))
-		if zones.size() <= 1:
+		# Tek bölgeli gölde rozet yok (testlerin gölü); Buz Gölü'nde var: kartı balıkları ve oranları gösterir.
+		if zones.size() <= 1 and not lake.frozen:
 			continue
 		var note := ""
 		var reason := Zones.lock_reason(db, save, z)

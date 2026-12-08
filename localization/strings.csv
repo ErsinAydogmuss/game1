@@ -101,17 +101,21 @@ UI_CARD_RELEASE,Let it go,Göle bırak
 UI_DISTANCE,%s m,%s m
 RARITY_mythic,Mythic,Masalsı
 SPOT_big_lake,Village Lake,Köy Gölü
+SPOT_ice_lake,Ice Lake,Buz Gölü
 ZONE_dock_cove,Dock Cove,İskele Koyu
 ZONE_reeds,Reed Bed,Sazlık
 ZONE_lily_cove,Lily Cove,Nilüferli Koy
 ZONE_rocky_point,Rocky Point,Kayalık Burun
 ZONE_stream_mouth,Stream Mouth,Dere Ağzı
 ZONE_deep_water,Deep Water,Derin Orta
+ZONE_ice,Ice Lake,Buz Gölü
 UI_ZONE_LOCKED_RANK,Opens at rank %d,Rütbe %d olunca açılır
 UI_ZONE_LOCKED_BOAT,You need the boat to get there,Oraya sandalla gidilir
 UI_ZONE_OPENED,%s is open!,%s açıldı!
 UI_MAP,Map,Harita
 UI_MAP_HINT,Tap a place: see its fish and go there.,"Bir yere dokun: balıklarını gör, oraya geç."
+UI_ICE_LOCK_SUPPORTER,"Ice Lake is part of the Supporter Pack: a frozen mountain lake, fishing through holes in the ice.","Buz Gölü Destekçi Paketi'nde: karlı dağda donmuş bir göl, buzda delik açıp balık tutulur."
+UI_ICE_LOCK_RANK,Ice Lake opens at rank %d.,Buz Gölü rütbe %d olunca açılır.
 UI_ZONE_GO,Go,Git
 UI_ZONE_NEXT_BUOY,Next buoy,Sıradaki şamandıra
 UI_ZONE_NOTE,"Odds with your gear, at this time and weather.","Oranlar takımınla, şimdiki vakitte ve havada."
@@ -230,6 +234,7 @@ UI_BUCKET_FULL,Bucket full: the fish swam home,Kova dolu: balık göle döndü
 UI_RELEASED,The %s swam back home,%s göle döndü
 UI_DEDE_BUCKET,"Your bucket is full! Tap SELL, or tap the bucket to free fish.","Kovan doldu evlat! SAT'a bas ya da kovaya dokun, göle bırak."
 UI_DEDE_BUCKET_CAST,"Your bucket is full, let's sell first! Tap SELL.","Kovan dolu, önce satalım evlat! SAT'a bas."
+UI_DEDE_ICE_SOON,"No casting on the ice, kiddo. We need a hole first, I'll show you soon.","Buza olta atılmaz evlat. Önce delik açmak lazım, yakında gösteririm."
 UI_DEDE_BAIT_OUT,"Your bait's all gone, kiddo. Back to worms; Nana sells more.","Yemin bitti evlat. Solucanla devam; yenisi Nine'de."
 UI_DEDE_BOAT,"That boat's for deep water, kid. Your time will come!","Sandalla derin sulara açılınır. Zamanı gelecek evlat!"
 UI_DEDE_BOAT_SHOP,"You're ready for deep water, kid! Nana sells a boat.",Derin sulara hazırsın evlat! Nine sandal satıyor.
@@ -281,6 +286,7 @@ UI_SHOP_MORE_KINDS,+%d more,+%d tür daha
 UI_SHOP_TOTAL,Total,Toplam
 UI_SHOP_SELL_ALL,Sell all,Hepsini sat
 UI_NINE_SHOP_HELLO,"Welcome, dear! What are you looking for?","Hoş geldin evladım! Neye bakmıştın?"
+UI_NINE_SLED,"Grandpa's sled made it up here! Sell your fish, dear.","Dede'nin kızağı geldi! Balıklarını sat bakalım evladım."
 UI_NINE_BOUGHT,"Enjoy it, dear!",Güle güle kullan evladım!
 UI_NINE_NO_COINS,"You're a little short, dear. Bring a few more fish!","Paran biraz eksik evladım. Birkaç balık daha getir!"
 UI_NINE_RANK,That takes some skill. Come back at rank %d!,Bu biraz ustalık ister. Rütbe %d olunca gel!
@@ -300,6 +306,7 @@ UI_DEDE_CARD_RELEASE_reed_baron,"The Reed Baron, at last! The reeds bow to you. 
 UI_DEDE_CARD_RELEASE_lily_queen,"The Lily Queen herself! What a strike. Let her rule the lilies again.","Nilüfer Sultanı'nın ta kendisi! Ne saldırıydı. Bırakalım, nilüferlere yine o baksın."
 UI_DEDE_CARD_RELEASE_rock_jaw,"Rock Jaw! Mind those teeth, kid. Back to the rocks with him.","Kaya Dişi! Dişlerine dikkat evlat. Haydi, kayalarına dönsün."
 UI_DEDE_CARD_RELEASE_stream_ghost,"You caught the Stream Ghost! Nobody believes it's real. Let it vanish again.","Dere Hayaleti'ni tuttun! Kimse gerçek olduğuna inanmaz. Bırakalım, yine kaybolsun."
+UI_DEDE_CARD_RELEASE_crystal_fish,"The Crystal Fish! I thought it was only a story. Let it go back under the ice, kid.","Kristal Balık! Masal sanırdım. Haydi, buzun altına dönsün evlat."
 UI_DEDE_CARD_RELEASE_deep_lord,"The Deep Lord! I've waited my whole life to see him. Let him go, kid.","Derin Bey! Bütün ömrüm onu görmeyi bekledim. Bırakalım evlat."
 UI_DEDE_LEGEND_NEAR,"Shh! See that glowing shadow? Could be legendary!","Şşş! Şu parlayan gölgeyi gördün mü? Efsanevi olabilir!"
 UI_BOOK,Fish Book,Balık Defteri
@@ -437,6 +444,16 @@ FISH_stream_ghost,Stream Ghost,Dere Hayaleti
 FISH_stream_ghost_DESC,"A pale old trout that vanishes in the current. It rises only to a fly. Always let it go.","Akıntıda kaybolan, soluk ve yaşlı bir alabalık. Yalnızca sineğe çıkar. Hep göle bırakılır."
 FISH_deep_lord,Deep Lord,Derin Bey
 FISH_deep_lord_DESC,"The biggest catfish of the lake, master of the deep. It feeds only on the bottom. Always let it go.","Gölün en büyük yayını, derinlerin efendisi. Yalnızca dipte yemlenir. Hep göle bırakılır."
+FISH_ripus,Vendace,Ripus
+FISH_ripus_DESC,"A small silver fish of cold mountain lakes. Swims in schools under the ice.","Soğuk dağ göllerinin küçük gümüş balığı. Buzun altında sürüyle dolaşır."
+FISH_arctic_char,Arctic Char,Kutup Alabalığı
+FISH_arctic_char_DESC,"Red belly, pale spots. Loves the coldest water.","Kırmızı karınlı, açık benekli. En soğuk suyu sever."
+FISH_burbot,Burbot,Gelincik Balığı
+FISH_burbot_DESC,"A long fish with a single whisker on its chin. It wakes up at night.","Uzun gövdeli, çenesinde tek bıyık. Gece uyanır."
+FISH_lake_trout,Lake Trout,Göl Alası
+FISH_lake_trout_DESC,"The big spotted trout of deep, icy water. Old ones grow huge.","Derin, buz gibi suyun iri benekli alası. Yaşlıları kocaman olur."
+FISH_crystal_fish,Crystal Fish,Kristal Balık
+FISH_crystal_fish_DESC,"Almost see-through, ice blue. Some say it is made of the lake itself. Always let it go.","Neredeyse saydam, buz mavisi. Gölün kendisinden yapıldığı söylenir. Hep göle bırakılır."
 PHASE_morning,Morning,Sabah
 PHASE_noon,Noon,Öğle
 PHASE_evening,Evening,Akşam

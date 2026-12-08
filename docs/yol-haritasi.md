@@ -296,13 +296,17 @@ ayrı dağ gölü, delik aç ve oynat, yalnızca Dede, 5 tür ve 1 canavar. Tasa
 seçmedikleri: Nine'nin kulübesi ve Tekir buzda yok, bu yüzden satış Dede'nin kızağıyla (dükkân uzaktan açılır,
 satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı commit ve push, sonunda "telefonda dene" listesi:
 
-- [ ] B1 Göl değiştirme ve dağ gölünün iskeleti: `spots.json`'da ikinci oynanan göl `ice_lake` (tek havza, buz:
-  `frozen`, üstünde yürünür; dünya küçük), `ContentDB` birden çok gölü yükler (bölge kimlikleri göller arasında eşsiz,
-  `zone_value` ve canavar denetimi her gölde), kayıt v10 (kaldığı göl `place`, Buz Gölü'nün şans garantisi `ice_pity`;
-  örneği `tests/fixtures/save_v10.json`), main seçili gölü kurar (geçiş: kararmanın arkasında sahne yeniden kurulur),
-  ana göle ait olanlar (Nine, dükkân, akvaryum, Tekir, sandal, tuzak, şişe, Bekçi, çitler) buzda kurulmaz; haritada
-  "Buz Gölü" kartı (paketsiz, rütbe, GİT) ve buzda "Büyük Göl" kartı; Dede kovanın üstünde; SAT → Dede'nin kızağı
-  (dükkân uzaktan, satışlı). Geçici görünüş: düz beyaz buz. `ice` botunun ilk bölümü; HEPSİNİ AÇ buzu da açar.
+- [x] B1 Göl değiştirme ve dağ gölünün iskeleti: `spots.json`'da ikinci oynanan göl `ice_lake` (iki havza, buz:
+  `frozen`, üstünde yürünür, dokununca oraya yürünür; dünya küçük; 5 tür `fish.json`'da), `ContentDB` birden çok gölü
+  yükler (bölge kimlikleri göller arasında eşsiz, gölün rütbesi ve paketi `rank`, `supporter`; ana göl baştan açık ve
+  donmamış), kayıt v10 (kaldığı göl `place`, Buz Gölü'nün şans garantisi `ice_pity`; örneği
+  `tests/fixtures/save_v10.json`), `IceLake` (kimler girer, açılışta hangi göl), main seçili gölü kurar (geçiş:
+  kararmanın arkasında sahne yeniden kurulur, `GameState.arriving`, `Fade.cover`), ana göle ait olanlar (Nine, dükkân,
+  akvaryum, Tekir, sandal, kamp, tuzak, şişe, Bekçi, film) buzda kurulmaz; haritanın başlığında "BUZ GÖLÜ" düğmesi
+  (paketsiz: paketin paneli, rütbe 4: not, rütbe 5: geçer) ve buzda "KÖY GÖLÜ"; Dede ters kovanın üstünde, gece feneri;
+  SAT → Dede'nin kızağı (Nine'nin dükkânı yerinde açılır, satışlı); akvaryum yalnızca ana gölün türleri. Geçici
+  görünüş: düz beyaz buz, atış yok (Dede "önce delik"). `ice` botunun ilk bölümü (19 KONTROL); HEPSİNİ AÇ buzun
+  rütbesini de verir (paketi DESTEKÇİ düğmesi). Sürüm 1.2.0'a kadar yalnızca geliştirme sürümünde (`olta/ice_lake`).
 - [ ] B2 Kar ve buz: buzun gölgelendiricisi (yarı saydam, altındaki gölgeler görünür, çatlak ve kırağı), karlı zemin
   (Ersin'in karoları yoksa kodla), ağaç ve kayalarda kar, uzakta beyaz dağlar, kar yağışı (yağmurlu gün), soğuk ışık
   ve gece feneri; gölgelendirici ısındırma; ekran görüntüleri, çizim ≤150, `perf` ölçümü.

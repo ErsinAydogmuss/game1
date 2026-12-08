@@ -46,6 +46,9 @@ var dock := Rect2()
 ## Tanımsızsa (eski şema) sınırsız.
 var world_rect := Rect2(-1e6, -1e6, 2e6, 2e6)
 var world_band: float = INF
+## Donmuş göl (Buz Gölü; docs/gdd.md §10.10): suyun üstü buz, balıkçı buzda da yürür (is_walkable). Su, derinlik
+## ve bölge aynı (gölgeler buzun altında).
+var frozen: bool = false
 ## Gölün en derin havzasının derinliği (veri dokusu bununla ölçeklenir).
 var max_depth: float = 3.5
 ## Bütün havzaların derinlik profili aynıysa (eski şema, tek profil) derinlik bugünkü gibi kıyı
@@ -114,6 +117,7 @@ static func from_spot(spot: Dictionary, use_cache: bool = true) -> LakeShape:
 	if world.size.x > 0.0 and world.size.y > 0.0:
 		lake.world_rect = world
 	lake.world_band = float(spot.get("world_band", INF))
+	lake.frozen = bool(spot.get("frozen", false))
 	lake._prepare()
 	var id := str(spot.get("id", ""))
 	var path := lake._cache_path(id) if use_cache and not id.is_empty() else ""
@@ -146,9 +150,9 @@ func dock_distance(p: Vector2) -> float:
 	return Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length()
 
 
-## Balıkçı burada durabilir mi (dünyanın içinde kara ya da iskele)?
+## Balıkçı burada durabilir mi (dünyanın içinde kara ya da iskele; donmuş gölde buz da)?
 func is_walkable(p: Vector2) -> bool:
-	return on_dock(p) or (not is_water(p) and in_world(p))
+	return on_dock(p) or ((frozen or not is_water(p)) and in_world(p))
 
 
 ## Nokta yürünebilen dünyanın içinde mi (kutunun içi ve ormanın kenarına kadar)?

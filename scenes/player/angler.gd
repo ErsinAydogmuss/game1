@@ -340,6 +340,9 @@ func _update_rod(delta: float) -> void:
 
 ## Serbestken olta gövdeye göre dik (yumuşak geçişle), atışta ve olta sudayken elde.
 func _apply_carry() -> void:
+	# Sahne silinirken (göl değişti: sahne baştan kurulur) iskelet son bir kez güncellenebilir: ağaçta değilken dokunma.
+	if not is_inside_tree():
+		return
 	if _carry <= 0.0:
 		rod.transform = Transform3D.IDENTITY
 		return

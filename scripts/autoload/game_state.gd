@@ -16,6 +16,8 @@ var save: SaveData
 var clock := TimeProvider.new()
 ## false iken kayıt diske yazılmaz (--autoplay gibi geliştirici modları için).
 var persist: bool = true
+## Göl değişiyor (Buz Gölü ↔ ana göl): sahne baştan kuruluyor, yeni sahne karanlıktan açılır (main).
+var arriving: bool = false
 ## Kaydı yazan arka plan işi (WorkerThreadPool; -1: yok) ve o yazarken gelen, sırada bekleyen en yeni kayıt.
 ## Kayıt her balıkta yazılır: JSON'a çevirme ve dosyaya yazma oyunun karesinde yapılmasın (telefonda disk ara sıra
 ## takılır; Kazı, docs/performans-notlari.md §2.2). Sözlük o karede kurulur (derin kopya), işi iş parçacığı yapar.

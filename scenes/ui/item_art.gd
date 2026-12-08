@@ -50,6 +50,11 @@ static func register_fish_portrait(id: String, texture: Texture2D) -> void:
 	_fish_portraits[id] = texture
 
 
+## Balığın modelden çekilen portresi var mı (göl değişince sahne baştan kurulur: portreler yeniden çekilmez).
+static func has_fish_portrait(id: String) -> bool:
+	return _fish_portraits.has(id)
+
+
 ## Balığın portresi: Ersin'in eşya görseli (kerevit), yoksa modelden çekilen, yoksa balığın renginde
 ## yer tutucu madalyon.
 static func fish(id: String) -> Texture2D:

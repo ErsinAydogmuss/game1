@@ -596,6 +596,13 @@ func _load_spots(raw: Dictionary) -> void:
 			"fish_ids": ids,
 			"fish_weights": weights,
 			"story_fish": _names(d.get("story_fish", [])),
+			# Buz Gölü (docs/gdd.md §10.10): donmuş göl (buzda yürünür), girmek için rütbe ve Destekçi Paketi, Dede'nin
+			# oturduğu yer ve baktığı yön (iskelesi olmayan gölde; boşsa iskelenin kenarı).
+			"frozen": bool(d.get("frozen", false)),
+			"rank": int(d.get("rank", 1)),
+			"supporter": bool(d.get("supporter", false)),
+			"elder": _vec2(d.get("elder"), Dice.NO_POINT),
+			"elder_face": _vec2(d.get("elder_face"), Vector2(0.0, 1.0)).normalized(),
 			"first_fish": str(d.get("first_fish", ids[0] if ids.size() > 0 else "")),
 			"first_shadow": {
 				"pos": _vec2(first_raw.get("pos"), Vector2.ZERO),
@@ -730,8 +737,19 @@ func _validate() -> void:
 	_validate_progression()
 	if spot(main_spot).is_empty():
 		errors.append("spots.json: main bilinmiyor: " + main_spot)
+	var zone_owner := {}
 	for s in spots:
 		_validate_spot(s, _all_lakes or str(s["id"]) == main_spot)
+		# Bölge kimlikleri göller arasında da eşsiz: kovadaki balığın "zone"u değerini her gölde bulur (zone_value).
+		for z: Dictionary in s["zones"]:
+			var zid := str(z["id"])
+			if zone_owner.has(zid) and zone_owner[zid] != str(s["id"]):
+				errors.append("spots.json: %s: bölge kimliği başka gölde de var: %s" % [s["id"], zid])
+			zone_owner[zid] = str(s["id"])
+		if int(s["rank"]) < 1 or int(s["rank"]) > maxi(1, rank_xp.size()):
+			errors.append("spots.json: %s: gölün rütbesi geçersiz" % s["id"])
+		if str(s["id"]) == main_spot and (int(s["rank"]) > 1 or bool(s["supporter"]) or bool(s["frozen"])):
+			errors.append("spots.json: ana göl baştan açık ve donmamış olmalı")
 	requests.validate(self, errors)
 	outfits.validate(self, errors)
 
@@ -969,6 +987,11 @@ func _validate_spot(s: Dictionary, geometry: bool = true) -> void:
 	var start: Vector2 = s["start"]
 	if not shape.is_walkable(start):
 		errors.append("spots.json: %s: başlangıç noktası suyun içinde" % id)
+	var seat: Vector2 = s["elder"]
+	if seat != Dice.NO_POINT and not shape.is_walkable(seat):
+		errors.append("spots.json: %s: Dede'nin yeri yürünebilen yerde olmalı" % id)
+	if bool(s["frozen"]) and shape.dock.size.x > 0.0:
+		errors.append("spots.json: %s: donmuş gölde iskele yok" % id)
 	if not _open_at_start(zones, shape.zone_at(start)):
 		errors.append("spots.json: %s: başlangıç bölgesi baştan açık olmalı" % id)
 	var first: Dictionary = s["first_shadow"]

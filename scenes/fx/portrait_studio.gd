@@ -41,6 +41,9 @@ static func shoot(parent: Node, subject: Node3D, eye: Vector3, target: Vector3, 
 	camera.current = true
 	for i in frames:
 		await RenderingServer.frame_post_draw
+	# Bu arada sahne silindiyse (göl değişti: sahne baştan kurulur) SubViewport da gitti.
+	if not is_instance_valid(viewport):
+		return null
 	var image := viewport.get_texture().get_image()
 	viewport.queue_free()
 	if image == null or image.is_empty():

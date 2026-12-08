@@ -93,13 +93,14 @@ func is_rigged() -> bool:
 
 ## Oturtur: edge iskelenin kenarındaki nokta (dünya xz), facing dışa doğru (suya), deck_y güverte.
 ## Oturma noktası (diz arkası) kenara gelir; bacaklar dışarı sarkar. Yanına çay bardağı konur.
-func seat(edge: Vector2, facing: Vector2, deck_y: float) -> void:
+## tea_y: çay bardağının durduğu yükseklik (verilmezse oturduğu yer: iskelenin güvertesi; Buz Gölü'nde buz).
+func seat(edge: Vector2, facing: Vector2, deck_y: float, tea_y: float = NAN) -> void:
 	_facing = facing.normalized()
 	rotation = Vector3(0.0, atan2(_facing.x, _facing.y), 0.0)
 	var offset: Vector3 = _body.call("seat_offset")
 	_seat = Vector3(edge.x, deck_y, edge.y)
 	position = _seat - basis * offset
-	_add_tea()
+	_add_tea(deck_y if is_nan(tea_y) else tea_y)
 
 
 ## Balıkçının giremeyeceği daire: Vector3(x, z, yarıçap) (Angler.blockers).
@@ -110,9 +111,9 @@ func blocker() -> Vector3:
 
 ## Yanında, güvertede ince belli çay bardağı ve tabağı (sağ yanında, kenardan içeride). Oyun
 ## ölçeğinde okunsun diye gerçeğinden iri.
-func _add_tea() -> void:
+func _add_tea(floor_y: float) -> void:
 	var tea := Props.pivot(self, Vector3.ZERO, "Tea")
-	tea.global_position = _seat + global_basis * Vector3(-0.3, 0.0, -0.25)
+	tea.global_position = Vector3(_seat.x, floor_y, _seat.z) + global_basis * Vector3(-0.3, 0.0, -0.25)
 	tea.scale = Vector3.ONE * 1.5
 	Props.cylinder(tea, 0.075, 0.07, 0.014, Vector3(0, 0.007, 0), SAUCER, 14)
 	Props.cylinder(tea, 0.03, 0.038, 0.05, Vector3(0, 0.039, 0), TEA, 10)
