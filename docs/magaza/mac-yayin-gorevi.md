@@ -26,7 +26,67 @@
 
 ---
 
-## Şimdiki durum (27 Kasım 2026): önce bunu oku
+## Şimdiki durum (8 Aralık 2026): önce bunu oku
+
+- **Bu tur: Destekçi Paketi, sürüm 1.1.0** (Ersin'in kararı: "100 TL'ye ne satabiliriz?"). Oyuna ilk gerçek parayla
+  satın alma geldi: tek ürün **Destekçi Paketi**, 99,99 TL, tek seferlik (tüketilemeyen). Geçiş reklamlarını kaldırır,
+  kaptan şapkası, altın yelek ve olta, Tekir'e fular, sandal boyası, altın fotoğraf çerçevesi verir. Şans ya da oyun
+  parası vermez. Oyunda: Nine'nin dükkânı → Ekstra sekmesi → son kart → Destekçi paneli (SATIN AL, GERİ YÜKLE).
+  - Kod: satın alma eklentisi godot-iap (`addons/godot-iap/`, OpenIAP; iPhone'da StoreKit 2, Android'de Play Billing),
+    katman `scripts/autoload/purchases.gd`, ürün `data/store.json`, kurallar `scripts/core/store_rules.gd`.
+  - Ürün kimliği iki mağazada da `com.juiloot.olta.supporter`. Mağazalarda ürün yoksa oyunda fiyat görünmez, panel
+    "Mağazaya bağlanılamadı" der (satın alma düğmesi fiyatsız çıkmaz).
+- **Önce Ersin'in işleri** (`yayin.md` → "Destekçi Paketi" → "Önce Ersin"): App Store Connect'te **Paid Apps**
+  sözleşmesi, banka ve vergi formu; Small Business Program; Play Console'da ödeme profili (satıcı hesabı). Bunları
+  Ersin kendi kimliğiyle doldurur; sen yalnızca sayfaları aç ve durumlarını (Active mi) rapora yaz. Sözleşme Active
+  değilse ürünü oluşturma adımında dur; yapıları yine yükle (TestFlight ve dahili test çalışır), Ersin'e söyle.
+- **Numaralar hazır:** görünen sürüm `config/version="1.1.0"` (iki mağazada yeni sürüm 1.1.0), iPhone
+  `application/version="7"`, Android `version/code=8`. Önceki tur (1.0.1; iPhone 6, Android 7) gönderilmediyse onun
+  değişiklikleri de bu yapıda: ayrıca gönderme, doğrudan 1.1.0.
+- **Derleme farkları:**
+  - **iPhone en düşük iOS 17** (eklentinin StoreKit 2 parçası; `application/min_ios_version="17.0"`). iPhone 8 ve X
+    1.0.0'da kalır (App Store onlara eski sürümü verir). Ersin'e bunu rapor et.
+  - Godot'nun iPhone dışa aktarması eklentinin `GodotIap` ve `SwiftGodotRuntime` çerçevelerini Xcode projesine gömer
+    (`addons/olta_iap/`). Arşivden önce bak: `grep -c GodotIap export/olta.xcodeproj/project.pbxproj` 0'dan büyük
+    olmalı. Satın alma için ek yetki (entitlement) gerekmez; developer.apple.com → Identifiers →
+    `com.juiloot.olta` → **In-App Purchase** kutusu işaretli olmalı (varsayılan).
+  - Android: eklentinin dışa aktarması Gradle şablonunu (AGP 8.9.1+, Gradle 8.11.1+, compile SDK 36) kendisi hazırlar;
+    JDK 17 ve SDK 36 Kazı için kuruluydu (`docs/reklam-mac.md` §1). `tools/check_aab.py` artık **satın alma iznini**
+    (`com.android.vending.BILLING`) de denetler: TAMAM değilse eklentinin AAR'ı pakete girmemiştir, yükleme.
+- **Mağaza işleri** (ayrıntı `yayin.md` → "Destekçi Paketi"):
+  - App Store Connect: ürünü oluştur (Tüketilemeyen, 99,99 TRY, TR ve EN ad ve açıklama `magaza-metinleri.md` →
+    "Destekçi Paketi", inceleme görüntüsü `docs/magaza/iap/destekci_paneli_en.jpg`), 1.1.0 sürüm sayfasında ürünü seç;
+    App Privacy'ye "Satın alma geçmişi" satırı; inceleme notunu `yayin.md`'deki yeni metinle değiştir (satın alma
+    paragrafı eklendi).
+  - Play Console: önce AAB 8'i dahili teste yükle (Play ürünü ancak faturalandırma izinli paketten sonra açar), sonra
+    tek seferlik ürün; Lisans testine `ersincodes@gmail.com`; içerik derecelendirmesinde dijital satın alma **Evet**;
+    veri güvenliğine "Satın alma geçmişi" satırı.
+  - Mağaza girişinin açıklamasına (iki mağaza, TR ve EN) "isteğe bağlı Destekçi Paketi" maddesi eklendi:
+    `magaza-metinleri.md` → Tam açıklama, "RAHAT OYNA" / "PLAY YOUR WAY" bölümü.
+  - Sürüm notları: `magaza-metinleri.md` → "Sürüm notları (1.1.0, iPhone yapı 7, Android yapı 8)".
+- **Gizlilik sayfası değişti** (`docs/gizlilik-sayfasi/index.html`: yeni 5. madde "Uygulama içi satın alma", BILLING
+  izni, yürürlük tarihi 8 Aralık 2026). `olta-gizlilik` deposundaki `index.html`'yi bununla değiştir (önceki turdaki
+  gibi); birkaç dakika sonra `curl -s https://ersinaydogmuss.github.io/olta-gizlilik/ | grep -c "Destekçi Paketi"`
+  0'dan büyük olmalı.
+- **Satın almayı dene (göndermeden önce, Ersin'le):**
+  - TestFlight'tan kur (TestFlight'taki satın almalar ücretsiz deneme satın almasıdır). Dükkân → Ekstra → Destekçi
+    Paketi: fiyat 99,99 TL görünüyor mu, SATIN AL → Apple'ın penceresi → onay → "Teşekkürler! Destekçi Paketi senin.",
+    Dede teşekkür eder, Tekir'de fular, sandal boyalı, dolapta üç yeni kıyafet, fotoğraf modunda altın çerçeve, 20
+    dakikadan sonra geçiş reklamı yok.
+  - Oyunu sil, yeniden kur: paket kendiliğinden geri geliyor mu? Gelmezse GERİ YÜKLE.
+  - Android'de dahili testten (lisans testçisi hesabıyla): "Test kartı, her zaman onaylar" ile aynı denemeler.
+  - Pencerede vazgeç: panel "Satın alma yapılmadı." der, paket gelmez.
+- **Akış:** 0 (hazırlık; numaralar 7 ve 8) → 1 (gizlilik sayfasını güncelle) → 5 (iPhone yapı 7) → 6 (AAB 8,
+  `check_aab.py`: BILLING satırı) → Play: dahili teste AAB 8, ürün, lisans testi, beyanlar, mağaza girişi → App Store
+  Connect: ürün, App Privacy, 1.1.0 sürümü (yapı 7, ürün, sürüm notları, açıklama, inceleme notu) → yukarıdaki satın
+  alma denemesi → Ersin'in onayıyla iki mağazada gönder (Play'de durum.md'deki kanal) → 9 (rapor: durum.md'ye 1.1.0,
+  yapı 7 ve 8, ürünlerin ve sözleşmelerin durumu).
+- **Kendi reklamına dokunma** (aşağıda): Destekçi Paketi'ni deneyen hesapta geçiş reklamı zaten çıkmaz; ödüllü
+  reklamlara HAYIR de.
+
+## Önceki tur (27 Kasım 2026; yapılmadıysa bu turla birlikte, 1.1.0 olarak)
+
+Aşağıdaki numaralar (iPhone 6, Android 7, 1.0.1) geçmişte kaldı: bu turda 7, 8 ve 1.1.0.
 
 - **Önceki turlarda yapılanlar** (depoya göre): AdMob'un gerçek kimlikleri oyunda (commit `f1678be`), yükleme anahtarı
   kuruldu ve parmak izi `tools/check_aab.py`'de (`afdd53b`), performans güncellemesi ve yapı 2 (`41b5678`), test
@@ -78,7 +138,7 @@
   - **GitHub:** `ErsinAydogmuss`.
 - **Künye:**
   - Paket kimliği iki mağazada da `com.juiloot.olta`.
-  - Sürüm **1.0.0** (bir mağazada yayındaysa 1.0.1: yukarıda). Android sürüm kodu **6**, iPhone yapı numarası **5**.
+  - Sürüm **1.1.0** (Destekçi Paketi; 1.0.0 yayında). Android sürüm kodu **8**, iPhone yapı numarası **7**.
   - Ad: TR **Olta: Gölün Sırrı**, EN **Olta: Secret of the Lake**.
 - **Kazı aynı hesaplardan yayımlandı.** Hesap düzeyindeki işler (sözleşmeler, vergi, AB'nin DSA tüccar beyanı,
   geliştirici kimlik doğrulaması) büyük olasılıkla tamam. Formlarda emin olamadığın bir soruda Kazı'nın aynı sayfasına
@@ -137,7 +197,7 @@ godot=/Applications/Godot.app/Contents/MacOS/Godot   # yoksa docs/iphone-kurulum
 
 Sonra şunları denetle:
 
-1. **Doğru kod:** `git log --oneline -3` en üstte "Sürüm: yapı 3 …" commit'ini ya da daha yenisini göstermeli.
+1. **Doğru kod:** `git log --oneline -5` içinde "Destekçi Paketi D4 …" commit'i ya da daha yenisi olmalı.
    Göstermiyorsa çekme olmamış: `git status` ile neden olduğuna bak, Ersin'e söyle.
 2. **Testler ve ana sahne** (ilk `--import` ~146 görseli yeniden içe aktarır, bir iki dakika sürer):
 
@@ -153,8 +213,8 @@ Sonra şunları denetle:
 4. **Sürüm numarası:**
 
    ```bash
-   grep -nE '^application/version=|^version/code=' export_presets.cfg   # iPhone "3", Android 3 olmalı
-   grep -n '^config/version' project.godot                              # 1.0.0 (yayındaysa 1.0.1: Şimdiki durum)
+   grep -nE '^application/version=|^version/code=' export_presets.cfg   # iPhone "7", Android 8 olmalı
+   grep -n '^config/version' project.godot                              # 1.1.0
    ```
 
    Numarayı yalnızca bir mağaza "kullanılmış" derse artır (Sorun giderme): +1, commit, push (olmazsa rapora yaz).
@@ -386,7 +446,7 @@ Cevaplar `docs/magaza/yayin.md` → "Google Play Console". Kısaca:
   - Şiddet, korku, cinsellik, küfür, uyuşturucu yok.
   - Kumar ve gerçek parayla şans yok.
   - Kullanıcılar arası iletişim ve içerik paylaşımı yok, konum paylaşımı yok.
-  - Dijital satın alma yok.
+  - Dijital satın alma: **Evet** (1.1.0'dan beri Destekçi Paketi, tek seferlik; rastgele ürün ya da şans yok).
   - Reklam soruluyorsa Evet.
 - **Hedef kitle ve içerik:**
   - Yaş grupları **13–15, 16–17, 18 ve üstü**. 13 yaş altını seçme.

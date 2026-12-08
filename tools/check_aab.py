@@ -5,7 +5,8 @@
 ## Denetim (her KONTROL satırı TAMAM olmalı):
 ##   - imza (jarsigner) ve yükleme anahtarının (olta-upload.jks) SHA-256 parmak izi (UPLOAD_SHA256; ilk paketten sonra
 ##     yazılır, o zamana kadar yalnızca gösterilir);
-##   - paket adı, sürüm kodu (export_presets.cfg), internet ve reklam kimliği (AD_ID) izinleri, AdMob uygulama kimliği
+##   - paket adı, sürüm kodu (export_presets.cfg), internet, reklam kimliği (AD_ID) ve satın alma (BILLING) izinleri,
+##     AdMob uygulama kimliği
 ##     (--real-ids: Google'ın örnek kimliği değil);
 ##   - 64 bit bir telefonun bölünmüş APK'ları: kütüphaneler sıkıştırılmamış ve 16 KB hizalı (Google Play'in 16 KB
 ##     sayfa kuralı), ELF bölümleri 16 KB hizalı, manifestte extractNativeLibs=false, assets var;
@@ -191,6 +192,9 @@ def check_aab(args) -> int:
 		check('android:versionCode="%d"' % code in manifest, "sürüm kodu %d (export_presets.cfg)" % code, failures)
 		check("android.permission.INTERNET" in manifest, "internet izni (reklamlar)", failures)
 		check("com.google.android.gms.permission.AD_ID" in manifest, "reklam kimliği izni (AD_ID)", failures)
+		# Destekçi Paketi (1.1.0): Play Billing kitaplığı izni bildirime ekler; yoksa Play satın alma ürününü açmaz ve
+		# satın alma çalışmaz (godot-iap'in AAR'ı ve Maven bağımlılığı pakete girmemiş demektir).
+		check("com.android.vending.BILLING" in manifest, "satın alma izni (BILLING: Destekçi Paketi)", failures)
 		tag = re.search(r"<meta-data[^>]*com\.google\.android\.gms\.ads\.APPLICATION_ID[^>]*>", manifest)
 		value = re.search(r'android:value="([^"]*)"', tag.group(0)) if tag else None
 		app_id = value.group(1) if value else ""

@@ -11,7 +11,7 @@ Derleme: [`../reklam-mac.md`](../reklam-mac.md).
 |---|---|
 | Ad | Olta: Gölün Sırrı (İngilizcesi: Olta: Secret of the Lake) |
 | Paket kimliği | `com.juiloot.olta` (iki mağazada da) |
-| Sürüm | 1.0.0, Android sürüm kodu 4, iOS yapı numarası 4 (her yeni yüklemede +1; yayındaysa sonraki 1.0.1) |
+| Sürüm | 1.1.0 (Destekçi Paketi), iOS yapı numarası 7, Android sürüm kodu 8 (her yeni yüklemede +1; 1.0.0 yayında) |
 | Kategori | Oyun → Simülasyon (Play: Simülasyon; App Store: Games → Simulation, ikinci: Casual) |
 | Hedef kitle | 13 yaş ve üstü (Kazı gibi; çocuk kategorisi değil) |
 | Gizlilik politikası | `https://ersinaydogmuss.github.io/olta-gizlilik/` (kaynağı `docs/gizlilik-sayfasi/index.html`) |
@@ -37,7 +37,7 @@ Derleme: [`../reklam-mac.md`](../reklam-mac.md).
 - **Reklam kimliği:** "Evet"; amaç **Reklam veya pazarlama** (ve Analiz). `AD_ID` iznini reklam SDK'sı ekler.
 - **İçerik derecelendirmesi** (IARC anketi): şiddet yok, korku yok (Gölün Bekçisi dost bir efsane), kumar yok (parayla
   şans satılmaz; oranlar ve şans garantisi görünür), kullanıcılar arası iletişim yok, konum paylaşımı yok, dijital satın
-  alma yok (1.0'da). Sonuç büyük olasılıkla PEGI 3 / USK 0 / ESRB Everyone.
+  alma **var** (1.1.0'dan beri: Destekçi Paketi, tek seferlik; rastgele ürün ya da şans satılmaz). Sonuç büyük olasılıkla PEGI 3 / USK 0 / ESRB Everyone.
 - **Hedef kitle ve içerik:** yaş grupları **13–15, 16–17, 18 ve üstü** (13 yaş altı seçilmez: Aileler politikası ve
   çocuğa yönelik reklam gelirdi; o zaman `Ads.CHILD_DIRECTED = true` gerekir). "Uygulama çocukların ilgisini çekebilir mi"
   sorusuna dürüst cevap: oyun her yaşa hitap eden rahat bir oyun; Play "çocuklara hitap ediyor" derse karma kitleye
@@ -106,7 +106,7 @@ Metadata) ile bunun "Hayır" olduğu için geri çevirdi. "Evet" yapınca sonuç
 
 ### Fiyat ve bulunabilirlik
 
-Ücretsiz; bütün ülkeler (ya da Kazı'daki gibi).
+Ücretsiz (1.1.0'dan beri uygulama içi satın almayla: aşağıda "Destekçi Paketi"); bütün ülkeler (ya da Kazı'daki gibi).
 
 ### İnceleme notu (App Review Information → Notes)
 
@@ -114,14 +114,21 @@ Kazı'nın ilk gönderiminde Apple 2.1 "Information Needed" demişti; not ve kı
 şunu yapıştır (İngilizce; inceleyiciler İngilizce okur):
 
 ```
-Olta: Secret of the Lake is a single-player, offline-friendly fishing game. There is no account, login, chat or
-in-app purchase in this version.
+Olta: Secret of the Lake is a single-player, offline-friendly fishing game. There is no account, login or chat.
+
+In-app purchase (new in 1.1.0): one optional non-consumable, the Supporter Pack (com.juiloot.olta.supporter). Where:
+tap Nana, the shopkeeper at her stall next to the pier → Extras tab → last card "Supporter Pack" → a panel with the
+contents, the price, BUY and RESTORE. The pack removes interstitial ads and unlocks cosmetics only: a captain's hat,
+golden vest and golden rod (Wardrobe: tap your angler), a scarf for Tekir the cat and boat paint (switches in the
+same panel) and a golden frame in photo mode. It gives no coins, no luck and no gameplay advantage; everything else
+unlocks by playing. Rewarded ads stay optional, because their rewards are in-game coins and coins are never sold for
+real money. RESTORE restores the pack on another device or after reinstalling.
 
 How to play: tap the water in front of a fish shadow to cast, wait while the float bobs, tap STRIKE when it sinks,
 then hold to reel (release when the line turns red). The first fish is scripted, so the reviewer can learn it in
 under a minute. Settings (gear icon, top right) has a "How to play" guide.
 
-App Tracking Transparency (changed in this build): the ATT prompt now appears at the start of the game, before any
+App Tracking Transparency: the ATT prompt appears at the start of the game, before any
 ad request. The Google Mobile Ads SDK is not started and no ad is requested before the player answers it. After a
 fresh install (about 20 seconds):
 1. "Choose your angler": tap Choose.
@@ -136,7 +143,7 @@ Ads: the game shows Google AdMob ads. Rewarded ads are always optional: "Watch a
 it" after selling fish at Nana's shop, in the aquarium panel and after Dede's request is done, and "Watch an ad:
 bring it back" when a rare fish escapes. A short interstitial ad may appear at most once every 8 minutes, never in
 the first 20 minutes, only during a screen fade when the player travels with the map, goes to sell or leaves the shop
-after a sale, or drinks tea. Ad content is
+after a sale, or drinks tea; never for players who own the Supporter Pack. Ad content is
 limited to PG. Privacy: Settings → Privacy (privacy policy, ad choices, licenses).
 
 The game does not collect personal data itself; game progress and photos taken in photo mode stay on the device
@@ -192,6 +199,64 @@ eklenmedi. Her klasörde sekiz görüntü var, mağazaya numara sırasıyla yük
 - iPhone setini Play'e yükleme. Play'de uzun kenar kısa kenarın en çok iki katı olabilir, 2868×1320 bunu aşıyor. Play'e
   `play/` setini yükle.
 - Yeniden çekmek için: `CLAUDE.md` → `store` senaryosu.
+
+## Destekçi Paketi (uygulama içi satın alma, 1.1.0)
+
+Tek ürün: **Destekçi Paketi**, kimliği iki mağazada da `com.juiloot.olta.supporter` (`data/store.json`; kimlik bir kez
+yayınlanınca değişmez). App Store'da **Tüketilemeyen (Non-Consumable)**, Google Play'de **tek seferlik ürün**. Türkiye'de
+**99,99 TL**. Adlar ve açıklamalar: [`magaza-metinleri.md`](magaza-metinleri.md) → "Destekçi Paketi". Ürünün inceleme
+görüntüsü: [`iap/`](iap/).
+
+### Önce Ersin (sözleşme, banka, vergi)
+
+Ücretli bir şey satmak için iki mağazada da sözleşme ve banka bilgisi şart; bunlar Ersin'in kendi kimliğiyle yapılır
+(Mac'teki Claude doldurmaz, yalnızca sayfayı açar).
+
+- **App Store Connect → İş (Business) → Anlaşmalar:** **Paid Apps** (Ücretli Uygulamalar) sözleşmesini kabul et; banka
+  hesabı (IBAN, TL hesabı olabilir), vergi formu (Türkiye'de yaşayan birey için W-8BEN; sihirbaz sorar) ve iletişim
+  bilgileri. Durum **Active** olana kadar ürün satışa çıkmaz (birkaç gün sürebilir).
+- **App Store Small Business Program:** yıllık geliri 1 milyon doların altındaki geliştiricinin komisyonu %30 yerine
+  %15. `developer.apple.com/app-store/small-business-program` → Enroll (bir kez).
+- **Play Console → Ayarlar → Ödeme profili:** satıcı (merchant) hesabı ve banka bilgisi. Google'ın komisyonu ilk 1
+  milyon dolarda zaten %15.
+- **Türkiye'de vergi:** mağazalardan gelen para gelirdir. Uygulama geliştiricilere özel bir istisna var (Gelir Vergisi
+  Kanunu 20/B: gelir özel bir banka hesabına gelir, banka stopaj keser); hangisinin uyduğunu bir muhasebeciye sor.
+- Türkiye'deki satışların KDV'sini mağazalar keser ve öder; fiyat KDV dahil yazar.
+
+### App Store Connect
+
+1. **Uygulama → Özellikler (Features) → Uygulama İçi Satın Alma → +:** tür **Tüketilemeyen**, referans adı
+   `Destekci Paketi`, ürün kimliği `com.juiloot.olta.supporter`.
+2. **Fiyat:** temel ülke **Türkiye**, **99,99 TRY** (listede yoksa en yakını); öteki ülkeler Apple'ın dönüşümüyle.
+   Bulunabilirlik: bütün ülkeler.
+3. **Yerelleştirme:** Türkçe ve İngilizce (U.S.) görünen ad ve açıklama (`magaza-metinleri.md`).
+4. **İnceleme bilgisi:** ekran görüntüsü `iap/destekci_paneli_en.jpg` (2868×1320), not: "Nana's shop → Extras tab →
+   last card → Supporter Pack panel (BUY, RESTORE). Removes interstitial ads, unlocks cosmetics only."
+5. **Aile Paylaşımı:** kapalı bırak; Ersin isterse açar (açılınca ailedeki herkes paketi ücretsiz kullanır; bir kez
+   açılan Aile Paylaşımı geri kapatılamaz).
+6. İlk ürün uygulamanın yeni sürümüyle birlikte incelenir: **1.1.0 sürüm sayfası → Uygulama İçi Satın Almalar ve
+   Abonelikler** bölümünde ürünü seç, sonra sürümü gönder.
+7. **App Privacy:** tabloya bir satır ekle: **Satın almalar → Satın alma geçmişi**: kimliğe bağlı **Hayır**, izleme
+   **Hayır**, amaç **Uygulama İşlevselliği**. Oyun satın alma bilgisini kendisi hiçbir yere göndermez (sunucusu yok);
+   Apple'ın kuralı mağazanın kendi işlediğini sayıp saymamakta net değil, beyan etmek güvenli taraf.
+8. **Yaş derecelendirmesi** değişmez ("Uygulama İçi Satın Alma Sunar" etiketini App Store kendisi koyar).
+9. Satın almayı **TestFlight**'ta dene: TestFlight'taki satın almalar ücretsizdir (Apple'ın deneme ortamı, sandbox).
+
+### Google Play Console
+
+1. Play, satın alma ürününü ancak faturalandırma iznini (`com.android.vending.BILLING`) taşıyan bir paket yüklendikten
+   sonra açar: önce **AAB 8**'i dahili teste yükle (`tools/check_aab.py` izni denetler).
+2. **Para kazanma → Ürünler → Tek seferlik ürünler (Uygulama içi ürünler) → Ürün oluştur:** kimlik
+   `com.juiloot.olta.supporter`, ad ve açıklama (`magaza-metinleri.md`), varsayılan fiyat **99,99 TRY**, öteki ülkeler
+   "Fiyatları dönüştür" ile. Durum **Etkin**.
+3. **Ayarlar → Lisans testi:** `ersincodes@gmail.com`'u (ve denemek isteyenleri) ekle: onların satın almaları ücretsiz
+   deneme satın alması olur.
+4. **Uygulama içeriği → İçerik derecelendirmesi:** anketi yeniden aç, "dijital ürün satın alma" sorusuna **Evet**
+   (rastgele ürün yok, şans yok); sonuç büyük olasılıkla değişmez.
+5. **Veri güvenliği:** tabloya **Finansal bilgiler → Satın alma geçmişi**: toplanıyor **Evet**, paylaşılıyor **Hayır**,
+   amaç **Uygulama işlevselliği**, isteğe bağlı değil. Google'ın rehberi "Google Play'in Faturalandırma Kitaplığı'nı
+   kullanmak"ı bu türe örnek veriyor; oyun bilgiyi kendisi göndermese de beyan etmek güvenli taraf.
+6. Mağaza girişindeki "Uygulama içi satın alma içerir" etiketini Play kendisi koyar.
 
 ## AdMob'u mağazaya bağla (yayından sonra)
 

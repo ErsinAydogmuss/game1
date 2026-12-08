@@ -282,9 +282,14 @@ Adımlar (her biri ayrı commit; sonunda inceleme ajanı):
   (yalnızca oyuncu kendisi satın aldıysa) ve "Dolapta 3 yeni kıyafet!". Dolapta paketsizin karosu kilitli ("Destekçi
   Paketi'nde"). Ayarlar'ın geliştirme düğmesi DESTEKÇİ / PAKETSİZ. Dede ve Nine ısrar etmez, geri sayım yok.
   `supporter` botu ✅
-- [ ] D4 Mağaza: Ersin'in işleri (App Store Connect: Ücretli Uygulamalar Sözleşmesi, banka ve vergi bilgisi, ürün;
+- [x] D4 Mağaza: Ersin'in işleri (App Store Connect: Ücretli Uygulamalar Sözleşmesi, banka ve vergi bilgisi, ürün;
   Google Play: ödeme profili, ürün), beyanlar ("uygulama içi satın alma var"), gizlilik sayfası, Mac görevi, sürüm
-  notları, yeni yapı; inceleme ajanı.
+  notları, yeni yapı; inceleme ajanı. Sürüm 1.1.0, iPhone yapı 7, Android yapı 8 (en düşük iOS 17: iPhone 8 ve X
+  1.0.0'da kalır). Ersin'in işleri ve mağaza adımları `docs/magaza/yayin.md` "Destekçi Paketi", Mac'teki Claude'un
+  görevi `docs/magaza/mac-yayin-gorevi.md` "Şimdiki durum", ürünün metinleri ve sürüm notları
+  `docs/magaza/magaza-metinleri.md`, Apple'ın inceleme görüntüsü `docs/magaza/iap/`, gizlilik sayfası 1.1 (§5
+  satın alma), `tools/check_aab.py` BILLING iznini denetler; telefon denemesi 81–85. ✅ (Ersin'in sözleşme, banka ve
+  vergi işleri ile Mac'teki gönderim bekliyor)
 - [ ] B Buz Gölü (D bittikten sonra ayrıntılı plan): göl değiştirme, buz ve kar, buz tekniği, türler ve canavar,
   denge, sunum ve botlar; Ersin'in görselleri (bölge rozetleri, harita çıkartmaları, zemin karoları).
 

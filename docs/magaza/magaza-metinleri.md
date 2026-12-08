@@ -84,6 +84,7 @@ Dede'nin gölüne hoş geldin. Dede iskelede oturur, sana balık tutmayı öğre
 🎮 RAHAT OYNA
 • İnternet gerekmez, her yerde oyna.
 • Ücretsiz oyun: ödüllü reklam izlemek her zaman senin seçimin; parayla şans satılmaz.
+• İsteğe bağlı Destekçi Paketi: geçiş reklamları kalkar, kaptan şapkası ve altın süsler gelir. Oyundaki her şey oynayarak da açılır.
 • Türkçe ve İngilizce.
 
 Oltanı at, gölün sırrını çöz. Gölün Bekçisi seni bekliyor!
@@ -166,6 +167,7 @@ Welcome to Dede's lake. Dede sits on the dock and teaches you to fish. At Nana's
 🎮 PLAY YOUR WAY
 • No internet needed, play anywhere.
 • Free to play: watching rewarded ads is always your choice; luck is never sold for money.
+• Optional Supporter Pack: no more interstitial ads, plus a captain's hat and golden looks. Everything else in the game unlocks by playing.
 • English and Turkish.
 
 Cast your line and uncover the secret of the lake. The Lake Keeper is waiting!
@@ -181,6 +183,49 @@ fishing,fish,lake,cozy,relaxing,cat,aquarium,casual,adventure,boat,angler,nature
 
 ```
 Watch the shadows, cast your line, land your fish! 19 species, six areas, a living lake and letters in bottles: uncover the Secret of the Lake.
+```
+
+## Destekçi Paketi (uygulama içi ürün, 1.1.0)
+
+Tek ürün, iki mağazada aynı kimlikle: `com.juiloot.olta.supporter`. App Store'da **Tüketilemeyen (Non-Consumable)**,
+Google Play'de **tek seferlik ürün** (yönetilen ürün). Fiyat Türkiye'de **99,99 TL**; öteki ülkeler mağazanın kendi
+dönüşümüyle. Ürünün resmi ve inceleme görüntüsü: `docs/magaza/iap/` (Destekçi paneli, İngilizce, 2868×1320).
+
+| Alan | App Store | Google Play |
+|---|---|---|
+| Referans adı (yalnızca konsolda) | `Destekci Paketi` | yok |
+| Görünen ad | en çok 35 | en çok 55 |
+| Açıklama | en çok 55 | en çok 200 |
+
+**App Store** (Görünen ad / Açıklama):
+
+```
+tr: Destekçi Paketi / Geçiş reklamı yok; kaptan şapkası ve altın süsler
+en: Supporter Pack / No interstitial ads, captain's hat, golden looks
+```
+
+**Google Play** (Ad / Açıklama):
+
+```
+tr: Destekçi Paketi
+Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve olta, Tekir'e fular, sandal boyası ve altın fotoğraf çerçevesi verir. Tek seferlik. Şans ya da oyun parası vermez.
+
+en: Supporter Pack
+Removes interstitial ads; adds a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase. Gives no luck and no coins.
+```
+
+## Sürüm notları (1.1.0, iPhone yapı 7, Android yapı 8)
+
+İki mağaza. 1.0.1 (iPhone 6, Android 7) yayınlanmadıysa onun maddesi de bu notta (satışta 2 katı teklifi daha sık).
+En çok 500 karakter (TR 304, EN 321).
+
+```
+<tr-TR>
+Yeni: isteğe bağlı Destekçi Paketi (Nine'nin dükkânı → Ekstra). Geçiş reklamları kalkar; kaptan şapkası, altın yelek ve olta, Tekir'e fular, sandal boyası ve altın fotoğraf çerçevesi. Tek seferlik; oyundaki her şey yine oynayarak açılır. Satışta "Reklam izle: 2 katı" teklifi daha sık. Küçük düzeltmeler.
+</tr-TR>
+<en-US>
+New: the optional Supporter Pack (Nana's shop → Extras). No more interstitial ads, plus a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase; everything else still unlocks by playing. The "Watch an ad: double it" offer after a sale comes more often. Small fixes.
+</en-US>
 ```
 
 ## Sürüm notları (1.0.0)

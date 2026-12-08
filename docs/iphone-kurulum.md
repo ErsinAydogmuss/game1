@@ -412,6 +412,24 @@ Oyun açılınca kullanıcıdan şunlara bakmasını iste (v0.3: büyük göl; v
 80. **Reklamlar Kazı gibi: satışta 2 katı.** Satıştan sonra "Reklam izle: 2 katı" 10 dakikada bir geliyor mu (önce
     30)? 10 dakika dolmadan ikinci satışta teklif yok mu?
 
+81. **Destekçi Paketi: dükkândaki kart.** Nine'nin dükkânında Ekstra sekmesinin sonunda "Destekçi Paketi" kartı var mı?
+    Kartın düğmesi fiyat ya da BAK yazıyor. Dokununca Destekçi paneli açılıyor mu, küçülmeden sığıyor mu? Ürün
+    mağazada henüz yokken (ya da internet kapalıyken) düğme "YİNE DENE", altında "Mağazaya bağlanılamadı" yazmalı:
+    fiyatsız satın alma düğmesi hiç çıkmamalı. Hiçbir yerde kendiliğinden açılan "satın al" penceresi yok mu?
+82. **Destekçi Paketi: deneme düğmesi.** Ayarlar'da ölçümü aç (sürüm yazısına 5 dokunuş): deneme düğmelerinde
+    DESTEKÇİ. Basınca "Teşekkürler! Destekçi Paketi senin." ve Dede "Sağ ol evlat! Yeni şapkan dolapta." Dolapta
+    kaptan şapkası, altın yelek ve altın olta açılıyor mu (önce kilitliydi, yanında "Destekçi Paketi")? Giyince
+    yelek ve olta parlıyor mu?
+83. **Destekçi Paketi: süsler.** Paket varken Tekir'in boynunda fular, iskeledeki sandal boyalı mı? Destekçi
+    panelinde "Fular: Açık" ve "Boya: Açık" düğmeleriyle kapatıp açınca hemen değişiyor mu? Fotoğraf modunda altın
+    çerçeve var mı (paketsizken yok)?
+84. **Destekçi Paketi: reklamsız.** Paket varken 20 dakikadan sonra haritayla bölge değiştir ve SAT'la uzaktan sat:
+    geçiş reklamı hiç çıkmıyor mu? Satıştan sonra "Reklam izle: 2 katı" teklifi yine geliyor mu (ödüllü reklamlar
+    isteğe bağlı kalır)? Deneme düğmesi PAKETSİZ'e basınca kıyafet varsayılana dönüyor, süsler kalkıyor mu?
+85. **Destekçi Paketi: gerçek satın alma (yalnızca TestFlight'ta, ürün mağazada onaylandıktan sonra).** Kart fiyatı
+    "99,99 TL" yazıyor mu? SATIN AL → Apple'ın penceresi (TestFlight'ta ücretsiz, "Sandbox" yazar) → teşekkür. Oyunu
+    silip yeniden kur: paket kendiliğinden dönüyor mu? Dönmezse GERİ YÜKLE. Vazgeç'e basınca "Satın alma yapılmadı."
+
 Gözlemleri kısa bir liste hâlinde yaz. Kullanıcı bu listeyi kodu yazan Claude oturumuna iletecek.
 
 ### 12. Telefonda hız ölçümü
