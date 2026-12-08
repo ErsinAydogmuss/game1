@@ -101,6 +101,21 @@ static func debug_revoke(save: SaveData, product: String) -> void:
 	save.settings[SETTINGS_KEY] = d
 
 
+## Mağazanın hata kodu (godot-iap / OpenIAP: "user-cancelled", "deferred-payment"...) → Purchases'ın nedeni
+## (Purchases.REASONS). iPhone'da aile onayı (Ask to Buy) hata değil, bekleyen ödemedir: oyuncu yeniden basmasın.
+## "already-owned" burada yok: onu sağlayıcı geri yüklemeyle karşılar.
+static func reason_for(code: String) -> String:
+	match code:
+		"user-cancelled":
+			return "cancelled"
+		"deferred-payment", "pending":
+			return "pending"
+		"network-error", "service-disconnected", "service-timeout", "connection-closed", "init-connection", \
+				"not-prepared", "billing-unavailable", "iap-not-available":
+			return "offline"
+	return "error"
+
+
 ## Kayıt sıfırlanınca satın alınanlar yeni kayda geçer (GameState.reset_save).
 static func carry(old: SaveData, fresh: SaveData) -> void:
 	for p: String in owned(old):

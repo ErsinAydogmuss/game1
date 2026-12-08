@@ -35,6 +35,21 @@ func test_validate_catches_mistakes() -> void:
 			"fiyatsız (masaüstünde fiyatsız düğme olmaz)")
 
 
+func test_store_error_codes() -> void:
+	assert_eq(StoreRules.reason_for("user-cancelled"), "cancelled", "vazgeçti")
+	assert_eq(StoreRules.reason_for("deferred-payment"), "pending", "iPhone'da aile onayı bekliyor: hata değil")
+	assert_eq(StoreRules.reason_for("pending"), "pending", "ödeme bekliyor")
+	assert_eq(StoreRules.reason_for("network-error"), "offline", "internet yok")
+	assert_eq(StoreRules.reason_for("service-disconnected"), "offline", "mağaza bağlantısı koptu")
+	assert_eq(StoreRules.reason_for("billing-unavailable"), "offline", "cihazda Play faturalandırması yok")
+	assert_eq(StoreRules.reason_for("item-unavailable"), "error", "ürün yok")
+	assert_eq(StoreRules.reason_for(""), "error", "kodsuz hata")
+	var purchases: GDScript = load("res://scripts/autoload/purchases.gd")
+	var reasons: Array = purchases.get_script_constant_map()["REASONS"]
+	for code: String in ["user-cancelled", "deferred-payment", "network-error", "unknown"]:
+		assert_true(reasons.has(StoreRules.reason_for(code)), "neden Purchases.REASONS'ta: %s" % code)
+
+
 func test_grant_and_owns() -> void:
 	var save := SaveData.create_new(1_700_000_000)
 	assert_true(not StoreRules.is_supporter(save), "yeni oyuncu destekçi değil")

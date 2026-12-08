@@ -27,8 +27,13 @@ const NATIVE_PATH := "res://scripts/autoload/purchases_native.gd"
 const REASONS: Array[String] = ["cancelled", "pending", "error", "offline"]
 ## Sahte mağazanın cevap süresi (sn, gerçek saat).
 const FAKE_SECONDS := 0.8
-## Mağaza bu kadar sürede cevap vermezse düğmeler yeniden açılır (sn, gerçek saat; oyuncu uygulamadan çıkıp dönebilir).
-const BUSY_TIMEOUT := 120.0
+## Mağaza bu kadar sürede cevap vermezse düğmeler yeniden açılır (sn; oyuncu uygulamadan çıkıp dönebilir). iPhone'da
+## geri yüklemenin kendi sınırı 300 sn (AppStore.sync'in giriş penceresi): ondan uzun olmalı.
+const BUSY_TIMEOUT := 330.0
+## Bir karede sayılan en uzun süre (sn): mağazanın penceresi açıkken uygulama arka planda kalır (Android'de oyun durur),
+## dönünce ilk karenin delta'sı uzakta geçen bütün süredir. O süre beklemeye sayılmaz: yoksa ödeme sayfasında iki
+## dakika kalan oyuncunun SATIN AL'ı cevap gelmeden yeniden açılırdı.
+const MAX_STEP := 0.25
 
 ## Sahte sağlayıcının kipi (masaüstü ve bot).
 var fake_mode: String = "buy"
@@ -67,14 +72,15 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _loading:
 		_poll_native()
+	var step := minf(delta, MAX_STEP)
 	if busy:
-		_busy_left -= delta
+		_busy_left -= step
 		if _busy_left <= 0.0 and _fake_left < 0.0:
 			busy = false
 			job = ""
 			changed.emit()
 	if _fake_left >= 0.0:
-		_fake_left -= delta
+		_fake_left -= step
 		if _fake_left < 0.0:
 			_fake_answer()
 

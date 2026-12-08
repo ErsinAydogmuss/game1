@@ -10,6 +10,7 @@ extends Node
 
 const Wrapper := preload("res://addons/godot-iap/godot_iap.gd")
 const Types := preload("res://addons/godot-iap/types.gd")
+const Failure := preload("res://addons/godot-iap/purchase_flow_failure.gd")
 
 ## Mağazaya bağlı mı.
 var connected: bool = false
@@ -41,6 +42,7 @@ func start(owner: Node, ids: Dictionary) -> void:
 	})
 	_flow.connect("purchase_processed", _on_processed)
 	_iap.purchase_error.connect(_on_error)
+	_iap.disconnected.connect(_on_disconnected)
 	await _connect()
 
 
@@ -77,7 +79,7 @@ func buy(product: String) -> void:
 
 
 func restore() -> void:
-	if not connected:
+	if _working or not connected:
 		await _connect()
 	if not connected:
 		_owner.call("_restored", -1)
@@ -99,6 +101,11 @@ func restore() -> void:
 # --- İç işler --------------------------------------------------------------------
 
 func _connect() -> void:
+	if _working:
+		# Açılıştaki bağlantı sürüyor (iPhone'da init_connection bekler): ikinci bir bağlantı kurma, onu bekle.
+		while _working:
+			await get_tree().process_frame
+		return
 	_working = true
 	connected = await _iap.init_connection()
 	if connected:
@@ -124,19 +131,22 @@ func _fetch_prices() -> void:
 
 
 ## Mağazanın onayladığı satın almayı kayda yazar (eklenti işlemi bundan sonra bitirir). Aynı satın alma birden çok
-## gelebilir: StoreRules.grant ikincisinde bir şey yapmaz.
+## gelebilir: StoreRules.grant ikincisinde bir şey yapmaz. Kayda yazılamadıysa false: eklenti işlemi bitirmez, sonraki
+## açılışta yeniden gelir.
 func _grant(purchase: Dictionary, _is_consumable: bool) -> bool:
 	var product := str(_by_sku.get(str(purchase.get("productId", "")), ""))
-	if not product.is_empty():
-		_owner.call("_granted", product)
-	return true
+	if product.is_empty():
+		return true
+	_owner.call("_granted", product)
+	return bool(_owner.call("owns", product))
 
 
 ## Android: Play'in bildirdiği tamamlanmış satın alma (bekleyen ödemeyi akış zaten ayırır).
 func _confirm_android(purchase: Dictionary, is_consumable: bool) -> Variant:
 	if str(purchase.get("purchaseState", "")) != "purchased":
 		return { "status": "store_pending" }
-	_grant(purchase, is_consumable)
+	if not _grant(purchase, is_consumable):
+		return Failure.new("Satın alma kayda yazılamadı")
 	return { "status": "entitled", "alreadyGranted": false }
 
 
@@ -155,7 +165,8 @@ func _on_processed(purchase: Dictionary, status: Variant) -> void:
 
 
 func _on_error(error: Dictionary) -> void:
-	if _buying.is_empty():
+	# Fiyat, geri yükleme ve doğrulama gibi öteki işlerin hataları "method" taşır: satın alma sürüyor.
+	if _buying.is_empty() or error.has("method"):
 		return
 	var product := _buying
 	var code := str(error.get("code", ""))
@@ -166,4 +177,16 @@ func _on_error(error: Dictionary) -> void:
 		_owner.call("_bought", product)
 		return
 	_buying = ""
-	_owner.call("_failed", product, "cancelled" if code == "user-cancelled" else "error")
+	_owner.call("_failed", product, StoreRules.reason_for(code))
+
+
+## Mağaza bağlantısı koptu (Android'de Play'in faturalandırma hizmeti): sonraki SATIN AL ya da dükkânın sekmesi
+## yeniden bağlanır, bağlanınca bitmemiş satın almalar yine yüklenir. Süren satın almanın cevabı kaybolabilir:
+## oyuncu "Mağazaya bağlanılamadı" görür; ödendiyse paket bağlanınca gelir.
+func _on_disconnected() -> void:
+	connected = false
+	if not _buying.is_empty():
+		var product := _buying
+		_buying = ""
+		_owner.call("_failed", product, "offline")
+	_owner.call("_native_changed")
