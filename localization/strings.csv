@@ -796,6 +796,8 @@ UI_CREDITS_END,You let the Lake Keeper go. The lake is waiting for you!,Gölün 
 UI_ENDING_REPLAY,Ending,Bitiş
 UI_BOOK_HINT_KEEPER,"At the map's X, on a foggy night, with golden dough and the best bottom gear.","Haritanın X'inde, sisli bir gecede, altın hamurla ve en iyi dip takımıyla."
 UI_BOOK_STORY,"It guards the heart of the lake: caught, then always let go.","Gölün kalbini korur: tutulur, hep göle bırakılır."
+UI_BOOK_ICE_BOSS,"The old king under the ice: caught, then always let go.","Buzun altının yaşlı kralı: tutulur, hep buzun altına bırakılır."
+UI_BOOK_HINT_ICE_BOSS,"Jig over deep water with the best ice gear: it dives twice.","En iyi buz takımıyla derin suda oynat: iki kez dalar."
 UI_SECRET_X_READY,"X: the first buoy in Deep Water. Go by boat at night, with the best bottom gear!","X: derin ortanın ilk şamandırası. Gece sandalla git, en iyi dip takımıyla dibe at!"
 UI_SECRET_KEEPER_DONE,You let the Lake Keeper go. The lake loves you!,Gölün Bekçisi'ni göle bıraktın. Göl seni seviyor!
 UI_DAY_DETAIL_keeper,Fog tonight: the Keeper's night,Gece sis: Bekçi'nin gecesi

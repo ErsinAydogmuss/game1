@@ -3,7 +3,8 @@ extends SceneTree
 ## şans garantisi, tekniklerin yatkınlık tablosu, vakit, hava ve göl sevgisi (Dalga 4: türlerin
 ## sevdiği vakit ve hava, bölgelerde vakte ve havaya göre oranlar), oyunun gölündeki türler ve her
 ## bölgede her teknikle (şamandıra ve dipte yeme, spinde yapay yeme, sinekte sineğe göre) gelme
-## şansları, nadirlik oranı ve ortalama değer; kerevit tuzağının tablosu. Oranlar oyunun gölge doğururken kullandığı işlevlerden
+## şansları, nadirlik oranı ve ortalama değer; kerevit tuzağının tablosu; Buz Gölü (B4: beş tür, jig'e göre oranlar,
+## Ak Sakal, ayrı şans garantisi). Oranlar oyunun gölge doğururken kullandığı işlevlerden
 ## (CatchOdds) okunur (gelir kuralı 10). Bölge tabloları koşulsuz (vakit, hava ve göl sevgisi yok sayılır, belli vakitte
 ## gelen türler yok); vakit ve hava bölümü koşullu oranları verir. Balık Defteri gölün o anki koşuluyla gösterir.
 ##   godot --headless --path . -s res://tools/fish_catalog.gd
@@ -16,7 +17,8 @@ const SAMPLES := 4000
 ## Nadirlik simgeleri (rarities.json "shape"; oyunda GameIcon çizer).
 const SYMBOLS := { "circle": "●", "triangle": "▲", "diamond": "◆", "star": "★", "sparkle": "✦", "medallion": "✪" }
 ## Tekniğin tablosundaki takım sütunları: yuva -> [başlık, cümledeki adı].
-const ATTRACT_SLOTS := { "bait": ["Yem", "yeme"], "lure": ["Yapay yem", "yapay yeme"], "fly": ["Sinek", "sineğe"] }
+const ATTRACT_SLOTS := { "bait": ["Yem", "yeme"], "lure": ["Yapay yem", "yapay yeme"], "fly": ["Sinek", "sineğe"],
+	"jig": ["Jig", "jig'e"] }
 const SHADOW_FX := {
 	"none": "—",
 	"glint": "arada bir baştan kuyruğa pırıltı",
@@ -55,6 +57,7 @@ func _initialize() -> void:
 	_world(db, db.main_spot, lines)
 	_love(db, lines)
 	_spot(db, db.main_spot, lines)
+	_ice_lake(db, lines)
 	var file := FileAccess.open(OUTPUT, FileAccess.WRITE)
 	if file == null:
 		push_error("Yazılamadı: " + OUTPUT)
@@ -197,6 +200,39 @@ func _big_fish(db: ContentDB, lines: PackedStringArray) -> void:
 		var price := "başlangıç" if int(g["price"]) == 0 else _number(float(g["price"]))
 		lines.append("| %s | %s | %d | %s |" % [_name("GEAR_" + str(g["id"])), price, int(g["rank"]), "★".repeat(int(g["carry"]))])
 	lines.append("")
+
+
+## Buz Gölü (Destekçi Paketi, B4; docs/gdd.md §10.10): tek bölge, yalnızca buz tekniği; türleri jig'e göre; Ak Sakal;
+## şans garantisi ayrı; bırakmak göl sevgisi vermez; akvaryum, istekler ve kıyafetler buz türlerini almaz.
+func _ice_lake(db: ContentDB, lines: PackedStringArray) -> void:
+	var spot := db.spot(IceLake.ID)
+	if spot.is_empty():
+		return
+	lines.append("## %s (Destekçi Paketi, `%s`; rütbe %d)" % [_name("SPOT_" + IceLake.ID), IceLake.ID, int(spot.get("rank", 1))])
+	lines.append("")
+	lines.append("- Donmuş dağ gölü: yalnızca buz tekniğiyle (delik aç, jig'i oynat) avlanılır. Bütün göl tek bölge.")
+	lines.append("- Şans garantisi ayrı sayılır (kayıtta `ice_pity`): buzdaki av ana gölün sayacını ilerletmez, ana göldeki")
+	lines.append("  av buzunkini. Buzda (ya da buzun türünü) bırakmak göl sevgisi vermez: göl sevgisi ana gölün.")
+	lines.append("- Buz türleri akvaryuma, Dede'nin isteklerine ve kıyafetlerin tür sayısına girmez: paket ana gölde avantaj")
+	lines.append("  vermez. Buzun kazancı ana gölü geçmez (docs/gdd.md §10.10).")
+	lines.append("")
+	for z in db.zones_of(IceLake.ID):
+		_tables(db, z, lines, ContentDB.ICE)
+		var boss := db.boss_of(str(z["id"]))
+		if boss.is_empty():
+			continue
+		var f := db.fish_by_id(boss)
+		var size: Vector2i = f["size_cm"]
+		var gear := PackedStringArray()
+		for gid in ((f["fight"] as Dictionary).get("gear", []) as Array):
+			gear.append(_name("GEAR_" + str(gid)))
+		lines.append("**%s** (%s, %s; %d–%d cm): buzun canavarı. Yalnızca en iyi buz takımıyla (%s) gelir: her atışta" % [
+				_name("FISH_" + boss), _name("FISH_" + boss, "en"), _name("RARITY_" + db.rarity_id(int(f["rarity"]))),
+				size.x, size.y, ", ".join(gear)])
+		lines.append("%s şansla belirir, iki kez dalar (dalarken bırak), kaçarsa %d sn sonra zarsız döner. Ödülü %s para;" % [
+				_percent(Bosses.CHANCE_PPM), int(Bosses.RETURN_S), _number(float(Bosses.reward(db, boss)))])
+		lines.append("satılmaz, hep buzun altına bırakılır. Ana gölün altı canavarına (\"Canavarlar n/6\") ve finale sayılmaz.")
+		lines.append("")
 
 
 ## Bir yerin (göl ya da bölge: fish_ids, fish_weights) bir teknikle tür ve nadirlik tabloları, o
@@ -435,8 +471,11 @@ func _techniques(db: ContentDB, spot_id: String, lines: PackedStringArray) -> vo
 		for z in zones:
 			if CatchOdds.allows(z, t):
 				where.append(_name("ZONE_" + str(z["id"])))
-		lines.append("| %s | %d | %s | %s |" % [_name("UI_TECH_" + t), maxi(1, db.technique_rank(t)), rod_text,
-				"hepsi" if where.size() == zones.size() else ", ".join(where)])
+		var places := "hepsi" if where.size() == zones.size() else ", ".join(where)
+		if where.is_empty() and t == ContentDB.ICE:
+			# Buz yalnızca donmuş gölde (Buz Gölü, Destekçi Paketi).
+			places = "%s (Destekçi Paketi)" % _name("SPOT_" + IceLake.ID)
+		lines.append("| %s | %d | %s | %s |" % [_name("UI_TECH_" + t), maxi(1, db.technique_rank(t)), rod_text, places])
 	var trap_rank := TrapSim.rank(db)
 	if trap_rank > 0:
 		var where := PackedStringArray()

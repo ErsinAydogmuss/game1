@@ -9,6 +9,8 @@ extends Node
 ## (Dede söyler). Balıkçı bölgeden ayrılır ya da tekniği değiştirirse dolaşan canavar sessizce çekilir. Gölün
 ## Bekçisi'nin gecesinde (Secret.keeper_due) canavar çıkmaz. main kurar (setup), her oyun karesinde KeeperPresenter'dan
 ## sonra update eder, oturumun olaylarını on_event ile iletir. Süreler update'in delta'sıyla.
+## Buz Gölü'nde (B4: Ak Sakal) canavar buzun altında belirir: halkalar yalnızca delikte görünür (Ripples.holes), bu
+## yüzden belirişin halkaları yemin deliğinde (takımın noktası), dalışınkiler de.
 
 ## Dede'nin sözü (main ipucu çubuğunda söyler; değerler: canavarın adı).
 signal speak(key: String, args: Array)
@@ -180,7 +182,8 @@ func _rise(session: FishingSession, save: SaveData, boss: String) -> bool:
 	_present = boss
 	var again := _back == boss
 	_back = ""
-	_queue_rings(point, RISE_RINGS)
+	# Buzda halkalar buzun altında görünmez: yemin deliğinde.
+	_queue_rings(session.bobber if IceLake.is_frozen(db, spot_id) else point, RISE_RINGS)
 	Sounds.play("sting")
 	Sounds.haptic(60)
 	camera.shake(0.05)

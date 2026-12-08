@@ -63,6 +63,9 @@ kaçarsa Dede eksik takımı söyler. Öteki türler her boyda bambu oltayla tut
 | Sinek kamışı | 1500 | 7 | ★★★ |
 | Uzun sinek kamışı | 4000 | 9 | ★★★★ |
 | Usta sinek kamışı | 9000 | 12 | ★★★★★ |
+| Kısa buz oltası | başlangıç | 5 | ★★★ |
+| Buz kamışı | 2000 | 7 | ★★★★ |
+| Usta buz kamışı | 6000 | 10 | ★★★★★ |
 | İnce misina | başlangıç | 1 | ★★★ |
 | Naylon misina | 120 | 1 | ★★★★ |
 | Florokarbon misina | 500 | 3 | ★★★★ |
@@ -95,42 +98,44 @@ akıntılı bölgede) orada o teknikle gölge doğmaz. Balık takıldıktan sonr
 | Spin | 2 | Hafif spin kamışı (150 para) | hepsi |
 | Dip | 4 | Dip kamışı (500 para) | hepsi |
 | Sinek | 7 | Sinek kamışı (1500 para) | Dere Ağzı |
+| Buz | 5 | Kısa buz oltası (başlangıç) | Buz Gölü (Destekçi Paketi) |
 | Kerevit tuzağı | 3 | Kerevit tuzağı (150 para) | Sazlık, Kayalık Burun |
 
 Türlerin teknik yatkınlığı (çarpan; boş: o teknikle gelmez) ve tuzağa girdiği bölgeler:
 
-| Tür | Nadirlik | Şamandıra | Spin | Dip | Sinek | Tuzak |
-|---|---|---|---|---|---|---|
-| Kızılkanat | Sıradan | ×1 |  | ×0,3 | ×0,3 |  |
-| Sazan | Güzel | ×1 |  | ×1 |  |  |
-| Levrek | Güzel | ×1 | ×1 | ×0,2 |  |  |
-| Turna | Nadir | ×1 | ×1,4 | ×0,2 |  |  |
-| Yayın | Destansı | ×1 | ×0,1 | ×1,5 |  |  |
-| Gümüş Balığı | Sıradan | ×1 |  |  | ×0,2 |  |
-| Çapak | Sıradan | ×1 |  | ×0,5 |  |  |
-| Tatlısu Kefali | Sıradan | ×1 | ×0,7 | ×0,5 | ×0,5 |  |
-| Kadife | Güzel | ×1 |  | ×1 |  |  |
-| Sudak | Nadir | ×1 | ×2 | ×0,3 |  |  |
-| Altın Sazan | Destansı | ×1 |  | ×0,8 |  |  |
-| Mersin Balığı | Efsanevi | ×1 |  | ×1,5 |  |  |
-| Aynalı Sazan | Nadir |  |  | ×1 |  |  |
-| Alabalık | Nadir |  | ×0,6 |  | ×1 |  |
-| Dere Alabalığı | Destansı |  | ×0,4 |  | ×1 |  |
-| Kerevit | Sıradan |  |  | ×0,5 |  | Sazlık, Kayalık Burun |
-| Ay Turnası | Efsanevi | ×1 | ×1,4 | ×0,2 |  |  |
-| Kocabaş | Efsanevi | ×0,5 |  | ×1,5 |  |  |
-| Gölün Bekçisi | Masalsı |  |  | ×1 |  |  |
-| İskele Reisi | Efsanevi | ×1 |  |  |  |  |
-| Nilüfer Sultanı | Efsanevi |  | ×1 |  |  |  |
-| Saz Ağası | Efsanevi |  |  | ×1 |  |  |
-| Kaya Dişi | Efsanevi |  | ×1 |  |  |  |
-| Dere Hayaleti | Efsanevi |  |  |  | ×1 |  |
-| Derin Bey | Efsanevi |  |  | ×1 |  |  |
-| Ripus | Sıradan | ×1 |  |  |  |  |
-| Kutup Alabalığı | Güzel | ×1 |  |  |  |  |
-| Gelincik Balığı | Nadir | ×1 |  |  |  |  |
-| Göl Alası | Destansı | ×1 |  |  |  |  |
-| Kristal Balık | Efsanevi | ×1 |  |  |  |  |
+| Tür | Nadirlik | Şamandıra | Spin | Dip | Sinek | Buz | Tuzak |
+|---|---|---|---|---|---|---|---|
+| Kızılkanat | Sıradan | ×1 |  | ×0,3 | ×0,3 |  |  |
+| Sazan | Güzel | ×1 |  | ×1 |  |  |  |
+| Levrek | Güzel | ×1 | ×1 | ×0,2 |  |  |  |
+| Turna | Nadir | ×1 | ×1,4 | ×0,2 |  |  |  |
+| Yayın | Destansı | ×1 | ×0,1 | ×1,5 |  |  |  |
+| Gümüş Balığı | Sıradan | ×1 |  |  | ×0,2 |  |  |
+| Çapak | Sıradan | ×1 |  | ×0,5 |  |  |  |
+| Tatlısu Kefali | Sıradan | ×1 | ×0,7 | ×0,5 | ×0,5 |  |  |
+| Kadife | Güzel | ×1 |  | ×1 |  |  |  |
+| Sudak | Nadir | ×1 | ×2 | ×0,3 |  |  |  |
+| Altın Sazan | Destansı | ×1 |  | ×0,8 |  |  |  |
+| Mersin Balığı | Efsanevi | ×1 |  | ×1,5 |  |  |  |
+| Aynalı Sazan | Nadir |  |  | ×1 |  |  |  |
+| Alabalık | Nadir |  | ×0,6 |  | ×1 |  |  |
+| Dere Alabalığı | Destansı |  | ×0,4 |  | ×1 |  |  |
+| Kerevit | Sıradan |  |  | ×0,5 |  |  | Sazlık, Kayalık Burun |
+| Ay Turnası | Efsanevi | ×1 | ×1,4 | ×0,2 |  |  |  |
+| Kocabaş | Efsanevi | ×0,5 |  | ×1,5 |  |  |  |
+| Gölün Bekçisi | Masalsı |  |  | ×1 |  |  |  |
+| İskele Reisi | Efsanevi | ×1 |  |  |  |  |  |
+| Nilüfer Sultanı | Efsanevi |  | ×1 |  |  |  |  |
+| Saz Ağası | Efsanevi |  |  | ×1 |  |  |  |
+| Kaya Dişi | Efsanevi |  | ×1 |  |  |  |  |
+| Dere Hayaleti | Efsanevi |  |  |  | ×1 |  |  |
+| Derin Bey | Efsanevi |  |  | ×1 |  |  |  |
+| Ripus | Sıradan |  |  |  |  | ×1 |  |
+| Kutup Alabalığı | Güzel |  |  |  |  | ×1 |  |
+| Gelincik Balığı | Nadir |  |  |  |  | ×1 |  |
+| Göl Alası | Destansı |  |  |  |  | ×1 |  |
+| Kristal Balık | Efsanevi |  |  |  |  | ×1 |  |
+| Ak Sakal | Efsanevi |  |  |  |  | ×1 |  |
 
 ## Vakit ve hava
 
@@ -174,6 +179,7 @@ Türlerin teknik yatkınlığı (çarpan; boş: o teknikle gelmez) ve tuzağa gi
 | Gelincik Balığı | 0,6 | 0,5 | 0,9 | 2 | sisli 1,3 |
 | Göl Alası | 1,2 | 0,8 | 1,2 | 0,8 | bulutlu 1,2, sisli 1,2 |
 | Kristal Balık | 1,2 | 0,8 | 1 | 1 | sisli 1,5 |
+| Ak Sakal | 1 | 1 | 1 | 1 |  |
 
 ### İskele Koyu, şamandıra: vakte göre (açık hava) ve havaya göre (öğle)
 
@@ -833,4 +839,34 @@ Yeme göre nadirlik oranları ve balık başına ortalama değer ile rütbe puan
 | Mısır | 40 / 20 | %7,9 | %52,1 | %10,5 | %27,6 | %1,9 | 76,13 | 43,51 |
 | Boili | 60 / 10 | %9,7 | %35,2 | %7,1 | %46,7 | %1,3 | 116,48 | 58,63 |
 | Karides | 100 / 10 | %6,1 | %14,3 | %14,5 | %63,6 | %1,4 | 156,75 | 75,83 |
+
+## Buz Gölü (Destekçi Paketi, `ice_lake`; rütbe 5)
+
+- Donmuş dağ gölü: yalnızca buz tekniğiyle (delik aç, jig'i oynat) avlanılır. Bütün göl tek bölge.
+- Şans garantisi ayrı sayılır (kayıtta `ice_pity`): buzdaki av ana gölün sayacını ilerletmez, ana göldeki
+  av buzunkini. Buzda (ya da buzun türünü) bırakmak göl sevgisi vermez: göl sevgisi ana gölün.
+- Buz türleri akvaryuma, Dede'nin isteklerine ve kıyafetlerin tür sayısına girmez: paket ana gölde avantaj
+  vermez. Buzun kazancı ana gölü geçmez (docs/gdd.md §10.10).
+
+Bir gölgenin o tür olma şansı, kuşanılan jig'e göre:
+
+| Tür | English | Nadirlik | Boy (cm) | Değer (para) | Gölge (m) | İri | Kurşun jig | Balans yemi | Işıltılı jig |
+|---|---|---|---|---|---|---|---|---|---|
+| Ripus | Vendace | Sıradan | 14–28 | 4–11 | 0,5 |  | %60,2 | %41,8 | %45,3 |
+| Kutup Alabalığı | Arctic Char | Güzel | 25–50 | 10–26 | 0,7 |  | %23,1 | %41,8 | %22,6 |
+| Gelincik Balığı | Burbot | Nadir | 30–70 | 20–54 | 0,85 | ✓ | %11,1 | %10 | %23,9 |
+| Göl Alası | Lake Trout | Destansı | 50–95 | 48–128 | 1 | ✓ | %4,6 | %5,4 | %7,2 |
+| Kristal Balık | Crystal Fish | Efsanevi | 35–55 | satılmaz (bırakılır) | 0,8 | ✓ | %0,93 | %0,84 | %0,91 |
+
+Jig'e göre nadirlik oranları ve balık başına ortalama değer ile rütbe puanı:
+
+| Jig | Fiyat (para) | Sıradan | Güzel | Nadir | Destansı | Efsanevi | Ortalama değer | Ortalama puan |
+|---|---|---|---|---|---|---|---|---|
+| Kurşun jig | başlangıç | %60,2 | %23,1 | %11,1 | %4,6 | %0,93 | 15,19 | 16 |
+| Balans yemi | 400 (rütbe 5) | %41,8 | %41,8 | %10 | %5,4 | %0,84 | 17,74 | 17,71 |
+| Işıltılı jig | 1500 (rütbe 8) | %45,3 | %22,6 | %23,9 | %7,2 | %0,91 | 21,65 | 22,05 |
+
+**Ak Sakal** (White Beard, Efsanevi; 125–140 cm): buzun canavarı. Yalnızca en iyi buz takımıyla (Usta buz kamışı, Işıltılı jig, Usta makarası, Usta florokarbon) gelir: her atışta
+%35 şansla belirir, iki kez dalar (dalarken bırak), kaçarsa 20 sn sonra zarsız döner. Ödülü 2500 para;
+satılmaz, hep buzun altına bırakılır. Ana gölün altı canavarına ("Canavarlar n/6") ve finale sayılmaz.
 

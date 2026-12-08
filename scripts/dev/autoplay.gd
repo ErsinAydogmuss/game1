@@ -4990,14 +4990,15 @@ func _play_fish() -> void:
 	for def in db.fish:
 		index += 1
 		var id := str(def["id"])
-		if not _only_fish.is_empty() and id != _only_fish:
+		# --fish=a,b: yalnızca bu türler.
+		if not _only_fish.is_empty() and not id in _only_fish.split(","):
 			continue
 		var percentile := 800000
 		var rarity := int(def["rarity"])
 		var info := {"fish": id, "size_cm": FishTable.size_cm(def, percentile),
 				"stars": FishTable.stars(percentile), "rarity": rarity}
-		# Hikâyenin balığı (Gölün Bekçisi, 5 m) oyunda elde gösterilmez: yalnızca kartı.
-		if not bool(def.get("story", false)):
+		# Hikâyenin balığı (Gölün Bekçisi, 5 m) oyunda elde gösterilmez: yalnızca kartı. Bölge canavarları elde.
+		if not bool(def.get("story", false)) or Bosses.is_boss(id):
 			catch_fx.show_catch(def, int(info["size_cm"]), tr("FISH_" + id), UiKit.rarity_color(db, rarity),
 					func() -> Vector3: return show, rarity >= Records.CARD_RARITY,
 					func() -> Vector3: return _angler().global_position, UiKit.rarity_icon(db, rarity))

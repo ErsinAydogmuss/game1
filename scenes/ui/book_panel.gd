@@ -10,6 +10,9 @@ extends Dialog
 ## görünüşte aynı yerde): 3×2 mektup kartı (okunan: bölgesi ve adı, dokununca yeniden okunur: letter_requested;
 ## sıradaki: bölgesi ve ne zaman; ötekiler soru işareti), sağda dörde yırtılmış harita (SecretMap), parçalar,
 ## altın istek ya da X'in yeri, altın hamur. Panelin boyu iki görünüşte aynı.
+## Buz Gölü (B4, docs/gdd.md §10.10): balıkların görünüşü iki gölden birini gösterir (_lake): açılışta oyuncunun gölü,
+## alttaki satırda öteki gölün düğmesi (LakeButton: paket ya da buzdan bir tür varsa). Buzun sayfası "Buz Gölü 0/6":
+## beş tür ve Ak Sakal, buz tekniğinin oranları ve buzun şans garantisi. Gölün Sırrı hep ana gölün.
 
 ## Okunan bir mektuba dokunuldu (main mektubu yeniden açar; Dede konuşmaz).
 signal letter_requested(n: int)
@@ -47,6 +50,8 @@ const LETTER_FILL := Color("#f7ecd0")
 ## Defterin gölü (main verir; spots.json kimliği) ve balıkçının bölgesi (oranlar o bölgenin).
 var spot_id: String = ""
 var zone_id: String = ""
+## Balıkların görünüşünün gölü (boşsa spot_id).
+var _lake: String = ""
 
 var _grid: GridContainer
 var _pager: HBoxContainer
@@ -98,10 +103,13 @@ func _build() -> void:
 	_build_secret_view()
 
 
-## Açar; fish_id verilirse onu seçer (sayfası açılır). Her açılış balıklarla başlar.
+## Açar; fish_id verilirse onu seçer (sayfası açılır; türün gölünde). Her açılış balıklarla ve oyuncunun gölüyle
+## başlar.
 func open_book(fish_id: String = "") -> void:
+	_lake = spot_id
 	if not fish_id.is_empty():
 		_selected = fish_id
+		_lake = IceLake.ID if WorldState.from_frozen(GameState.db, fish_id) else GameState.db.main_spot
 	_page = -1
 	_view = "fish"
 	open()
@@ -109,9 +117,25 @@ func open_book(fish_id: String = "") -> void:
 
 ## Gölün Sırrı görünüşünde açar (bot ve testler; oyuncu düğmeyle geçer).
 func open_secret() -> void:
+	_lake = GameState.db.main_spot
 	_page = -1
 	_view = "secret"
 	open()
+
+
+## Balıkların görünüşünün gölü (bot).
+func lake() -> String:
+	return _lake if not _lake.is_empty() else spot_id
+
+
+## Gösterilen gölün bölgesi (oranlar): oyuncunun gölüyse durduğu bölge, öteki gölde göl.
+func _zone() -> String:
+	return zone_id if lake() == spot_id else ""
+
+
+## Oranların tekniği: donmuş gölde buz (yalnızca onunla avlanılır), başka gölde elindeki teknik.
+func _technique(db: ContentDB, save: SaveData) -> String:
+	return ContentDB.ICE if IceLake.is_frozen(db, lake()) else save.technique
 
 
 ## Gösterilen görünüş ("fish" ya da "secret").
@@ -131,10 +155,13 @@ func refresh() -> void:
 		set_header(tr("UI_SECRET_TITLE"), "item:map_piece", WIDTH)
 		_build_secret(db, save)
 		return
-	set_header(tr("UI_BOOK"), "book", WIDTH)
+	if IceLake.is_frozen(db, lake()):
+		set_header(tr("SPOT_" + lake()), "zone:ice", WIDTH)
+	else:
+		set_header(tr("UI_BOOK"), "book", WIDTH)
 	var count := PanelContainer.new()
 	count.add_theme_stylebox_override("panel", UiKit.pill_style(Color(0.18, 0.1, 0.04, 0.85)))
-	var fish := species(db, spot_id)
+	var fish := species(db, lake())
 	var found := 0
 	for f in fish:
 		if save.records.has(str(f["id"])):
@@ -187,11 +214,12 @@ static func species(db: ContentDB, spot: String) -> Array[Dictionary]:
 
 
 ## Bu göldeki tür oranları elindeki teknik, kuşanılan takım ve gölün o anki koşuluyla (vakit, hava,
-## göl sevgisi: WorldState; doğan gölgeler de bunu kullanır).
-static func odds(db: ContentDB, save: SaveData, spot: String, zone: String = "") -> Dictionary:
-	var gear := Economy.gear_for(db, save, save.technique)
+## göl sevgisi: WorldState; doğan gölgeler de bunu kullanır). technique verilirse o teknikle (Buz Gölü'nün sayfası:
+## buz; kamışı henüz yoksa da oranı yazar).
+static func odds(db: ContentDB, save: SaveData, spot: String, zone: String = "", technique: String = "") -> Dictionary:
+	var gear := Economy.gear_for(db, save, save.technique if technique.is_empty() else technique)
 	return CatchOdds.species_ppm(db, Zones.place(db, spot, zone),
-			CatchOdds.context(gear, gear.technique, WorldState.conditions(db, save)))
+			CatchOdds.context(gear, gear.technique if technique.is_empty() else technique, WorldState.conditions(db, save)))
 
 
 
@@ -222,6 +250,7 @@ func _build_grid(db: ContentDB, save: SaveData, fish: Array[Dictionary]) -> void
 
 func _build_pager(pages: int, fish: Array[Dictionary]) -> void:
 	clear(_pager)
+	_set_lake_button()
 	_set_view_button(_fish_foot, "secret")
 	if pages <= 1:
 		return
@@ -286,7 +315,7 @@ func _fish_card(db: ContentDB, save: SaveData, f: Dictionary) -> Button:
 		if _selected != id:
 			Sounds.play("ui_tap")
 		_selected = id
-		_build_grid(GameState.db, GameState.save, species(GameState.db, spot_id))
+		_build_grid(GameState.db, GameState.save, species(GameState.db, lake()))
 		_build_detail(GameState.db, GameState.save))
 	return b
 
@@ -347,6 +376,9 @@ func _build_detail(db: ContentDB, save: SaveData) -> void:
 	if Bucket.release_only(db, id):
 		var legend := not (f.get("only", {}) as Dictionary).is_empty()
 		var key := "UI_BOOK_STORY" if story else ("UI_BOOK_LEGEND" if legend else "UI_BOOK_PROTECTED")
+		if Bosses.is_boss(id):
+			# Buz Gölü'nün canavarı (Ak Sakal): defterde buzun türleriyle.
+			key = "UI_BOOK_ICE_BOSS"
 		var protected := UiKit.ink(tr(key), 26, UiKit.INK)
 		protected.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		protected.custom_minimum_size = Vector2(420, 0)
@@ -364,12 +396,12 @@ func _build_detail(db: ContentDB, save: SaveData) -> void:
 		_detail.add_child(desc)
 	else:
 		_detail.add_child(UiKit.ink(tr("UI_BOOK_NOT_CAUGHT"), 28, UiKit.INK))
-		for hint in hints(db, save, spot_id, id, zone_id):
+		for hint in hints(db, save, lake(), id, _zone()):
 			var line := UiKit.ink(hint, 26, UiKit.INK_SOFT)
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			line.custom_minimum_size = Vector2(420, 0)
 			_detail.add_child(line)
-	var species_odds := odds(db, save, spot_id, zone_id)
+	var species_odds := odds(db, save, lake(), _zone(), _technique(db, save))
 	# Hikâyenin balığı zarla gelmez (oranı yok): yeri ipucunda.
 	if not story:
 		_detail.add_child(UiKit.ink(tr("UI_BOOK_CHANCE") % UiKit.format_percent(int(species_odds.get(id, 0))), 28,
@@ -387,9 +419,10 @@ func _build_detail(db: ContentDB, save: SaveData) -> void:
 ## aynıysa yinelenmez.
 static func hints(db: ContentDB, save: SaveData, spot: String, fish_id: String, zone: String = "") -> PackedStringArray:
 	var out := PackedStringArray()
-	# Hikâyenin balığı (Gölün Bekçisi) zarla gelmez: haritanın X'i, sisli gece, altın hamur.
+	# Hikâyenin balığı (Gölün Bekçisi) zarla gelmez: haritanın X'i, sisli gece, altın hamur. Buz Gölü'nün canavarı
+	# (Ak Sakal) en iyi buz takımıyla.
 	if bool(db.fish_by_id(fish_id).get("story", false)):
-		out.append(UiKit.translate("UI_BOOK_HINT_KEEPER"))
+		out.append(UiKit.translate("UI_BOOK_HINT_ICE_BOSS" if Bosses.is_boss(fish_id) else "UI_BOOK_HINT_KEEPER"))
 		return out
 	var techniques := PackedStringArray()
 	for t: String in ContentDB.TECHNIQUES:
@@ -520,9 +553,9 @@ static func _time_hints(db: ContentDB, fish_id: String) -> PackedStringArray:
 ## Gölün nadirlik oranları (elindeki teknik ve kuşanılan yemle; başlıkta tekniğin adı) ve şans
 ## garantisi sayaçları (o teknikle bu bölgede gelebilen kademeler).
 func _add_lake_odds(db: ContentDB, save: SaveData, species_odds: Dictionary) -> void:
-	var zoned := not zone_id.is_empty() and db.zones_of(spot_id).size() > 1
-	var technique := tr("UI_TECH_" + save.technique)
-	var title := tr("UI_BOOK_ZONE_ODDS") % [tr("ZONE_" + zone_id), technique] if zoned \
+	var zoned := not _zone().is_empty() and db.zones_of(lake()).size() > 1
+	var technique := tr("UI_TECH_" + _technique(db, save))
+	var title := tr("UI_BOOK_ZONE_ODDS") % [tr("ZONE_" + _zone()), technique] if zoned \
 			else tr("UI_BOOK_ODDS") % technique
 	var heading := UiKit.ink(title, 26, UiKit.INK_SOFT)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -541,8 +574,10 @@ func _add_lake_odds(db: ContentDB, save: SaveData, species_odds: Dictionary) -> 
 		grid.add_child(UiKit.rarity_badge(db, r, 22))
 		grid.add_child(UiKit.ink(UiKit.format_percent(by_rarity[r]), 26))
 	_detail.add_child(UiKit.ink(tr("UI_BOOK_PITY_TITLE"), 26, UiKit.INK_SOFT))
+	# Garanti gölün sayacından (Buz Gölü'nünki ayrı: CatchOdds.counters).
+	var place := Zones.place(db, lake(), _zone())
 	for r in db.rarities.size():
-		var left := CatchOdds.pity_left(db, save, r)
+		var left := CatchOdds.pity_left(db, save, r, place)
 		# Bu gölde o nadirlikte (ya da üstünde) tür yoksa garanti yazılmaz: boş söz verilmez.
 		var reachable := 0
 		for k in range(r, by_rarity.size()):
@@ -615,7 +650,7 @@ func _build_secret(db: ContentDB, save: SaveData) -> void:
 	bosses.add_theme_constant_override("separation", 6)
 	bosses.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_secret_foot.add_child(bosses)
-	var count := DayPanel._display(tr("UI_SECRET_BOSSES") % [Bosses.caught_count(db, save, spot_id), Bosses.IDS.size()],
+	var count := DayPanel._display(tr("UI_SECRET_BOSSES") % [Bosses.caught_count(db, save, db.main_spot), Bosses.IDS.size()],
 			28, UiKit.INK)
 	count.name = "BossCount"
 	count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -630,8 +665,8 @@ func _build_secret(db: ContentDB, save: SaveData) -> void:
 	clear(_secret_lines)
 	var deep := _boat_zone(db)
 	var buoys: Array[Vector2] = deep.get("buoys", [] as Array[Vector2])
-	var lake := db.lake(spot_id)
-	_map.setup(lake, lake.zone_index(str(deep.get("id", ""))), buoys[0] if not buoys.is_empty() else Dice.NO_POINT)
+	var shape := db.lake(db.main_spot)
+	_map.setup(shape, shape.zone_index(str(deep.get("id", ""))), buoys[0] if not buoys.is_empty() else Dice.NO_POINT)
 	_map.pieces = save.map_pieces
 	var pieces := DayPanel._display(tr("UI_SECRET_PIECES") % [save.map_pieces, SaveData.MAX_MAP_PIECES], 34, UiKit.INK)
 	pieces.name = "Pieces"
@@ -644,7 +679,7 @@ func _build_secret(db: ContentDB, save: SaveData) -> void:
 		note = tr("UI_SECRET_X_READY")
 	elif save.map_pieces >= SaveData.MAX_MAP_PIECES and not Bosses.all_caught(save):
 		# Yapı 5: harita tamam ama bölge canavarları eksik: final onları da ister.
-		note = tr("UI_SECRET_BOSSES_LEFT") % (Bosses.IDS.size() - Bosses.caught_count(db, save, spot_id))
+		note = tr("UI_SECRET_BOSSES_LEFT") % (Bosses.IDS.size() - Bosses.caught_count(db, save, db.main_spot))
 	elif save.map_pieces >= SaveData.MAX_MAP_PIECES:
 		note = tr("UI_SECRET_X")
 	elif not golden.is_empty():
@@ -736,23 +771,57 @@ func _letter_card(db: ContentDB, save: SaveData, n: int) -> Button:
 func _next_text(db: ContentDB, save: SaveData, n: int) -> String:
 	var letter := Secret.LETTERS[n - 1]
 	var zone_name := tr("ZONE_" + str(letter["zone"]))
-	if Secret.bottle_due(db, save, spot_id):
+	if Secret.bottle_due(db, save, db.main_spot):
 		return tr("UI_SECRET_BOTTLE_NOW") % zone_name
 	if Rank.rank(db, save) < int(letter["rank"]):
 		return tr("UI_SECRET_NEXT_RANK") % [zone_name, int(letter["rank"])]
-	var zone := db.zone(spot_id, str(letter["zone"]))
+	var zone := db.zone(db.main_spot, str(letter["zone"]))
 	if not zone.is_empty() and not Zones.unlocked(db, save, zone):
 		return tr("UI_SECRET_NEXT_BOAT") % zone_name
 	return tr("UI_SECRET_NEXT_FISH") % [zone_name, maxi(1, Secret.LETTER_GAP - (save.catches - save.letter_at))]
 
 
-## Görünüş düğmesi alttaki satırın sağında: "Gölün Sırrı" (ilk mektuptan sonra) ya da "Balıklar".
+## Öteki gölün düğmesi (Buz Gölü, B4): sayfa düğmelerinin sağında, Gölün Sırrı'nın solunda; öteki gölün adı.
+## Yapıda Buz Gölü varken ve oyuncu buzdaysa, paketi varsa ya da buzdan bir tür tuttuysa görünür.
+func _set_lake_button() -> void:
+	var old := _fish_foot.get_node_or_null("LakeButton")
+	if old != null:
+		_fish_foot.remove_child(old)
+		old.queue_free()
+	var db := GameState.db
+	var save := GameState.save
+	if not IceLake.enabled() or db.spot(IceLake.ID).is_empty():
+		return
+	var shown := spot_id == IceLake.ID or StoreRules.is_supporter(save)
+	for id in db.lake_species(IceLake.ID):
+		shown = shown or save.records.has(id)
+	if not shown:
+		return
+	var other := db.main_spot if lake() == IceLake.ID else IceLake.ID
+	var b := UiKit.button(UiKit.upper(tr("SPOT_" + other)), UiKit.SECONDARY, UiKit.SIZE_SMALL, VIEW_BUTTON)
+	b.name = "LakeButton"
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func() -> void:
+		Sounds.play("ui_tap")
+		_lake = other
+		_page = -1
+		_selected = ""
+		refresh())
+	_fish_foot.add_child(b)
+	# Gölün Sırrı'nın düğmesi hep en sağda.
+	var view := _fish_foot.get_node_or_null("ViewButton")
+	if view != null:
+		_fish_foot.move_child(view, -1)
+
+
+## Görünüş düğmesi alttaki satırın sağında: "Gölün Sırrı" (ilk mektuptan sonra; balıklarda yalnızca ana gölün
+## sayfasında) ya da "Balıklar".
 func _set_view_button(foot: HBoxContainer, to: String) -> void:
 	var old := foot.get_node_or_null("ViewButton")
 	if old != null:
 		foot.remove_child(old)
 		old.queue_free()
-	if GameState.save.letters <= 0:
+	if GameState.save.letters <= 0 or (to == "secret" and IceLake.is_frozen(GameState.db, lake())):
 		return
 	var b := UiKit.button(UiKit.upper(tr("UI_BOOK_TAB_SECRET" if to == "secret" else "UI_BOOK_TAB_FISH")),
 			UiKit.MYSTERY_BUTTON if to == "secret" else UiKit.SECONDARY, UiKit.SIZE_SMALL, VIEW_BUTTON)
@@ -761,13 +830,15 @@ func _set_view_button(foot: HBoxContainer, to: String) -> void:
 	b.pressed.connect(func() -> void:
 		Sounds.play("ui_tap")
 		_view = to
+		if to == "fish":
+			_lake = GameState.db.main_spot
 		refresh())
 	foot.add_child(b)
 
 
 ## Gölün sandal bölgesi (derin orta; X'in şamandırası).
 func _boat_zone(db: ContentDB) -> Dictionary:
-	for z in db.zones_of(spot_id):
+	for z in db.zones_of(db.main_spot):
 		if bool(z["boat"]):
 			return z
 	return {}
