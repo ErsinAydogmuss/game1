@@ -230,6 +230,21 @@ Play tr: Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve ol
 Play en: Removes interstitial ads; adds a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase. Gives no luck and no coins.
 ```
 
+## Sürüm notları (1.2.0, iPhone yapı 8, Android yapı 9)
+
+İki mağaza. En çok 500 karakter (TR 407, EN 420). 1.1.0 (iPhone 7, Android 8) gönderilmediyse onun maddesi de
+bu nota girer (Destekçi Paketi'nin kendisi): o durumda başa "Yeni: isteğe bağlı Destekçi Paketi (Nine'nin dükkânı →
+Ekstra)." cümlesini ekle, sondaki "Paketi önceden alanlar…" cümlesini çıkar.
+
+```
+<tr-TR>
+Yeni: Buz Gölü! Destekçi Paketi'ne dahil donmuş bir dağ gölü (rütbe 5): buzu burguyla del, jig'i oynat, sonarda gelen balığı izle, dikey çekişmede sar. 5 yeni tür ve efsanevi Ak Sakal. Dede kızağıyla orada; balıkları o alır, buz takımı da Nine'den. Haritadaki BUZ GÖLÜ düğmesiyle git, KÖY GÖLÜ ile dön. Rehberde Buz Gölü sayfası. Paketi önceden alanlar için Buz Gölü kendiliğinden açılır. Küçük düzeltmeler.
+</tr-TR>
+<en-US>
+New: Ice Lake! A frozen mountain lake included in the Supporter Pack (rank 5): drill the ice, jig your lure, watch fish come in on the sonar and reel them straight up. 5 new species and the legendary White Beard. Grandpa is there with his sled to buy your catch. Go with ICE LAKE on the map, come back with VILLAGE LAKE. New Ice Lake page in the guide. If you already own the pack, Ice Lake opens by itself. Small fixes.
+</en-US>
+```
+
 ## Sürüm notları (1.1.0, iPhone yapı 7, Android yapı 8)
 
 İki mağaza. 1.0.1 (iPhone 6, Android 7) yayınlanmadıysa onun maddesi de bu notta (satışta 2 katı teklifi daha sık).

@@ -26,7 +26,40 @@
 
 ---
 
-## Şimdiki durum (8 Aralık 2026): önce bunu oku
+## Şimdiki durum (8 Aralık 2026, sürüm 1.2.0): önce bunu oku
+
+- **Bu tur: Buz Gölü, sürüm 1.2.0** (iPhone yapı **8**, Android sürüm kodu **9**). Destekçi Paketi'ne dahil ikinci bir
+  göl: rütbe 5'ten sonra haritadaki BUZ GÖLÜ düğmesiyle gidilen donmuş dağ gölü; buzda delik açıp jig'le avlanma,
+  5 yeni tür ve Ak Sakal. Paketi olmayan oyuncu gölü göremez, panelde yalnızca paketin içinde görür. Kazancı ana gölü
+  geçmez (paket şans ya da hızlı ilerleme satmaz). Ayrıntı `docs/gdd.md` §10.10.
+  - Yayın sürümünde göl `project.godot`'un `[olta]` bölümündeki `ice_lake=true` ayarıyla açılır (geliştirme sürümünde
+    hep açık). Denetle: `grep -n '^ice_lake=' project.godot` → `ice_lake=true`. Yoksa dur, Ersin'e söyle.
+  - Yeni izin, yeni SDK, yeni veri yok: gizlilik sayfası, App Privacy, veri güvenliği ve yaş derecelendirmesi değişmez.
+- **1.1.0 ne durumda?** `~/olta-yayin/durum.md`'ye ve iki mağazaya bak:
+  - 1.1.0 yayında ya da onaylandıysa: bu turda yalnızca aşağıdakiler.
+  - 1.1.0 hiç gönderilmediyse: "Önceki tur (1.1.0)" bölümündeki her şeyi (sözleşmeler, ürünü oluşturma, beyanlar,
+    gizlilik sayfası) bu turun numaralarıyla yap; ürünü 1.2.0'ın metniyle oluştur. Ayrıca 1.1.0 gönderme.
+  - 1.1.0 incelemedeyse: Apple yeni sürüm açtırmaz; sonucu bekle ya da Ersin'e sor (incelemeden geri çekip yapı 8'i
+    1.1.0'a bağlamak bir yol; o zaman sürüm notu 1.2.0'ınki ve görünen sürüm 1.2.0 olmaz: Ersin'le karar ver).
+- **Numaralar hazır:** `config/version="1.2.0"`, iPhone `application/version="8"`, Android `version/code=9`.
+- **Ürünün metni değişti** (kimlik, tür ve fiyat aynı): `magaza-metinleri.md` → "Destekçi Paketi" (1.2.0).
+  - App Store Connect: ürün → yerelleştirmeler (TR, EN) açıklama; **inceleme görüntüsü** yeni
+    `docs/magaza/iap/destekci_paneli_en.jpg` (Buz Gölü karosuyla); inceleme notu `yayin.md` → "Destekçi Paketi" →
+    App Store Connect 4. madde (1.2.0'ın notu). Değişen ürün 1.2.0 sürümüyle incelenir: sürüm sayfasında
+    "Uygulama İçi Satın Almalar" bölümünde ürünü yine seç.
+  - Play Console: Para kazanma → Ürünler → ürün → açıklama (TR, EN). Kaydet.
+- **Mağaza girişi:** iki mağazada, TR ve EN tam açıklamadaki "RAHAT OYNA" / "PLAY YOUR WAY" bölümünün Destekçi Paketi
+  maddesi değişti (`magaza-metinleri.md` → Tam açıklama). Ekran görüntüleri aynı kalır.
+- **App Review'a not** (1.2.0 sürüm sayfası, İnceleme notları; `yayin.md`'deki notun sonuna ekle): "Ice Lake (Supporter
+  Pack) opens at rank 5, about 30–60 minutes of play; before that the map's ICE LAKE button explains it."
+- **Sürüm notları:** `magaza-metinleri.md` → "Sürüm notları (1.2.0, iPhone yapı 8, Android yapı 9)".
+- **Akış:** 0 (hazırlık; numaralar 8 ve 9, `ice_lake=true`) → 5 (iPhone yapı 8) → 6 (AAB 9; `check_aab.py`) → Play:
+  ürünün açıklaması, mağaza girişi, AAB 9 ve sürüm notu (1.1.0 hangi kanaldaysa o kanal) → App Store Connect: ürünün
+  yerelleştirmesi ve inceleme görüntüsü, 1.2.0 sürümü (yapı 8, ürün, sürüm notları, açıklama, inceleme notu) → Ersin
+  TestFlight'ta 5 dakika oynar → Ersin'in onayıyla iki mağazada gönder → 9 (rapor: durum.md'ye 1.2.0, yapı 8 ve 9).
+- **Kendi reklamına dokunma** (aşağıda).
+
+## Önceki tur (8 Aralık 2026, sürüm 1.1.0; gönderilmediyse 1.2.0'la birlikte)
 
 - **Bu tur: Destekçi Paketi, sürüm 1.1.0** (Ersin'in kararı: "100 TL'ye ne satabiliriz?"). Oyuna ilk gerçek parayla
   satın alma geldi: tek ürün **Destekçi Paketi**, 99,99 TL, tek seferlik (tüketilemeyen). Geçiş reklamlarını kaldırır,
@@ -84,9 +117,9 @@
 - **Kendi reklamına dokunma** (aşağıda): Destekçi Paketi'ni deneyen hesapta geçiş reklamı zaten çıkmaz; ödüllü
   reklamlara HAYIR de.
 
-## Önceki tur (27 Kasım 2026; yapılmadıysa bu turla birlikte, 1.1.0 olarak)
+## Daha önceki tur (27 Kasım 2026; yapılmadıysa bu turla birlikte, 1.2.0 olarak)
 
-Aşağıdaki numaralar (iPhone 6, Android 7, 1.0.1) geçmişte kaldı: bu turda 7, 8 ve 1.1.0.
+Aşağıdaki numaralar (iPhone 6, Android 7, 1.0.1) geçmişte kaldı: bu turda 8, 9 ve 1.2.0.
 
 - **Önceki turlarda yapılanlar** (depoya göre): AdMob'un gerçek kimlikleri oyunda (commit `f1678be`), yükleme anahtarı
   kuruldu ve parmak izi `tools/check_aab.py`'de (`afdd53b`), performans güncellemesi ve yapı 2 (`41b5678`), test
@@ -138,7 +171,7 @@ Aşağıdaki numaralar (iPhone 6, Android 7, 1.0.1) geçmişte kaldı: bu turda 
   - **GitHub:** `ErsinAydogmuss`.
 - **Künye:**
   - Paket kimliği iki mağazada da `com.juiloot.olta`.
-  - Sürüm **1.1.0** (Destekçi Paketi; 1.0.0 yayında). Android sürüm kodu **8**, iPhone yapı numarası **7**.
+  - Sürüm **1.2.0** (Buz Gölü; önceki 1.1.0: Destekçi Paketi). Android sürüm kodu **9**, iPhone yapı numarası **8**.
   - Ad: TR **Olta: Gölün Sırrı**, EN **Olta: Secret of the Lake**.
 - **Kazı aynı hesaplardan yayımlandı.** Hesap düzeyindeki işler (sözleşmeler, vergi, AB'nin DSA tüccar beyanı,
   geliştirici kimlik doğrulaması) büyük olasılıkla tamam. Formlarda emin olamadığın bir soruda Kazı'nın aynı sayfasına
@@ -197,7 +230,7 @@ godot=/Applications/Godot.app/Contents/MacOS/Godot   # yoksa docs/iphone-kurulum
 
 Sonra şunları denetle:
 
-1. **Doğru kod:** `git log --oneline -5` içinde "Destekçi Paketi D4 …" commit'i ya da daha yenisi olmalı.
+1. **Doğru kod:** `git log --oneline -5` içinde "B5c: …1.2.0…" commit'i ya da daha yenisi olmalı.
    Göstermiyorsa çekme olmamış: `git status` ile neden olduğuna bak, Ersin'e söyle.
 2. **Testler ve ana sahne** (ilk `--import` ~146 görseli yeniden içe aktarır, bir iki dakika sürer):
 
@@ -213,8 +246,9 @@ Sonra şunları denetle:
 4. **Sürüm numarası:**
 
    ```bash
-   grep -nE '^application/version=|^version/code=' export_presets.cfg   # iPhone "7", Android 8 olmalı
-   grep -n '^config/version' project.godot                              # 1.1.0
+   grep -nE '^application/version=|^version/code=' export_presets.cfg   # iPhone "8", Android 9 olmalı
+   grep -n '^config/version' project.godot                              # 1.2.0
+   grep -n '^ice_lake=' project.godot                                    # ice_lake=true (Buz Gölü yayında açık)
    ```
 
    Numarayı yalnızca bir mağaza "kullanılmış" derse artır (Sorun giderme): +1, commit, push (olmazsa rapora yaz).

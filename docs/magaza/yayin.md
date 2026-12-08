@@ -230,8 +230,11 @@ görüntüsü: [`iap/`](iap/).
 2. **Fiyat:** temel ülke **Türkiye**, **99,99 TRY** (listede yoksa en yakını); öteki ülkeler Apple'ın dönüşümüyle.
    Bulunabilirlik: bütün ülkeler.
 3. **Yerelleştirme:** Türkçe ve İngilizce (U.S.) görünen ad ve açıklama (`magaza-metinleri.md`).
-4. **İnceleme bilgisi:** ekran görüntüsü `iap/destekci_paneli_en.jpg` (2868×1320), not: "Nana's shop → Extras tab →
-   last card → Supporter Pack panel (BUY, RESTORE). Removes interstitial ads, unlocks cosmetics only."
+4. **İnceleme bilgisi:** ekran görüntüsü `iap/destekci_paneli_en.jpg` (2868×1320; 1.2.0'dan beri Buz Gölü karosuyla),
+   not (1.2.0): "Nana's shop → Extras tab → last card → Supporter Pack panel (BUY, RESTORE). Removes interstitial ads,
+   unlocks cosmetics and Ice Lake, a second frozen lake fished through holes in the ice (Map → ICE LAKE; opens at
+   rank 5, about 30–60 minutes of play). Gives no coins and no luck; rewarded ads stay optional." (1.1.0'ın notu:
+   "… Removes interstitial ads, unlocks cosmetics only.")
 5. **Aile Paylaşımı:** kapalı bırak; Ersin isterse açar (açılınca ailedeki herkes paketi ücretsiz kullanır; bir kez
    açılan Aile Paylaşımı geri kapatılamaz).
 6. İlk ürün uygulamanın yeni sürümüyle birlikte incelenir: **1.1.0 sürüm sayfası → Uygulama İçi Satın Almalar ve

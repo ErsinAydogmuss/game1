@@ -339,7 +339,7 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
   çoğunu koparır, en iyi buz takımıyla da gelincik, göl alası ve kristal balıkta %62–78 (`test_reel_model`
   `test_ice_gear_keeps_skill_relevant`; Ak Sakal `test_bosses`). `ice` botu `_ice_species` (`--part=species`): kart,
   bırakma, bölge kartı, defter, Ak Sakal; `fish` botu `--fish=ripus,arctic_char,…`.
-- [ ] B5 Denge ve yayın: `test_economy` (buzun dakikada parası ve rütbe puanı ana gölün aynı rütbedeki en iyi
+- [x] B5 Denge ve yayın: `test_economy` (buzun dakikada parası ve rütbe puanı ana gölün aynı rütbedeki en iyi
   bölgesini geçmez; denge botu buzda oynar: `SessionSim` `sim.json` `techniques.ice`), `ice` botu tam (geçiş, delik,
   oynatma, çekişme, kızakla satış, canavar, dönüş, çizim ≤150, TR ve EN), rehberde Buz Gölü sayfası (sekmeler iki
   satır ya da buzda ayrı rehber), Destekçi panelinin içindekilerine Buz Gölü, mağazanın ürün metni, sürüm 1.2.0
@@ -355,6 +355,12 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
     buzda "?" bu sayfayı açar), Destekçi panelinin ilk karosu Buz Gölü (altı karo eski genişlikte), giriş ve dükkân
     kartının yazısı, mağazanın ürün metni (iki mağaza, 1.2.0); `test_guide` `test_ice_page`,
     `test_supporter_contents_list_the_ice_lake`, `guide` ve `supporter` botları.
+  - [x] B5c yayın: `ice` botu tam (geçiş, delik, oynatma, çekişme, türler, Ak Sakal, görünüşler, kızakla satış, dönüş,
+    paket silinince ana göl; TR ve EN; çizim en çok 119), yayın sürümünde Buz Gölü açık (project.godot `[olta]`
+    `ice_lake=true`, `test_release_build_has_the_ice_lake`), sürüm 1.2.0 (iPhone yapı 8, Android 9), sürüm notları,
+    Apple'ın ürün inceleme görüntüsü (Buz Gölü karosuyla), inceleme notu, Mac görevi "Şimdiki durum", telefon denemesi
+    86–94, inceleme ajanı. Mağazanın ekran görüntülerine Buz Gölü eklenmedi (isteğe bağlıydı; Ersin isterse `store`
+    botuna bir buz çekimi).
 - Ersin'den görseller (Parti 6; gelmezse kodla çizilen yedekler kullanılır): Buz Gölü rozeti, haritadaki kartın
   resmi (karlı dağ gölü), 4 karlı zemin karosu (kar, karlı çim, taşlı kar, buz kenarı), buz tekniğinin ikonu, 3 buz
   kamışı ve 3 jig resmi, el burgusu.

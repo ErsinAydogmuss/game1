@@ -430,6 +430,33 @@ Oyun açılınca kullanıcıdan şunlara bakmasını iste (v0.3: büyük göl; v
     "99,99 TL" yazıyor mu? SATIN AL → Apple'ın penceresi (TestFlight'ta ücretsiz, "Sandbox" yazar) → teşekkür. Oyunu
     silip yeniden kur: paket kendiliğinden dönüyor mu? Dönmezse GERİ YÜKLE. Vazgeç'e basınca "Satın alma yapılmadı."
 
+86. **Buz Gölü (1.2.0): paketsiz.** Rütbe 5'ten sonra haritanın başlığında BUZ GÖLÜ düğmesi var mı? Paketsizken basınca
+    altında "Buz Gölü Destekçi Paketi'nde…" ve Destekçi paneli açılıyor mu? Panelin ilk karosu "Buz Gölü: donmuş dağ
+    gölü (rütbe 5)", altı karo küçülmeden sığıyor mu? Dükkânın kartında "Buz Gölü, yeni süsler, geçiş reklamı yok".
+87. **Buz Gölü: geçiş.** Deneme düğmeleri: DESTEKÇİ, gerekirse RÜTBE +1 ile rütbe 5. Haritada BUZ GÖLÜ → ekran
+    kararıyor, karlı dağ gölü açılıyor mu? Dede ters kovanın üstünde, yanında fener ve kızak; Nine, dükkân, Tekir ve
+    sandal yok. Dede'nin hediyesi (el burgusu ve buz kamışı) ve eylem düğmesinde DELİK AÇ.
+88. **Buz Gölü: delik.** Buza dokun: balıkçı yürüyüp burguyla deliyor mu (dönen burgu, kırıntı, ses, titreşim)? Kıyıya
+    yakın sığ yerde "buz çok kalın" mı? Dördüncü delikte en eskisi donuyor mu (bildirim)? Delerken olta elde değil.
+89. **Buz Gölü: jig ve sonar.** Delik açılınca yem iniyor mu? Solda sonar: yemin derinliği, gelen balık. Basılı tut:
+    yem kalkıyor, bırak: iniyor. Balık dürtünce elini çek, ısırınca VUR (sonar kırmızı). Çekişme dikey: balık deliğin
+    altından geliyor mu? Uzun basış yemi eve getiriyor mu?
+90. **Buz Gölü: satış ve takım.** Kova dolunca SAT: Dede'nin kızağı (Nine'nin sözü "Dede'nin kızağı geldi!"), satış
+    oluyor mu? Dükkânın Kamış sekmesinde buz kamışları, JİG sekmesinde jig'ler (balans yemi rütbe 5'te, 400). Takım Çantası'nda
+    buz tekniği.
+91. **Buz Gölü: türler ve defter.** Ripus, kutup alabalığı, gelincik balığı, göl alası, kristal balık: ilk tutuluşta
+    kart, "Göle bırak". Defter buzda "Buz Gölü n / 6" sayfasında açılıyor mu, altta KÖY GÖLÜ? Haritada buzun bölge
+    kartında Ak Sakal ve gereken takım. Buz balıkları satışta ana gölün ucuzları kadar mı (ripus ~9, göl alası ~100)?
+92. **Buz Gölü: Ak Sakal.** En iyi buz takımıyla (deneme: RÜTBE +1 ile rütbe 10, iki kez +10.000 para; SAT ya da
+    takım çantasının NİNE'DE'siyle kızaktaki dükkândan usta buz kamışı, ışıltılı jig, usta makarası, usta florokarbon)
+    birkaç atışta beliriyor mu (bildirim, Dede)? İki dalışta basılı tutunca kopuyor, bırakınca kaçıyor
+    mu; tutunca Efsanevi kart ve +2500?
+93. **Buz Gölü: görünüş ve hız.** VAKİT + ve HAVA ile sabah, öğle, akşam, gece; karlı gün (kar taneleri, karın sesi),
+    gece fenerin ışığı. FPS yazısı (ölçüm açık) ana göldeki kadar mı? Telefon ısınıyor mu?
+94. **Buz Gölü: rehber ve dönüş.** Buzdayken Ayarlar → "Nasıl oynanır?" Buz Gölü sayfasında açılıyor mu (12 sekme,
+    küçülmeden)? Haritada KÖY GÖLÜ → iskele, Nine, Tekir yerinde mi? Uygulamayı buzdayken kapatıp aç: buzda açılıyor
+    mu? PAKETSİZ'e basınca ana gölde açılıyor mu?
+
 Gözlemleri kısa bir liste hâlinde yaz. Kullanıcı bu listeyi kodu yazan Claude oturumuna iletecek.
 
 ### 12. Telefonda hız ölçümü

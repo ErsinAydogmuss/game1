@@ -232,6 +232,8 @@ func _report_ice(db: ContentDB) -> void:
 			print("  seed %d: %.0f saatte rütbe %d'e gelmedi" % [seed_value, _hours, rank])
 			continue
 		var at := ice.ice_at
+		var catches0 := ice.catches
+		var lost0 := ice.lost
 		var main := SessionSim.new(db, db.main_spot, seed_value)
 		main.run(at)
 		var coins0 := main.earned
@@ -253,7 +255,7 @@ func _report_ice(db: ContentDB) -> void:
 			print("      " + c)
 		var hours := (ice.elapsed / 60.0 - at) / 60.0
 		print("      buzda saatte %.0f para, %.0f av (%d kaçan), rütbe %d / %d; ana gölde sonunda %s" % [
-				(ice.earned - coins0) / hours, ice.catches / maxf(0.001, ice.elapsed / 3600.0), ice.lost,
+				(ice.earned - coins0) / hours, (ice.catches - catches0) / maxf(0.001, hours), ice.lost - lost0,
 				Rank.rank(db, ice.save), Rank.rank(db, main.save), main.zone_id])
 		var marks := PackedStringArray()
 		for key in keys:

@@ -4,8 +4,8 @@ extends RefCounted
 ## parametre; yapıda açık olup olmadığını (enabled) çağıran verir.
 
 const ID := "ice_lake"
-## Sürüm 1.2.0'a kadar Buz Gölü yalnızca geliştirme sürümünde ve botlarda açık (project.godot'ta bu ayar true
-## olunca yayın sürümünde de): yarım iş 1.1.0'ın paketine görünür girmesin.
+## Yayın sürümünde Buz Gölü bu ayarla açılır: 1.2.0'dan beri project.godot'ta true (test_ice_lake denetler). 1.1.0'da
+## kapalıydı: yarım iş paketine görünür girmesin diye yalnızca geliştirme sürümünde ve botlarda açıktı.
 const ENABLED_SETTING := "olta/ice_lake"
 
 

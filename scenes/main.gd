@@ -4032,7 +4032,7 @@ func _on_talk() -> void:
 ## Çantası'nın "?"si Buz Gölü'nün sayfasını açar (ana gölün ilk sayfası ve teknikleri orada işe yaramaz).
 func _open_guide(page: String) -> void:
 	input.release_all()
-	if on_ice and page in ["basics", "techniques"] and GuidePages.page_index("ice") >= 0:
+	if on_ice and page in ["basics", "techniques", "tackle"] and GuidePages.page_index("ice") >= 0:
 		page = "ice"
 	guide_panel.open_guide(page)
 

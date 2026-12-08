@@ -28,6 +28,13 @@ func test_ice_lake_is_in_the_content() -> void:
 	assert_true(db.spot(IceLake.ID)["elder"] != Dice.NO_POINT, "Dede'nin yeri var")
 
 
+## 1.2.0'dan beri yayın sürümünde de Buz Gölü açık: project.godot'un ayarı (geliştirme sürümü ayara bakmaz; ayar
+## unutulursa mağazadaki oyunda Buz Gölü, rehberin sayfası ve paketin karosu görünmez).
+func test_release_build_has_the_ice_lake() -> void:
+	assert_true(bool(ProjectSettings.get_setting(IceLake.ENABLED_SETTING, false)), "project.godot: olta/ice_lake=true")
+	assert_true(IceLake.enabled(), "bu yapıda Buz Gölü var")
+
+
 ## Paket önce bakılır (paketsize "rütbe 5'te açılır" demek yanlış vaat), sonra rütbe.
 func test_who_can_enter() -> void:
 	var db := content()
