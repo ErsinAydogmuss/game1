@@ -3,8 +3,8 @@ extends RefCounted
 ## Teknik kimliğinden strateji kurar (FishingSession). Kurulamayan (henüz yazılmamış ya da
 ## bilinmeyen) kimlik şamandıra olur.
 
-## Kurulabilen teknikler (Dalga 3'te sırayla eklenir).
-const KNOWN: Array[String] = ["float", "spin", "bottom", "fly"]
+## Kurulabilen teknikler (Dalga 3'te sırayla eklenir; buz tekniği Buz Gölü'nde).
+const KNOWN: Array[String] = ["float", "spin", "bottom", "fly", "ice"]
 
 
 ## Bu kimlikle kurulacak tekniğin kimliği.
@@ -20,5 +20,7 @@ static func make(id: String, rules: FishingRules) -> Technique:
 			return BottomTechnique.new(rules)
 		"fly":
 			return FlyTechnique.new(rules)
+		"ice":
+			return IceTechnique.new(rules)
 		_:
 			return FloatTechnique.new(rules)

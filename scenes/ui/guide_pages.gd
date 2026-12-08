@@ -132,10 +132,10 @@ const PAGES: Array[Dictionary] = [
 ## Tekniklerin karo metni (nasıl oynanır, kısaca).
 const TECH_KEYS := {
 	"float": "UI_GUIDE_TECH_FLOAT", "spin": "UI_GUIDE_TECH_SPIN", "bottom": "UI_GUIDE_TECH_BOTTOM",
-	"fly": "UI_GUIDE_TECH_FLY",
+	"fly": "UI_GUIDE_TECH_FLY", "ice": "UI_GUIDE_TECH_ICE",
 }
 ## Her bölgede avlanılmayan tekniğin yeri (kilidi açılınca karoda yazar; sinek yalnızca dere ağzında).
-const WHERE_KEYS := { "fly": "UI_TECH_fly_WHERE" }
+const WHERE_KEYS := { "fly": "UI_TECH_fly_WHERE", "ice": "UI_TECH_ice_WHERE" }
 ## Gölgenin nadirlik ipucu (rarities.json shadow_fx).
 const SHADOW_KEYS := {
 	"none": "UI_GUIDE_FX_NONE", "glint": "UI_GUIDE_FX_GLINT", "shimmer": "UI_GUIDE_FX_SHIMMER",
@@ -427,10 +427,11 @@ static func _rarity_tiles(db: ContentDB) -> Array[Dictionary]:
 	return out
 
 
-## Teknikler (kamışı oyunda olanlar) ve kerevit tuzağı: ikon, nasıl oynandığı, kilit ve yer.
+## Ana gölün teknikleri (kamışı oyunda olanlar) ve kerevit tuzağı: ikon, nasıl oynandığı, kilit ve yer. Buz
+## tekniği (Buz Gölü) burada yok: onu buzda Dede ve ilk atışların ipuçları anlatır.
 static func _technique_tiles(db: ContentDB) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for t: String in ContentDB.TECHNIQUES:
+	for t: String in db.techniques_in(db.main_spot):
 		if not db.has_technique(t):
 			continue
 		var tile := _blank(t)

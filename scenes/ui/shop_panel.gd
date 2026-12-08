@@ -48,6 +48,7 @@ const TECHNIQUE_TACKLE := {
 	"spin": [["lure"], "UI_SHOP_TAB_LURE", "lure"],
 	"bottom": [["rig"], "UI_SHOP_TAB_RIG", "rig"],
 	"fly": [["fly"], "UI_SHOP_TAB_FLY", "fly"],
+	"ice": [["jig"], "UI_SHOP_TAB_JIG", "jig"],
 }
 ## Teknik düğmesinin boyu (başlık satırında, kapat düğmesi kadar: panel uzamaz).
 const TECH_BUTTON := Vector2(122, 122)
@@ -213,6 +214,10 @@ func _show_line() -> void:
 func open_shop(tab: String = "", look: String = "", remote: bool = false, line: String = "",
 		line_args: Array = []) -> void:
 	technique = look if not look.is_empty() else GameState.save.technique
+	# Bu gölde avlanılan teknikler (Buz Gölü'nde yalnızca buz, ana gölde buz yok).
+	var lake := lake_techniques()
+	if not technique in lake and not lake.is_empty():
+		technique = lake[0]
 	_remote = remote
 	_ad_sale = 0
 	if not tab.is_empty():
@@ -226,6 +231,11 @@ func open_shop(tab: String = "", look: String = "", remote: bool = false, line: 
 	else:
 		_say(line, line_args)
 	open()
+
+
+## Oyuncunun şimdiki gölünde avlanılan teknikler (başlığın teknik düğmeleri bunlar; ContentDB.techniques_in).
+static func lake_techniques() -> Array[String]:
+	return GameState.db.techniques_in(IceLake.spot_of(GameState.db, GameState.save, IceLake.enabled()))
 
 
 ## Takım çantasından uzaktan mı açıldı (Nine yanında değil)?
@@ -247,8 +257,10 @@ func refresh() -> void:
 		b.add_theme_font_size_override("font_size", UiKit.fit_size(b.text, b.get_theme_font("font"), 26,
 				tab_text_room(), TAB_MIN_FONT))
 		(_tab_icons[id] as GameIcon).kind = _tab_icon(id, technique)
+	var lake := lake_techniques()
 	for id: String in _tech_buttons:
 		_style_tech(_tech_buttons[id], id)
+		(_tech_buttons[id] as Button).visible = id in lake
 	Dialog.clear(_content)
 	if _tab == "sell":
 		_build_sell()

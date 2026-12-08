@@ -132,7 +132,10 @@ func test_nine_lines_fit_two_lines() -> void:
 func test_header_fits_with_help_button() -> void:
 	var style := UiKit.framed("panel", UiKit.dialog_style(), 64.0)
 	var inner := ShopPanel.WIDTH - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
-	var techs := _techniques().size()
+	# Başlıkta yalnızca oyuncunun gölünün teknikleri (ShopPanel.lake_techniques): en kalabalık göl.
+	var techs := 0
+	for spot in content().spots:
+		techs = maxi(techs, content().techniques_in(str(spot["id"])).size())
 	# Para hapı fontla ölçülür (ağaçta olmayan Control'ün temadan gelen boyları hesaplanmaz):
 	# Dialog.coin_pill'in sikkesi (58), arası (10), 52 boyda sayı ve hapın payları.
 	var style_pill := UiKit.pill_style()

@@ -23,7 +23,8 @@ const CARD := Vector2(168, 232)
 const OFTEN_PPM := 200_000
 const SOMETIMES_PPM := 80_000
 ## "Sevdiği yem" ipucu: yuva (kategori) -> söz. Türün tekniklerinin kullandığı yuvalara bakılır.
-const FAVOURITE_KEYS := { "bait": "UI_BOOK_BAIT_HINT", "lure": "UI_BOOK_LURE_HINT", "fly": "UI_BOOK_FLY_HINT" }
+const FAVOURITE_KEYS := { "bait": "UI_BOOK_BAIT_HINT", "lure": "UI_BOOK_LURE_HINT", "fly": "UI_BOOK_FLY_HINT",
+		"jig": "UI_BOOK_JIG_HINT" }
 ## Türün sevdiği vakit ya da hava ipucuna yazılır, çarpanı en az bu kadarsa (fish.json when, weather).
 const LIKES_AT := 1.3
 const UNKNOWN_BORDER := Color("#cdb48a")

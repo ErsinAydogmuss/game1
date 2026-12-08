@@ -26,7 +26,8 @@ extends RefCounted
 ## catch {fish, fish_index, size_cm, stars, rarity, percentile, shadow, zone, story?} · retrieve {reason} ·
 ## idle · spawn {shadow, summoned?} · despawn {shadow}. Dalışlı balıkta (Bekçi) dive_warn · dive · dive_end.
 ## Tekniklerin olayları (Dalga 3): spinde strike {auto} · turn_away · snag; dipte sniff (koklama) · run
-## (koşu: VUR); sinekte rise (halka: VUR); retrieve nedenleri: spinde home / snag, sinekte drift / still.
+## (koşu: VUR); sinekte rise (halka: VUR); retrieve nedenleri: spinde home / snag, sinekte drift / still, buzda home
+## (yem deliğin ağzına geldi). Buzda (Buz Gölü) çekişme dikey: hook'un distance'ı yemin derinliği.
 ##
 ## Bölgeli gölde gölgeler balıkçının çevresinde doğar (ShadowSim); balıkçının bölgesi zone().
 ## access: gölge doğabilen bölgeler (Zones.open_ids; boşsa sandalsız bütün bölgeler).
@@ -230,9 +231,10 @@ func action_kind() -> String:
 
 
 ## Çekişmede balığın yeri (balıkçıdan hook_dir yönünde, reel.distance uzakta; suyun bittiği
-## yerin ötesine ve suyun başladığı yerin berisine çizilmez: fight_reach, fight_near).
+## yerin ötesine ve suyun başladığı yerin berisine çizilmez: fight_reach, fight_near). Dikey çekişmede (buz)
+## balık deliğin altında: deliğin yeri.
 func fight_point() -> Vector2:
-	if reel == null:
+	if reel == null or technique.vertical():
 		return bobber
 	return angler + hook_dir * clampf(reel.distance, fight_near, maxf(fight_near, fight_reach))
 
@@ -411,10 +413,11 @@ func open_window(type: String, extra: Dictionary = {}) -> void:
 	push_event(e)
 
 
-## Dürtmede (ısırmadan önce) dokunuş: balık irkilir ya da kaçar (ilk av ve hikâye balığı hep irkilir).
-func early() -> void:
+## Dürtmede (ısırmadan önce) dokunuş: balık irkilir ya da kaçar (ilk av ve hikâye balığı hep irkilir; forgive:
+## bu dokunuşu teknik bağışlar, balık yalnızca irkilir: buzda oynatan elin ilk dokunuşu).
+func early(forgive: bool = false) -> void:
 	var s := sim.approacher
-	if BiteRules.early_outcome(s.scripted or s.summoned) == "startle":
+	if BiteRules.early_outcome(s.scripted or s.summoned or forgive) == "startle":
 		s.startles += 1
 		# İlk av sözünü tutar: sık sık dokunan çocuk da ısırmayı görsün (sayaç baştan başlamaz).
 		if not s.scripted:
@@ -455,8 +458,15 @@ func hook_fish() -> void:
 	# çizimi kıyıda durur), en çok menzil + kaçma payına. İğne kaçma payını büyütür.
 	var extra := rules.escape_extra + gear.escape_extra
 	var cap := range_m() + extra
-	fight_reach = _water_reach(dist, cap)
-	fight_near = _water_start(dist)
+	if technique.vertical():
+		# Buz: balık deliğin altında; uzaklık yemin derinliği, kaçma sınırı derinlik + tekniğin payı.
+		dist = technique.fight_distance(self)
+		cap = dist + technique.escape_margin(self)
+		fight_reach = cap
+		fight_near = 0.0
+	else:
+		fight_reach = _water_reach(dist, cap)
+		fight_near = _water_start(dist)
 	# Senaryolu ilk balık hiçbir zaman fazla iri sayılmaz (boyu çekişmeye girmez).
 	reel = ReelModel.new(rules, fight, gear.reel_speed, dist,
 			clampf(fight_reach, minf(dist + extra, cap), cap), s.scripted, Dice.derive(s.seed, 1), gear,

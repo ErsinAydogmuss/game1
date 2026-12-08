@@ -943,3 +943,29 @@ UI_SHOP_SUPPORTER_LOOK,Look,Bak
 UI_DEDE_SUPPORTER,Thank you! Your new hat is in the wardrobe.,Sağ ol evlat! Yeni şapkan dolapta.
 UI_DEBUG_SUPPORTER_ON,Supporter,Destekçi
 UI_DEBUG_SUPPORTER_OFF,No pack,Paketsiz
+GEAR_rod_ice_1,Short ice rod,Kısa buz oltası
+GEAR_rod_ice_1_DESC,Grandpa's gift. Short and handy over a hole.,Dede'nin hediyesi. Kısa ve kullanışlı: deliğin başında.
+GEAR_rod_ice_2,Ice rod,Buz kamışı
+GEAR_rod_ice_2_DESC,Stiffer tip: holds a bigger char.,Ucu daha sert: iri kutup alabalığını taşır.
+GEAR_rod_ice_3,Master ice rod,Usta buz kamışı
+GEAR_rod_ice_3_DESC,For the giants under the ice.,Buzun altındaki devler için.
+GEAR_jig_lead,Lead jig,Kurşun jig
+GEAR_jig_lead_DESC,Never runs out. Ripus love its flash.,Bitmez. Ripus parıltısına bayılır.
+GEAR_jig_balance,Balance lure,Balans yemi
+GEAR_jig_balance_DESC,Swims in circles: calls the char and the lake trout.,Daire çizerek yüzer: kutup alabalığını ve göl alasını çağırır.
+GEAR_jig_glow,Glow jig,Işıltılı jig
+GEAR_jig_glow_DESC,Glows in the dark deep: burbot come to it.,Karanlık dipte parlar: gelincik balığı gelir.
+UI_SLOT_jig,Jig,Jig
+UI_SHOP_TAB_JIG,Jigs,Jig
+UI_TECH_ice,Ice,Buz
+UI_TECH_ice_HOW,"Drill a hole, jig the lure. Strike when it bites!","Delik aç, yemi oynat. Isırınca VUR!"
+UI_TECH_ice_WHERE,Ice Lake,Buz Gölü'nde
+UI_DEDE_TECH_OPEN_ice,"On the frozen lake we fish through holes in the ice, kid!",Donmuş gölde buzu delip avlanırız evlat!
+UI_DEDE_TECH_FIRST_ice,"Tap the ice to drill a hole. Hold and let go: the jig dances!","Buza dokun, delik aç. Basılı tut, bırak: yem oynar!"
+UI_HINT_ICE_JIG,Hold and let go: make the jig dance...,"Basılı tut, bırak: yemi oynat..."
+UI_HINT_ICE_NIBBLE,"It's nibbling! Hands off, wait.","Dürtüyor! Elini çek, bekle."
+UI_HINT_ICE_BITE,It bit! Strike now!,Isırdı! Hemen VUR!
+UI_HINT_ICE_REEL,Hold to pull it up the hole. Let go when it thrashes!,"Basılı tut, delikten çek. Çırpınınca bırak!"
+UI_GUIDE_TECH_ICE,Drill a hole in the ice. Hold and let go to jig. Strike when it bites!,"Buzda delik aç. Basılı tut, bırak: yem oynar. Isırınca VUR!"
+UI_GUIDE_GEAR_JIG,Never runs out. Fish under the ice come to a dancing jig.,Bitmez. Buzun altındaki balık oynayan jig'e gelir.
+UI_BOOK_JIG_HINT,Favourite jig: %s,Sevdiği jig: %s

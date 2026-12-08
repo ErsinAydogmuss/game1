@@ -1,11 +1,12 @@
 {
 	"_note": "Nine'nin dükkânındaki takım (docs/gdd.md §10.4). Kimlikler değişmez; kayıt takımı kimlikle tutar. price: para (0 = baştan var), rank: açıldığı rütbe. icon: görsel adı (assets/icons/gear/<icon>.png; yoksa kimlik), kind: görsel yoksa çizilen GameIcon. Sayılar taslak; denge botuyla ayarlanır (tools/economy_report.gd). Takımın gücü test_reel_model korkuluklarıyla sınırlı: en iyi takımla bile hep basılı tutan Nadir balığı en çok yarı yarıya, Destansı ve üstünü en çok %30 tutar, çekişme en çok %40 kısalır (tools/reel_report.gd -- --gear=top).",
-	"_stats": "rod: technique (float, spin, bottom, fly), range_m (atış menzili), power (0-0,3: sarma x (1 + power), patlamada kaçış x (1 - power)). rod ve line: carry (taşıma, yıldız 1-5): kuşanılan kamış ve misinanın küçüğü; iri türün (fish.json fight.heavy) bundan büyük yıldızlısı fazla iri olur: sakinken bile kırmızıya çeker (docs/gdd.md §5). reel: reel_speed (m/sn, balığın reel çarpanıyla), drag (0-0,25: patlamada gerilim x (1 - drag); en güçlü frende bile her balığın patlaması sınırın en az 0,1 üstünde kalmalı, ContentDB denetler). line: snap_after (sınırın üstünde kopmadan önce sn), stealth (0-0,5: gölgeyi korkutma yarıçapı x (1 - stealth)). hook: escape_extra (balığın kaçma payına eklenen m). bobber: window_add (VUR süresine eklenen sn). bait: attract (tür -> ağırlık çarpanı), pack (bir alımda kaç tane; 0 = sınırsız). lure (yapay yem, spin): attract; tükenmez, bir kez alınır. rig (dip): kurşun ya da yem sepeti; range_add (menzile eklenen m), pull (0–1: gölgeler takımın çevresine daha erken ve sık toplanır; rules.json techniques.bottom gather). extra: net (catch_m: balık bu uzaklıkta tutulur). bucket: capacity (kova kaç balık alır). boat: sandal (derin ortaya açılır; Zones.BOAT).",
-	"_slots": "slots: kuşanılan yuvalar. shared her teknikte ortak (makara ve misina: bir kez alınan her teknikte işe yarar); öteki satırlar tekniğin kendi yuvaları (kamış hepsinde). Takım çantası her teknik için ayrı kuşanılır (SaveData.loadouts; ortaklar loadouts.shared). Kamışı olan tekniğin kamış dışındaki her yuvasının bedava başlangıç eşyası start'ta (ContentDB denetler); o tekniğin ilk kamışı Nine'den alınır.",
+	"_stats": "rod: technique (float, spin, bottom, fly, ice), range_m (atış menzili), power (0-0,3: sarma x (1 + power), patlamada kaçış x (1 - power)). rod ve line: carry (taşıma, yıldız 1-5): kuşanılan kamış ve misinanın küçüğü; iri türün (fish.json fight.heavy) bundan büyük yıldızlısı fazla iri olur: sakinken bile kırmızıya çeker (docs/gdd.md §5). reel: reel_speed (m/sn, balığın reel çarpanıyla), drag (0-0,25: patlamada gerilim x (1 - drag); en güçlü frende bile her balığın patlaması sınırın en az 0,1 üstünde kalmalı, ContentDB denetler). line: snap_after (sınırın üstünde kopmadan önce sn), stealth (0-0,5: gölgeyi korkutma yarıçapı x (1 - stealth)). hook: escape_extra (balığın kaçma payına eklenen m). bobber: window_add (VUR süresine eklenen sn). bait: attract (tür -> ağırlık çarpanı), pack (bir alımda kaç tane; 0 = sınırsız). lure (yapay yem, spin): attract; tükenmez, bir kez alınır. jig (buz tekniğinin yemi; Buz Gölü, docs/gdd.md §10.10): attract; tükenmez, bir kez alınır. rig (dip): kurşun ya da yem sepeti; range_add (menzile eklenen m), pull (0–1: gölgeler takımın çevresine daha erken ve sık toplanır; rules.json techniques.bottom gather). extra: net (catch_m: balık bu uzaklıkta tutulur). bucket: capacity (kova kaç balık alır). boat: sandal (derin ortaya açılır; Zones.BOAT).",
+	"_slots": "slots: kuşanılan yuvalar. shared her teknikte ortak (makara ve misina: bir kez alınan her teknikte işe yarar); öteki satırlar tekniğin kendi yuvaları (kamış hepsinde). Takım çantası her teknik için ayrı kuşanılır (SaveData.loadouts; ortaklar loadouts.shared). Kamışı olan tekniğin kamış dışındaki her yuvasının bedava başlangıç eşyası start'ta (ContentDB denetler); o tekniğin ilk kamışı Nine'den alınır (buz tekniğininki bedava: Dede'nin hediyesi, burguyla birlikte; yalnızca Buz Gölü'nde avlanılır).",
 	"slots": { "shared": ["reel", "line"], "float": ["rod", "hook", "bobber", "bait"], "spin": ["rod", "lure"],
-		"bottom": ["rod", "rig", "bait"], "fly": ["rod", "fly"] },
+		"bottom": ["rod", "rig", "bait"], "fly": ["rod", "fly"], "ice": ["rod", "jig"] },
 	"start": { "rod": "rod_bamboo", "reel": "reel_basic", "line": "line_mono_thin", "hook": "hook_small",
-		"bobber": "bobber_basic", "bait": "bait_worm", "lure": "lure_spoon", "rig": "sinker", "fly": "fly_dry", "bucket": "bucket" },
+		"bobber": "bobber_basic", "bait": "bait_worm", "lure": "lure_spoon", "rig": "sinker", "fly": "fly_dry", "jig": "jig_lead",
+		"bucket": "bucket" },
 	"gear": [
 		{ "id": "rod_bamboo", "category": "rod", "technique": "float", "price": 0, "rank": 1, "range_m": 9.0, "power": 0.0, "carry": 3 },
 		{ "id": "rod_float_glass", "category": "rod", "technique": "float", "price": 300, "rank": 2, "range_m": 11.0, "power": 0.05, "carry": 4 },
@@ -19,6 +20,9 @@
 		{ "id": "rod_fly_1", "category": "rod", "technique": "fly", "price": 1500, "rank": 7, "range_m": 10.0, "power": 0.05, "carry": 3 },
 		{ "id": "rod_fly_2", "category": "rod", "technique": "fly", "price": 4000, "rank": 9, "range_m": 11.0, "power": 0.08, "carry": 4 },
 		{ "id": "rod_fly_3", "category": "rod", "technique": "fly", "price": 9000, "rank": 12, "range_m": 12.0, "power": 0.1, "carry": 5 },
+		{ "id": "rod_ice_1", "category": "rod", "technique": "ice", "price": 0, "rank": 5, "range_m": 6.0, "power": 0.0, "carry": 3 },
+		{ "id": "rod_ice_2", "category": "rod", "technique": "ice", "price": 2000, "rank": 7, "range_m": 6.0, "power": 0.05, "carry": 4 },
+		{ "id": "rod_ice_3", "category": "rod", "technique": "ice", "price": 6000, "rank": 10, "range_m": 6.0, "power": 0.08, "carry": 5 },
 
 		{ "id": "reel_basic", "category": "reel", "price": 0, "rank": 1, "reel_speed": 1.6, "drag": 0.0 },
 		{ "id": "reel_smooth", "category": "reel", "price": 150, "rank": 1, "reel_speed": 1.7, "drag": 0.02 },
@@ -60,6 +64,9 @@
 		{ "id": "fly_dry", "category": "fly", "kind": "bait", "price": 0, "rank": 1, "attract": { "trout": 1.2 } },
 		{ "id": "fly_nymph", "category": "fly", "kind": "bait", "price": 300, "rank": 7, "attract": { "trout": 2.0, "chub": 1.5 } },
 		{ "id": "fly_streamer", "category": "fly", "kind": "bait", "price": 900, "rank": 8, "attract": { "brook_trout": 2.2, "trout": 1.2 } },
+		{ "id": "jig_lead", "category": "jig", "kind": "bait", "price": 0, "rank": 1, "attract": { "ripus": 1.3 } },
+		{ "id": "jig_balance", "category": "jig", "kind": "bait", "price": 400, "rank": 5, "attract": { "arctic_char": 2.0, "lake_trout": 1.3 } },
+		{ "id": "jig_glow", "category": "jig", "kind": "bait", "price": 1500, "rank": 8, "attract": { "burbot": 2.2, "lake_trout": 1.6 } },
 
 		{ "id": "net", "category": "extra", "kind": "net", "price": 700, "rank": 3, "catch_m": 0.85 },
 		{ "id": "trap_1", "category": "trap", "icon": "trap", "kind": "trap", "price": 150, "rank": 3 },

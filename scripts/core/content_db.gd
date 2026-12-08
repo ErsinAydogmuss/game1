@@ -11,7 +11,7 @@ const PPM := 1_000_000
 ## Bölgenin etkili tekniğiyle tutulan balığın değer çarpanı (binde; yapı 5), önerisi olan bölgede varsayılan.
 const EFFECTIVE_PM := 1200
 ## Balığın istediği takımın (fight.gear) kategorileri: kuşanılan takım (yem harcanır: istenmez).
-const BOSS_GEAR_CATEGORIES: Array[String] = ["rod", "reel", "line", "hook", "bobber", "lure", "rig", "fly"]
+const BOSS_GEAR_CATEGORIES: Array[String] = ["rod", "reel", "line", "hook", "bobber", "lure", "rig", "fly", "jig"]
 
 ## Nadirlikler, sırayla (0 Sıradan .. 5 Masalsı): id, color, shape, shadow_fx, xp, love, pity.
 ## Kayıtlar sıra numarasını tutar: yalnızca sona eklenir.
@@ -61,11 +61,14 @@ var errors: PackedStringArray = []
 ## Takım kategorileri ve kuşanılan yuvalar (bucket, extra ve boat kuşanılmaz: sahip olunan en iyisi
 ## ya da hepsi işler; sandal derin ortayı açar, Zones.BOAT). Yuvaların sırası takımın okunma
 ## sırasıdır (şamandırada v0.3'teki gibi kamış, makara, misina, iğne, şamandıra, yem); yeni yuvalar
-## sona eklenir: lure (yapay yem, spin), rig (kurşun ya da yem sepeti, dip), fly (sinek).
+## sona eklenir: lure (yapay yem, spin), rig (kurşun ya da yem sepeti, dip), fly (sinek), jig (buz tekniğinin yemi).
 const GEAR_CATEGORIES: Array[String] = ["rod", "reel", "line", "hook", "bobber", "bait", "lure", "rig", "fly",
-		"extra", "bucket", "boat", "trap"]
-const GEAR_SLOTS: Array[String] = ["rod", "reel", "line", "hook", "bobber", "bait", "lure", "rig", "fly"]
-const TECHNIQUES: Array[String] = ["float", "spin", "bottom", "fly"]
+		"extra", "bucket", "boat", "trap", "jig"]
+const GEAR_SLOTS: Array[String] = ["rod", "reel", "line", "hook", "bobber", "bait", "lure", "rig", "fly", "jig"]
+const TECHNIQUES: Array[String] = ["float", "spin", "bottom", "fly", "ice"]
+## Donmuş gölün tekniği (Buz Gölü, docs/gdd.md §10.10): donmuş gölün bölgelerinde yalnızca o avlanılır, başka
+## gölde hiç.
+const ICE := "ice"
 ## Bölgede yazılmayan teknikler (sinek yalnızca akıntılı bölgede, açıkça yazılır).
 const ZONE_TECHNIQUES: Array[String] = ["float", "spin", "bottom"]
 const RARITY_SHAPES: Array[String] = ["circle", "triangle", "diamond", "star", "sparkle", "medallion"]
@@ -154,6 +157,18 @@ func rods_of(technique: String) -> Array[Dictionary]:
 ## Teknik oyunda var mı (kamışı var mı)?
 func has_technique(technique: String) -> bool:
 	return not rods_of(technique).is_empty()
+
+
+## Bu gölün (atış noktasının) bir bölgesinde avlanılan teknikler (TECHNIQUES sırasıyla): ana gölde buz tekniği
+## yok, Buz Gölü'nde yalnızca o. Takım çantası ve gölün denge botu bunlara bakar.
+func techniques_in(spot_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for t: String in TECHNIQUES:
+		for z in zones_of(spot_id):
+			if t in (z["techniques"] as PackedStringArray):
+				out.append(t)
+				break
+	return out
 
 
 ## Tekniğin açıldığı rütbe: en erken açılan kamışınınki (kamışı yoksa 0).
@@ -509,7 +524,7 @@ func _load_gear(raw: Dictionary) -> void:
 			"bait":
 				def["pack"] = int(d.get("pack", 0))
 				def["attract"] = _attract(d)
-			"lure", "fly":
+			"lure", "fly", "jig":
 				def["attract"] = _attract(d)
 			"rig":
 				def["range_add"] = float(d.get("range_add", 0.0))
@@ -690,7 +705,8 @@ func _zone_def(raw: Variant) -> Dictionary:
 		# Etkili teknik (yapı 5; testçi: "her bölgenin tek etkili oltası olsun"): Dede'nin önerisi, yoksa şamandıra
 		# (iskele koyu). O teknikle tutulan balığın değer çarpanı effective_pm (binde): önerisi olan bölgede 1300,
 		# iskele koyunda 1000 (herkes şamandırayla başlar: erken ekonomi kaymasın); 1000'de boy tabanı da yok.
-		"effective": str(z.get("suggest", "")) if not str(z.get("suggest", "")).is_empty() else "float",
+		"effective": str(z.get("suggest", "")) if not str(z.get("suggest", "")).is_empty() \
+				else ("float" if "float" in techniques or techniques.is_empty() else techniques[0]),
 		"effective_pm": int(z.get("effective_pm", 1000 if str(z.get("suggest", "")).is_empty() else EFFECTIVE_PM)),
 		"value_pm": int(z.get("value_pm", 1000)),
 		"size_floor": int(z.get("size_floor", 0)),
@@ -811,7 +827,7 @@ func _validate_gear() -> void:
 				_validate_attract(id, g["attract"])
 				if int(g["pack"]) < 0 or (int(g["pack"]) == 0 and int(g["price"]) > 0):
 					errors.append("gear.json: %s: satılan yemin paketi olmalı" % id)
-			"lure", "fly":
+			"lure", "fly", "jig":
 				_validate_attract(id, g["attract"])
 			"rig":
 				if float(g["pull"]) < 0.0 or float(g["pull"]) > 1.0 or absf(float(g["range_add"])) > 5.0:
@@ -963,7 +979,7 @@ func _validate_spot(s: Dictionary, geometry: bool = true) -> void:
 		return
 	var known := {}
 	for z in zones:
-		_validate_zone(id, z, known)
+		_validate_zone(id, z, known, bool(s["frozen"]))
 	for b in basins:
 		var r: Vector2 = b["radius"]
 		if r.x <= 0.5 or r.y <= 0.5:
@@ -1023,7 +1039,7 @@ func _validate_spot(s: Dictionary, geometry: bool = true) -> void:
 		errors.append("spots.json: %s: %d su hücresinin bölgesi yok" % [id, orphans])
 
 
-func _validate_zone(spot_id: String, z: Dictionary, known: Dictionary) -> void:
+func _validate_zone(spot_id: String, z: Dictionary, known: Dictionary, frozen: bool = false) -> void:
 	var id := str(z["id"])
 	if id.is_empty() or known.has(id):
 		errors.append("spots.json: %s: bölge kimliği boş ya da iki kez: %s" % [spot_id, id])
@@ -1051,11 +1067,15 @@ func _validate_zone(spot_id: String, z: Dictionary, known: Dictionary) -> void:
 	for g: PackedVector2Array in z["gates"]:
 		if g.size() != 2:
 			errors.append("spots.json: %s: %s: çitin iki ucu olmalı" % [spot_id, id])
-	# Her bölgede şamandıra var; sinek yalnızca akıntıda; bölgede avlanılan her teknikle gelen bir
-	# tür olmalı (yoksa gölge doğmaz).
+	# Her bölgede şamandıra var (donmuş gölde yalnızca buz tekniği; buz tekniği başka gölde yok); sinek yalnızca
+	# akıntıda; bölgede avlanılan her teknikle gelen bir tür olmalı (yoksa gölge doğmaz).
 	var techniques: PackedStringArray = z["techniques"]
-	if not "float" in techniques:
+	if frozen and techniques != PackedStringArray([ICE]):
+		errors.append("spots.json: %s: %s donmuş gölde yalnızca buz tekniği avlanılır" % [spot_id, id])
+	elif not frozen and not "float" in techniques:
 		errors.append("spots.json: %s: %s bölgesinde şamandıra olmalı" % [spot_id, id])
+	if not frozen and ICE in techniques:
+		errors.append("spots.json: %s: %s: buz tekniği yalnızca donmuş gölde" % [spot_id, id])
 	for t in techniques:
 		if not t in TECHNIQUES:
 			errors.append("spots.json: %s: %s: bilinmeyen teknik: %s" % [spot_id, id, t])

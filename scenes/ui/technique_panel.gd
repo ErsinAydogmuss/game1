@@ -57,11 +57,12 @@ func _build() -> void:
 func refresh() -> void:
 	set_header(tr("UI_BAG_TITLE"), "tackle_bag", WIDTH)
 	Dialog.clear(_row)
-	for id: String in ContentDB.TECHNIQUES:
+	# Yalnızca bu gölün teknikleri (Buz Gölü'nde buz; ana gölde buz yok); buzda tuzak yok.
+	for id: String in ShopPanel.lake_techniques():
 		if GameState.db.has_technique(id):
 			_row.add_child(_tile(id))
 	Dialog.clear(_trap_box)
-	if TrapSim.rank(GameState.db) > 0:
+	if TrapSim.rank(GameState.db) > 0 and not IceLake.frozen_now(GameState.db, GameState.save):
 		_trap_box.add_child(_trap_row())
 
 

@@ -201,9 +201,22 @@ static func technique_ready(db: ContentDB, save: SaveData, technique: String) ->
 static func technique_allowed(db: ContentDB, spot_id: String, zone_id: String, technique: String) -> bool:
 	var z := db.zone(spot_id, zone_id)
 	if z.is_empty():
-		# Bölgesiz yer (derin ortanın uzak kıyı şeridi): akıntısız bir bölgenin teknikleri (sinek yok).
+		# Bölgesiz yer (derin ortanın uzak kıyı şeridi): akıntısız bir bölgenin teknikleri (sinek yok); donmuş
+		# gölde gölün teknikleri (buz).
+		if IceLake.is_frozen(db, spot_id):
+			return technique in db.techniques_in(spot_id)
 		return technique in ContentDB.ZONE_TECHNIQUES
 	return CatchOdds.allows(z, technique)
+
+
+## Elindeki teknik burada avlanılmıyorsa geçilen teknik: şamandıra; donmuş gölde gölün ilk hazır tekniği (buz).
+static func fallback_technique(db: ContentDB, save: SaveData, spot_id: String, zone_id: String) -> String:
+	if technique_allowed(db, spot_id, zone_id, "float"):
+		return "float"
+	for t: String in db.techniques_in(spot_id):
+		if technique_allowed(db, spot_id, zone_id, t) and technique_ready(db, save, t):
+			return t
+	return "float"
 
 
 ## Bu teknik için kuşanılmış takımın etkisi (oturum bunu kullanır). Tükenmiş yem solucana döner.

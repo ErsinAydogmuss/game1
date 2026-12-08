@@ -32,7 +32,7 @@ const ART_NAMES := {
 	"aquarium": "aquarium", "hook": "hook", "shop": "shop", "map": "map", "sell": "sell",
 	"release": "release", "pin": "pin", "anchor": "anchor", "compass": "compass", "buoy": "buoy",
 	"signpost": "signpost", "tech_float": "tech_float", "tech_spin": "tech_spin", "tech_bottom": "tech_bottom",
-	"tech_fly": "tech_fly", "tech_trap": "tech_trap", "tackle_bag": "tackle_bag",
+	"tech_fly": "tech_fly", "tech_trap": "tech_trap", "tech_ice": "tech_ice", "tackle_bag": "tackle_bag",
 	# Dalga 4 (Parti 5a): vakitler, havalar, çay, göl sevgisi, istekler (görseli yoksa SkyIcons çizer).
 	"phase_morning": "phase_morning", "phase_noon": "phase_noon", "phase_evening": "phase_evening",
 	"phase_night": "phase_night", "weather_clear": "weather_clear", "weather_cloudy": "weather_cloudy",
@@ -48,7 +48,8 @@ const GEAR_ART := {"line": "line_braid", "bait": "bait_worm", "net": "net", "boa
 ## Yalnızca görselle çizilen adların görseli yokken kodla çizilen yedeği (teknik düğmeleri,
 ## takım çantası, tekniğe özel sekmeler).
 const FALLBACK := {"lure": "bait", "rig": "bait", "fly": "bait", "tech_float": "bobber", "tech_spin": "rod",
-		"tech_bottom": "rod", "tech_fly": "rod", "tech_trap": "net", "tackle_bag": "bucket", "gift": "wardrobe"}
+		"tech_bottom": "rod", "tech_fly": "rod", "tech_trap": "net", "tackle_bag": "bucket", "gift": "wardrobe",
+		"jig": "bait", "tech_ice": "rod"}
 
 ## Nadirlik şekli (rarities.json "shape") → arayüz kitindeki rozet görseli (assets/icons/ui).
 ## Görsel varsa renk tint'ten değil görselden gelir; test_art_sheet her nadirliği denetler.

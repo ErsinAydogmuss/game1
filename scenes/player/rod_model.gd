@@ -14,7 +14,8 @@ extends Node3D
 ## kalınlık, halkalar, sap ve makara kamışınki.
 
 ## Tekniğe göre varsayılan görünüş (gear_id bilinmiyorsa): tekniğin ilk kamışı.
-const STYLES := { "float": "rod_bamboo", "spin": "rod_spin_light", "bottom": "rod_carp_1", "fly": "rod_fly_1" }
+const STYLES := { "float": "rod_bamboo", "spin": "rod_spin_light", "bottom": "rod_carp_1", "fly": "rod_fly_1",
+		"ice": "rod_ice_1" }
 ## Kamışların görünüşü (gear.json kimliğiyle). technique: kamışın tekniği (test denetler); length (m),
 ## thick (kalınlık çarpanı); blank: kamış, butt: dip parçası (verilmezse blank); wrap: sargılar ve
 ## parça birleşimleri; guide: halkalar; grip: "cork", "eva" ya da "long_cork"; cap: dip kapağı ve
@@ -44,6 +45,13 @@ const LOOKS := {
 			"guide": "#c9d2dc", "grip": "long_cork", "cap": "#2a63d6" },
 	"rod_fly_3": { "technique": "fly", "length": 2.9, "thick": 0.7, "blank": "#d48c2c", "wrap": "#e0a92a",
 			"guide": "#e0a92a", "grip": "long_cork", "cap": "#e0a92a" },
+	# Buz (Buz Gölü): kısa ve ince; delik balıkçının dibinde.
+	"rod_ice_1": { "technique": "ice", "length": 0.9, "thick": 0.75, "blank": "#5aa9d6", "wrap": "#2f6f9e",
+			"guide": "#c9d2dc", "grip": "cork", "cap": "#5aa9d6" },
+	"rod_ice_2": { "technique": "ice", "length": 1.0, "thick": 0.75, "blank": "#eef2f6", "wrap": "#d42b2b",
+			"guide": "#c9d2dc", "grip": "eva", "cap": "#d42b2b" },
+	"rod_ice_3": { "technique": "ice", "length": 1.05, "thick": 0.72, "blank": "#2a2d33", "wrap": "#e0a92a",
+			"guide": "#e0a92a", "grip": "eva", "cap": "#e0a92a" },
 }
 ## Makaraların renkleri (gear.json kimliğiyle): gövde, makara kafası, sarılı misina, kolun topuzu.
 const REEL_LOOKS := {

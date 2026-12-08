@@ -64,4 +64,16 @@ static func key(technique: String, state: FishingSession.State) -> String:
 					return "UI_HINT_FLY_RISE"
 				FishingSession.State.FIGHTING:
 					return "UI_HINT_REEL"
+		"ice":
+			match state:
+				FishingSession.State.IDLE:
+					return "UI_DEDE_TECH_FIRST_ice"
+				FishingSession.State.CASTING, FishingSession.State.WAITING:
+					return "UI_HINT_ICE_JIG"
+				FishingSession.State.NIBBLING:
+					return "UI_HINT_ICE_NIBBLE"
+				FishingSession.State.BITING:
+					return "UI_HINT_ICE_BITE"
+				FishingSession.State.FIGHTING:
+					return "UI_HINT_ICE_REEL"
 	return ""

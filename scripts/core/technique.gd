@@ -5,7 +5,7 @@ extends RefCounted
 ## eylem düğmesi. Çekişme (ReelModel) her teknikte ortaktır: balık takıldıktan sonrası
 ## FishingSession'da. Teknik oturumu saklamaz, her işlev onu parametre olarak alır (RefCounted
 ## döngüsü olmasın). Teknikler: şamandıra (FloatTechnique), spin (SpinTechnique), dip
-## (BottomTechnique), sinek (FlyTechnique; docs/gdd.md §10.3).
+## (BottomTechnique), sinek (FlyTechnique; docs/gdd.md §10.3), buz (IceTechnique; Buz Gölü, §10.10).
 
 var id: String = "float"
 var rules: FishingRules
@@ -97,3 +97,18 @@ func bite_event() -> String:
 ## Yem kullanır mı (yakalayınca yem eksilir)?
 func uses_bait() -> bool:
 	return true
+
+
+## Çekişme dikey mi (buz: balık deliğin altında, uzaklık yemin derinliği; FishingSession.hook_fish)?
+func vertical() -> bool:
+	return false
+
+
+## Çekişmenin başladığı uzaklık (dikey çekişmede; yatayda balıkçıyla takım arası).
+func fight_distance(s: FishingSession) -> float:
+	return s.bobber.distance_to(s.angler)
+
+
+## Dikey çekişmede balığın kaçma payı (derinliğin ötesi, m).
+func escape_margin(s: FishingSession) -> float:
+	return s.rules.escape_extra + s.gear.escape_extra

@@ -1069,7 +1069,7 @@ func _count_zone(since: float, cond: Dictionary = {}) -> void:
 func shop() -> Array[String]:
 	var bought: Array[String] = []
 	var first: Array[Dictionary] = [next_upgrade("boat")]
-	for t: String in ContentDB.TECHNIQUES:
+	for t: String in db.techniques_in(spot_id):
 		if t != "float" and db.has_technique(t) and not Economy.technique_ready(db, save, t):
 			first.append(next_upgrade("rod:" + t))
 	# İlk kerevit tuzağı da öncelikli (rütbe 3'te Dede haber verir, düğme atar).
@@ -1125,11 +1125,12 @@ func shop() -> Array[String]:
 	return bought
 
 
-## Alışverişin kategorileri: BUY_CATEGORIES, öteki tekniklerin kamışları ("rod:<teknik>") ve kamışı
+## Alışverişin kategorileri: BUY_CATEGORIES, gölün öteki tekniklerinin kamışları ("rod:<teknik>") ve kamışı
 ## alınmış tekniğin küçük takımı (yapay yem, kurşun, sinek; yem alınmaz).
 func _buy_categories() -> Array[String]:
 	var out: Array[String] = BUY_CATEGORIES.duplicate()
-	for t: String in ContentDB.TECHNIQUES:
+	# Yalnızca bu gölde avlanılan tekniklerin takımı (ana gölde buz takımı alınmaz).
+	for t: String in db.techniques_in(spot_id):
 		if t == "float" or not db.has_technique(t):
 			continue
 		out.append("rod:" + t)

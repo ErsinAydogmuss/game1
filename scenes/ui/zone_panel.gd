@@ -153,12 +153,14 @@ func refresh() -> void:
 ## orada avlanılıyorsa o; şamandıraya dönülmüş ve bırakılan teknik (sinek) orada avlanılıyorsa o; yoksa şamandıra.
 static func technique_for(db: ContentDB, save: SaveData, spot: String, zone_id: String) -> String:
 	var held := str(save.flags.get(Economy.HELD_FLAG, ""))
-	if save.technique == "float" and not held.is_empty() and Economy.technique_allowed(db, spot, zone_id, held) \
-			and Economy.technique_ready(db, save, held):
+	var fallback := Economy.fallback_technique(db, save, spot, zone_id)
+	var here := Economy.technique_allowed(db, spot, zone_id, save.technique)
+	if (save.technique == fallback or not here) and not held.is_empty() \
+			and Economy.technique_allowed(db, spot, zone_id, held) and Economy.technique_ready(db, save, held):
 		return held
-	if Economy.technique_allowed(db, spot, zone_id, save.technique) and Economy.technique_ready(db, save, save.technique):
+	if here and Economy.technique_ready(db, save, save.technique):
 		return save.technique
-	return "float"
+	return fallback
 
 
 ## Bölgenin türleri: { id, ppm (şimdi, elindeki takımla), when ("": şimdi geliyor; yoksa ne zaman ya da hangi

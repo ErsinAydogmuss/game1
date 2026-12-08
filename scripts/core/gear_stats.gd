@@ -4,7 +4,7 @@ extends RefCounted
 ## BiteRules ve ShadowSim takımı yalnızca buradan okur. Başlangıç takımı prototipin bambu
 ## oltasıyla birebir aynı sayıları verir (testler bunu korur): bugünkü his değişmez.
 
-## Kamışın tekniği (float, spin, bottom, fly).
+## Kamışın tekniği (float, spin, bottom, fly, ice).
 var technique: String = "float"
 ## Atış menzili (m).
 var range_m: float = 9.0
@@ -27,7 +27,7 @@ var escape_extra: float = 0.0
 var window_add_steps: int = 0
 ## Balığın tutulduğu uzaklık (m); kepçe büyütür.
 var catch_m: float = 0.6
-## Yemin (yapay yemin, sineğin) tür çekimi: tür kimliği -> ağırlık çarpanı (boş = solucan, çekim
+## Yemin (yapay yemin, sineğin, jig'in) tür çekimi: tür kimliği -> ağırlık çarpanı (boş = solucan, çekim
 ## yok).
 var attract: Dictionary = {}
 ## Dip: yem sepetinin çekişi (0–1; gölgeler takımın çevresine daha çabuk toplanır).
@@ -84,7 +84,7 @@ static func from_items(db: ContentDB, items: Dictionary, extras: Array[String]) 
 				g.escape_extra = float(item["escape_extra"])
 			"bobber":
 				g.window_add_steps = FishingRules.to_steps(float(item["window_add"]))
-			"bait", "lure", "fly":
+			"bait", "lure", "fly", "jig":
 				g.attract = (item["attract"] as Dictionary).duplicate()
 			"rig":
 				g.range_m += float(item["range_add"])

@@ -54,7 +54,10 @@ func test_guide_covers_the_game() -> void:
 	var techniques := {}
 	for tile in GuidePages.tiles_of(db, "techniques"):
 		techniques[str(tile["technique"])] = tile
-	for t: String in ContentDB.TECHNIQUES:
+	# Rehber ana gölü anlatır (buz tekniğini buzda Dede ve ipuçları).
+	var main_techniques := db.techniques_in(db.main_spot)
+	assert_true(not techniques.has(ContentDB.ICE), "buz tekniği ana gölün rehberinde yok")
+	for t: String in main_techniques:
 		if db.has_technique(t):
 			assert_true(techniques.has(t), "teknik rehberde yok: " + t)
 			if techniques.has(t):
@@ -90,6 +93,9 @@ func test_guide_covers_the_game() -> void:
 			if not str(tile["category"]).is_empty():
 				categories[str(tile["category"])] = str(p["id"])
 	for category: String in ContentDB.GEAR_CATEGORIES:
+		var owner := db.slot_technique(category)
+		if not owner.is_empty() and not owner in main_techniques:
+			continue
 		assert_true(categories.has(category), "takım kategorisi rehberde yok: " + category)
 	# Her bölgede avlanılmayan teknik (sinek) yerini söyler.
 	for t: String in ContentDB.TECHNIQUES:
@@ -124,7 +130,7 @@ func test_shop_tabs_open_their_page() -> void:
 			on_page[str(tile["category"])] = true
 		var categories: Array = (t[3] as Array).duplicate()
 		if tab == "tackle":
-			for look: String in ShopPanel.TECHNIQUE_TACKLE:
+			for look: String in db.techniques_in(db.main_spot):
 				categories.append_array((ShopPanel.TECHNIQUE_TACKLE[look] as Array)[0])
 		for category: Variant in categories:
 			assert_true(on_page.has(str(category)), "%s sekmesinin %s takımı %s sayfasında yok" % [tab, category, page_id])

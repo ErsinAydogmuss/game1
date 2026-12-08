@@ -2155,8 +2155,8 @@ func _follow_zone() -> void:
 	_zone_known = true
 
 
-## Elindeki teknik bu bölgede avlanılmıyorsa (sinek dere ağzı dışında) olta boşken şamandıraya
-## dönülür (bölgenin adından sonra bildirim; oturumun başında sessizce) ve teknik hatırlanır:
+## Elindeki teknik bu bölgede avlanılmıyorsa (sinek dere ağzı dışında; buz yalnızca Buz Gölü'nde, orada
+## yalnızca buz) olta boşken şamandıraya (donmuş gölde buza: _fallback_technique) dönülür (bölgenin adından sonra bildirim; oturumun başında sessizce) ve teknik hatırlanır:
 ## avlanıldığı bölgeye dönünce kendiliğinden yeniden ele geçer (oyuncu bu arada başka teknik
 ## seçmediyse). Dere ağzının kıyı şeridi dar: sınırda gidip gelen balıkçı sineği yitirmez. Her kare.
 func _fit_technique() -> void:
@@ -2164,7 +2164,11 @@ func _fit_technique() -> void:
 		return
 	var db := GameState.db
 	var save := GameState.save
-	if save.technique != "float" and not _held_technique.is_empty():
+	var fallback := _fallback_technique()
+	# Oyuncu burada başka bir teknik seçtiyse bırakılan unutulur (göl değişince elindeki teknik orada
+	# avlanılmaz: bırakılan kalır, ana göle dönünce geri gelir).
+	if save.technique != fallback and not _held_technique.is_empty() \
+			and Economy.technique_allowed(db, spot_id, zone_id, save.technique):
 		_hold("")
 	if not _held_technique.is_empty() and Economy.technique_allowed(db, spot_id, zone_id, _held_technique) \
 			and Economy.technique_ready(db, save, _held_technique):
@@ -2177,10 +2181,15 @@ func _fit_technique() -> void:
 	if Economy.technique_allowed(db, spot_id, zone_id, save.technique):
 		return
 	_hold(save.technique)
-	save.technique = "float"
+	save.technique = fallback
 	_use_technique_gear()
 	if _zone_known:
-		hud.toast_later(tr("UI_TECH_FLY_ONLY"), UiKit.ACCENT, "", "tech_float", "technique")
+		hud.toast_later(tr("UI_TECH_FLY_ONLY"), UiKit.ACCENT, "", "tech_" + fallback, "technique")
+
+
+## Elindeki teknik burada avlanılmıyorsa geçilen teknik: şamandıra; donmuş gölde gölün ilk hazır tekniği (buz).
+func _fallback_technique() -> String:
+	return Economy.fallback_technique(GameState.db, GameState.save, spot_id, zone_id)
 
 
 ## Bırakılan teknik (boşsa unutulur); kayıtta da tutulur.
@@ -2764,7 +2773,8 @@ func _announce_techniques(quiet_trap: bool = false) -> bool:
 	var save := GameState.save
 	var rank := Rank.rank(db, save)
 	var told := false
-	for t: String in ContentDB.TECHNIQUES:
+	# Ana gölün teknikleri (buz tekniğini Buz Gölü'nde Dede verir).
+	for t: String in db.techniques_in(db.main_spot):
 		var flag := "told_open_" + t
 		if t == "float" or not db.has_technique(t) or rank < db.technique_rank(t) or save.flags.has(flag):
 			continue
@@ -2805,11 +2815,12 @@ func _trap_line_due() -> bool:
 			and TrapSim.owned(GameState.db, save) == 0
 
 
-## Şamandıradan başka bir teknik açıldı mı (rütbesi geldi ya da kamışı alındı): teknik düğmesi.
+## Bu gölde şamandıradan başka bir teknik açıldı mı (rütbesi geldi ya da kamışı alındı): teknik düğmesi.
+## Buz Gölü'nde buz tekniği (ilk kamışı bedava: hep açık).
 func _other_technique_open() -> bool:
 	var db := GameState.db
 	var save := GameState.save
-	for t: String in ContentDB.TECHNIQUES:
+	for t: String in db.techniques_in(spot_id):
 		if t != "float" and db.has_technique(t) and (Rank.rank(db, save) >= db.technique_rank(t)
 				or Economy.technique_ready(db, save, t)):
 			return true
