@@ -22,6 +22,7 @@ Görseller partiler hâlinde geliyor; her parti bir dalgadan önce. **Hepsini bi
 | 4. Teknikler | ✅ geldi, oyunda (v0.4) | 4 | yapay yemler, sinekler ve dip takımı, teknik ikonları, takım çantası, kerevit (çöp ve hikâye eşyaları Dalga 4'te) |
 | 5a. Hikâye ve canlı dünya | ✅ geldi, oyunda (v0.6 sonrası) | 6 + 2 isteğe bağlı | vakit ve hava ikonları, çay, göl sevgisi, istekler, altın hamur, mektup kâğıdı, sırrın haritası, Gölün Bekçisi |
 | 5b. Yuva | ✅ geldi, oyunda (v0.6 sonrası) | 3 + 2 isteğe bağlı | dolap, fotoğraf makinesi, Tekir, hediye, bağış kutusu, fotoğraf çerçeveleri, akvaryumun arka planı |
+| 6. Buz Gölü | ⏳ isteğe bağlı (1.2.0 görselsiz çıkar; gelirse 1.2.1) | 2 | buz kamışları ve jig'ler, buz tekniğinin ikonu, DELİK AÇ / OYNAT / İNDİR düğmeleri, Buz Gölü rozeti, Dede'nin kızağı |
 
 5a ve 5b'nin promptları aşağıda; ikisi de geldi ve oyunda (nerede kullanıldıkları: "Parti 5a–5b oyunda"). Kıyafetlerin (şapka, yelek, kamış kaplaması) ve akvaryumdaki balıkların ikonları oyunun kendi 3D modellerinden çekiliyor, görsel istemiyor.
 
@@ -834,6 +835,87 @@ flowered headscarf behind the counter, a rowing boat tied to the dock, dark fish
 glowing golden shadow under the clear teal water, pink lotus flowers, butterflies. The top third
 of the image is calm sky with nothing in it, room for the game logo. No text.
 ```
+
+---
+
+## Parti 6 — Buz Gölü (Gemini ile)
+
+İsteğe bağlı. Buz Gölü (1.2.0) bugün kodla çizilen ikonlarla çalışıyor; bu iki sayfa onları senin çizimlerinle
+değiştirir. Gelirse 1.2.1 olarak çıkar.
+
+**Gemini için notlar:**
+
+- Her istekte stil için iki resim ekle (GitHub'da dalı seçip dosyaya tıkla → indir):
+  - `docs/img/stil_sayfasi.jpg` (her seferinde);
+  - 1. sayfada `assets/icons/gear/rod_spin_light.png` ve `assets/icons/gear/lure_spoon.png`;
+  - 2. sayfada `assets/icons/ui/tech_fly.png` ve `assets/icons/zones/zone_reeds.png`.
+- Promptu olduğu gibi yapıştır. Gemini bazen yazı ekler, ızgarayı 2×3 yapar ya da kare resim verir: "Same image,
+  but no text, 3 columns and 2 rows, wide landscape" diye düzelttir.
+- Arka plan yine düz macenta (#FF00FF). Dama deseni çıkarsa: "Make the background solid flat magenta #FF00FF".
+- Teslim: `assets/incoming/` altına, aşağıdaki adlarla (PNG, JPG ya da WEBP).
+
+**1. `gear_ice.png`: buz kamışları ve jig'ler**
+
+Nine'nin dükkânında (kızakta) kartlar, Takım paneli, JİG sekmesinin ikonu. Kamışların renkleri oyundaki 3D kamışlarla
+aynı.
+
+```
+Sheet of 6 ice fishing gear icons for a cozy mobile game shop in a 3x2 grid, exactly matching the
+attached style reference: chunky shapes, soft gradients, thick dark outline, warm top-left light,
+3/4 view. Each item centered in its own cell with generous empty space, all at a similar size.
+Rods are drawn diagonally from bottom-left to top-right. No text, no labels, no shadows, no floor.
+Wide 3:2 landscape image.
+Solid flat pure magenta background (#FF00FF) everywhere, no gradient, no checkerboard.
+Items, left to right, top row then bottom row: a short stubby ice fishing rod, only about forearm
+length, light blue with dark blue thread wraps, a cork handle and a tiny silver reel; a short ice
+fishing rod, white with red thread wraps, a black foam handle and a small reel; a premium short
+ice fishing rod, glossy black with gold thread wraps and gold line guides, a black foam handle and
+a silver reel; a small silver lead jig with a round head and one hook; a balance jig: a small
+horizontal fish-shaped metal lure, green back and silver belly, with a red tail fin and a hook at
+each end; a glow jig: a small jig that glows soft lime green, with a little hook and a few tiny
+sparkles
+```
+
+| Kesilen ad | Ne |
+|---|---|
+| `rod_ice_1` | Kısa buz oltası (Dede'nin hediyesi) |
+| `rod_ice_2` | Buz kamışı |
+| `rod_ice_3` | Usta buz kamışı |
+| `jig_lead` | Kurşun jig |
+| `jig_balance` | Balans yemi |
+| `jig_glow` | Işıltılı jig (ışıltısı macentaya karışabilir: kesimde `glow` temizliği) |
+
+**2. `ice_icons.png`: buzun ikonları**
+
+Teknik düğmesi ve takım çantası, eylem düğmesi (DELİK AÇ, OYNAT, İNDİR), haritada ve Destekçi panelinde Buz Gölü'nün
+rozeti, haritada Dede'nin kızağı.
+
+```
+Sheet of 6 glossy cartoon mobile game UI icons for an ice fishing level in a 3x2 grid, exactly
+matching the attached style reference: chunky shapes, soft gradients, thick dark outline, warm
+top-left light, 3/4 view. Each icon centered in its own cell with generous empty space around
+it, all at a similar size. No text, no letters, no numbers, no shadows, no floor.
+Wide 3:2 landscape image.
+Solid flat pure magenta background (#FF00FF) everywhere, no gradient, no checkerboard.
+Icons, left to right, top row then bottom row: a short light-blue ice fishing rod over a round
+dark hole in a pale blue sheet of ice, a small jig hanging on the line into the hole; a hand ice
+auger: a T-shaped crank handle with red grips on a long silver spiral drill bit, a few ice chips
+flying; a small silver jig lure on a fishing line with two curved motion lines above and below
+it, bouncing up and down; a small silver jig lure sinking into a round dark ice hole, with a
+chunky light-blue arrow pointing down; a round wooden medallion badge seen flat from the front,
+with a small scene inside: a frozen pale-blue lake with a round fishing hole, a white snowflake
+and snowy pine trees on the shore; an old wooden sled with curved runners carrying a small
+wooden crate with a few fish and a little lantern
+```
+
+| Kesilen ad | Nerede |
+|---|---|
+| `tech_ice` | teknik düğmesi, Takım Çantası, dükkânın başlığındaki teknik düğmesi |
+| `drill` | eylem düğmesi: DELİK AÇ (bugün yıldız patlaması) |
+| `jig` | eylem düğmesi: OYNAT (bugün yukarı ok) |
+| `drop` | eylem düğmesi: İNDİR (bugün aşağı ok) |
+| `zone_ice` | haritada Buz Gölü'nün rozeti, Destekçi panelinin ve rehberin Buz Gölü karosu |
+| `sled` | buzun haritasında Dede'nin kampının çıkartması |
 
 ---
 
