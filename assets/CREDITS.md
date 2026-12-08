@@ -74,10 +74,12 @@ genel ikonların bir kısmı Kazı projesinden),
 `assets/audio/`: bütün efektler ve ortam sesi bu proje için kodla sentezlendi
 (`tools/make_sounds.py`, numpy); dışarıdan alınmış ses yok.
 
-## Yazılım: motor ve reklam eklentisi
+## Yazılım: motor, reklam ve satın alma eklentileri
 
 | Klasör | Yazılım | Lisans |
 |---|---|---|
 | (oyunun kendisi) | Godot Engine 4.7.2 (godotengine.org) ve içindeki bileşenler | MIT; oyunda Ayarlar → Lisanslar |
 | `addons/admob/` | Poing Studios AdMob Plugin v5.1.0 (Godot'nun AdMob eklentisi; Kazı'dakiyle aynı: yalnızca reklam çekirdeği `android/bin/ads`, `ios/bin/ads`) | MIT (`addons/admob/LICENSE`); oyunda Ayarlar → Lisanslar |
 | (paket derlenirken) | Google Mobile Ads SDK, Google User Messaging Platform SDK (Android'de Gradle, iOS'ta Swift Package Manager indirir) | Google'ın şartları (AdMob) |
+| `addons/godot-iap/` | godot-iap 4.6.2 (OpenIAP; `github.com/hyodotdev/openiap`, `libraries/godot-iap`, commit `b6cc7cb`): gerçek parayla satın alma, iPhone'da StoreKit 2 (`bin/ios`, SwiftGodot ile derlenmiş), Android'de Play Billing (`android/*.aar`); Mac parçası `bin/macos` editör için. Olta'nın değişiklikleri: `bin/godot_iap.gdextension`'a Linux yer tutucusu (`bin/linux`, kaynağı `tools/iap_stub.c`), eklentinin autoload'u yerine `addons/olta_iap/` (yalnızca dışa aktarma) | MIT (`addons/godot-iap/LICENSE`; SwiftGodot: `addons/godot-iap/third-party/SwiftGodot-LICENSE`); oyunda Ayarlar → Lisanslar |
+| (paket derlenirken) | OpenIAP Google (`io.github.hyochan.openiap:openiap-google`), Google Play Billing Library (Android'de Gradle indirir) | MIT; Google'ın şartları |

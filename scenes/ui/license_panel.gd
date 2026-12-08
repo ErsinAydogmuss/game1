@@ -3,9 +3,9 @@ extends Dialog
 ## Lisanslar (Kazı'nın v0.14 paneli; Ayarlar → GİZLİLİK → LİSANSLAR, kartların üstünde açılır): oyunun içindeki açık
 ## kaynaklı parçaların telif satırları ve lisansları. Godot'nun MIT lisansı ve içindeki bileşenler (FreeType, ENet,
 ## mbed TLS...: Engine.get_copyright_info), yazı tipleri (Luckiest Guy: Apache 2.0, Baloo 2: SIL OFL 1.1), kitaplıklar
-## (Poing Studios'un AdMob eklentisi, MIT; Google'ın reklam ve onay SDK'ları kendi şartlarıyla) ve lisansların tam
-## metinleri (Engine.get_license_info; adına dokununca açılır). Bu lisanslar metinlerin oyunla birlikte verilmesini
-## ister; jenerikte yalnızca emek verenler yazar. 3D modeller (KayKit, Kenney, Quaternius) CC0: ad yazmak gerekmez.
+## (Poing Studios'un AdMob eklentisi, satın alma eklentisi godot-iap ve SwiftGodot, MIT; Google'ın reklam, onay ve
+## faturalandırma SDK'ları kendi şartlarıyla) ve lisansların tam metinleri (Engine.get_license_info; adına dokununca
+## açılır). Bu lisanslar metinlerin oyunla birlikte verilmesini ister; jenerikte yalnızca emek verenler yazar. 3D modeller (KayKit, Kenney, Quaternius) CC0: ad yazmak gerekmez.
 
 ## Yazı tipleri: ad, telif satırı (yazı tipi dosyasının kendi satırı), lisans (get_license_info anahtarı).
 const FONTS: Array[Array] = [
@@ -16,6 +16,8 @@ const FONTS: Array[Array] = [
 ## Kitaplıklar: ad, telif satırı, lisans (get_license_info anahtarı: MIT'nin metni "Expat" adıyla).
 const LIBRARIES: Array[Array] = [
 	["Poing Studios AdMob Plugin", "Copyright (c) 2020-present Poing Studios", "Expat (MIT)"],
+	["godot-iap, OpenIAP", "Copyright (c) 2025 hyo.dev", "Expat (MIT)"],
+	["SwiftGodot", "Copyright (c) 2020-2024 Miguel de Icaza", "Expat (MIT)"],
 ]
 ## FreeType lisansının (FTL) istediği cümle; yıl bileşenin telif satırından gelir.
 const FREETYPE_CREDIT := "Portions of this software are copyright © %s The FreeType Project (www.freetype.org). All rights reserved."

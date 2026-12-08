@@ -1,0 +1,6 @@
+{
+	"_note": "Gerçek parayla satılan ürünler (scripts/autoload/purchases.gd, scripts/core/store_rules.gd; Ersin'in kararı, 8 Aralık 2026). Her ürün tek seferlik (non-consumable: iade edilmez, GERİ YÜKLE ile döner). id: App Store Connect'teki 'Ürün Kimliği' ve Google Play Console'daki 'Ürün kimliği' aynı yazılır (küçük harf, rakam, nokta, alt çizgi; harf ya da rakamla başlar). fake_price: masaüstünde ve botta (sahte sağlayıcı) gösterilen fiyat; telefonda fiyat her zaman mağazadan gelir (oyuncunun ülkesinin para birimiyle). Satılanlar gelir kurallarına uyar: şans ve oyun parası satılmaz (CLAUDE.md). Biçimi tests/test_store.gd denetler.",
+	"products": {
+		"supporter": { "id": "com.juiloot.olta.supporter", "fake_price": "99,99 TL" }
+	}
+}

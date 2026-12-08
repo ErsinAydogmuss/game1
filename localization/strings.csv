@@ -880,7 +880,7 @@ UI_LICENSES,Licenses,Lisanslar
 UI_LICENSES_INTRO,Olta uses free and open-source software and fonts. Their licenses ask for these notices to be shipped with the game.,"Olta, ücretsiz ve açık kaynaklı yazılımlar ve yazı tipleri kullanır. Lisansları, bu notların oyunla birlikte verilmesini ister."
 UI_LICENSES_FONTS,Fonts,Yazı tipleri
 UI_LICENSES_LIBS,Libraries,Kitaplıklar
-UI_LICENSES_GOOGLE,"Google Mobile Ads SDK and Google User Messaging Platform SDK © Google LLC, used under Google's terms (AdMob).",Google Mobile Ads SDK ve Google User Messaging Platform SDK © Google LLC; Google'ın şartlarıyla kullanılır (AdMob).
+UI_LICENSES_GOOGLE,"Google Mobile Ads SDK, Google User Messaging Platform SDK and Google Play Billing Library © Google LLC, used under Google's terms.","Google Mobile Ads SDK, Google User Messaging Platform SDK ve Google Play Billing Library © Google LLC; Google'ın şartlarıyla kullanılır."
 UI_LICENSES_PARTS,Components inside Godot Engine,Godot Engine'in içindeki bileşenler
 UI_LICENSES_TEXTS,License texts,Lisans metinleri
 UI_LICENSES_TAP,Tap a license to read its full text.,Tam metni okumak için lisansa dokun.

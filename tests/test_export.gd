@@ -40,7 +40,9 @@ func test_iphone_preset() -> void:
 	var options := section + ".options"
 	assert_eq(str(cfg.get_value(options, "application/bundle_identifier", "")), BUNDLE, "paket kimliği")
 	assert_true(str(cfg.get_value(options, "application/app_store_team_id", "")).length() == 10, "Apple takım kimliği")
-	assert_true(float(str(cfg.get_value(options, "application/min_ios_version", "0"))) >= 15.0, "en az iOS 15 (reklam SDK'sı)")
+	# Satın alma eklentisi (godot-iap: SwiftGodot) iOS 17 ister; daha düşük ayarda oyun açılışta kapanabilir.
+	assert_true(float(str(cfg.get_value(options, "application/min_ios_version", "0"))) >= 17.0,
+			"en az iOS 17 (satın alma eklentisi)")
 	# Görünen sürüm (CFBundleShortVersionString) project.godot'un config/version'ı; yapı numarası (CFBundleVersion)
 	# her App Store yüklemesinde artar.
 	var build := str(cfg.get_value(options, "application/version", ""))

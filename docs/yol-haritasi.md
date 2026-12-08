@@ -247,9 +247,41 @@ Ersin'in yapacakları (AdMob, mağazalar): [`reklam-kurulum.md`](reklam-kurulum.
   2 katı günde 8 ve 10 dakikada bir. Reklamlı oyuncu saatte +%48–69 (ortalama +%55); saatte ~3 geçiş, ~8 ödüllü
   reklam. iPhone yapı 6, Android yapı 7.
 
+## Destekçi Paketi ve Buz Gölü (sürüyor; 8 Aralık 2026)
+
+Ersin: "bu oyuna para ile satılabilecek bir şey eklemek istiyorum, 100 TL'ye yeni bir harita mı bir özellik mi?"
+Araştırma ve seçenekler sohbette; Ersin'in kararları:
+
+- **Tek ürün: Destekçi Paketi**, Türkiye'de 99,99 TL (öteki ülkelerde kendi kademesi, ör. 2,99–3,99 $), tek seferlik
+  (iade edilmeyen, "non-consumable"), GERİ YÜKLE düğmesiyle.
+- **İçinde:** geçiş reklamları kalkar (ödüllü reklamlar isteğe bağlı kalır: ödülleri oyun parası, oyun parası
+  gerçek parayla satılmaz); balıkçı takımı (kaptan şapkası, altın yelek, altın olta kaplaması), Tekir'e fular, sandal
+  boyası, altın fotoğraf çerçevesi; sonra **Buz Gölü** (paketin içinde: erken alanlar da alır).
+- **Buz Gölü:** donmuş göl; buzda yürüyüp delik açarak avlanma (yeni teknik), buzun altında gölgeler, kar; rütbe 5'ten
+  sonra oynanır. Kazancı ana gölün o anki bölgesini geçmez (yoksa oyun parası satılmış olur: `test_economy`
+  denetleyecek); türleri defterde ayrı sayfada (ana gölün 19 türü ve finali paketsiz tamamlanır).
+- **iPhone'da en düşük iOS 17** (satın alma eklentisinin şartı; önce 15): iPhone 8 ve X bugünkü sürümde kalır.
+
+Adımlar (her biri ayrı commit; sonunda inceleme ajanı):
+
+- [x] D1 Satın alma altyapısı: OpenIAP'in `godot-iap` eklentisi (MIT; iPhone'da StoreKit 2, Android'de Play
+  Billing), `Purchases` katmanı (masaüstünde ve botta sahte sağlayıcı, Kazı'nın `Ads`'i gibi), ürün kimlikleri
+  `data/store.json`, sahiplik kayıtta; açılışta mağaza sessizce geri yükler (yeniden kurulan oyunda paket döner).
+  Ödenen paket oyunda hiç geri alınmaz: mağazanın bir an boş cevap vermesi paketi silmesin. iPhone'da en düşük
+  iOS 17 (eklentinin StoreKit 2 parçası). Lisanslar sayfasında eklenti ve Google Play Billing. `test_store` ✅
+- [ ] D2 Paketin süsleri ve reklamsız: kıyafetlerde yeni şart "destekçi" (sona eklenir), Tekir'in fuları, sandalın
+  boyası, altın çerçeve; destekçiye geçiş reklamı yok.
+- [ ] D3 Nine'nin dükkânında Destekçi sekmesi: içindekiler, mağazanın gerçek fiyatı, SATIN AL, GERİ YÜKLE, teşekkür;
+  dolapta kilitli destekçi karoları; `supporter` botu. Dede ve Nine ısrar etmez, geri sayım yok.
+- [ ] D4 Mağaza: Ersin'in işleri (App Store Connect: Ücretli Uygulamalar Sözleşmesi, banka ve vergi bilgisi, ürün;
+  Google Play: ödeme profili, ürün), beyanlar ("uygulama içi satın alma var"), gizlilik sayfası, Mac görevi, sürüm
+  notları, yeni yapı; inceleme ajanı.
+- [ ] B Buz Gölü (D bittikten sonra ayrıntılı plan): göl değiştirme, buz ve kar, buz tekniği, türler ve canavar,
+  denge, sunum ve botlar; Ersin'in görselleri (bölge rozetleri, harita çıkartmaları, zemin karoları).
+
 ## Faz 3: Ücretsiz oyun katmanı
 
-- [ ] Doğrudan satış: kostüm ve görünüş süsleri; gerçek para fiyatı her zaman görünür.
+- [ ] Doğrudan satış: kostüm ve görünüş süsleri; gerçek para fiyatı her zaman görünür (Destekçi Paketi: yukarıda).
 - [x] Ödüllü reklam (isteğe bağlı) ve seyrek geçiş reklamı: yukarıda (A1–A2).
 - [ ] Reklamsız / destekçi paketi; süresi dolmayan sezon kartı.
 - [ ] ~~Karma kitle kurulumu~~: Ersin 13 yaş ve üstünü seçti (Kazı gibi). Play bir gün "çocuklara hitap ediyor" derse

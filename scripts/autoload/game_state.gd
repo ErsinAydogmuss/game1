@@ -101,6 +101,8 @@ func reset_save() -> void:
 	fresh.session = 1
 	if not locale.is_empty():
 		fresh.settings["locale"] = locale
+	# Gerçek parayla alınanlar (Destekçi Paketi) kayıtla silinmez.
+	StoreRules.carry(save, fresh)
 	use_save(fresh)
 	save_game()
 

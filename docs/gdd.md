@@ -1309,6 +1309,15 @@ seviyeye kadar kasılınca tutulsun; oyun yine Bekçi'yle bitsin." Ersin'in seç
 Ayrıntı: [`saha-arastirmasi.md`](saha-arastirmasi.md) §7–8 ve [`CLAUDE.md`](../CLAUDE.md).
 
 - **Satılacaklar:** kostümler ve görünüş süsleri (doğrudan satış, gerçek fiyat görünür), reklamsız / destekçi paketi, süresi dolmayan sezon kartı.
+- **Destekçi Paketi** (Ersin'in kararı, 8 Aralık 2026; adımlar `yol-haritasi.md`): tek ürün, Türkiye'de 99,99 TL (öteki
+  ülkelerde kendi kademesi), tek seferlik (iade edilmeyen), GERİ YÜKLE düğmesiyle. İçinde: geçiş reklamları kalkar,
+  balıkçı takımı (kaptan şapkası, altın yelek, altın olta kaplaması), Tekir'e fular, sandal boyası, altın fotoğraf
+  çerçevesi; sonra Buz Gölü (pakete dahil; rütbe 5'ten sonra). Ödüllü reklamlar isteğe bağlı kalır: ödülleri oyun
+  parası ve oyun parası gerçek parayla satılmaz (reklamsız "2 katı" vermek parayı satmak olurdu). Fiyat her zaman
+  mağazanın yazdığı gibi (oyuncunun para birimiyle). Satın alma sunucusuz doğrulanır (iPhone'da cihazın kendisi,
+  Android'de Play); ödenen paket hiç geri alınmaz, kayıt sıfırlanınca da kalır, yeniden kurulan oyunda kendiliğinden
+  döner. iPhone'da en düşük iOS 17 (satın alma eklentisi; iPhone 8 ve X bugünkü sürümde kalır). Ebeveyn onayını
+  (7578 sayılı Kanun) mağazalar yapar (Apple'ın "Satın Almak İçin Sor"u, Google Aile).
 - **Reklamlar** (Ersin'in kararları, 4 Kasım 2026; Kazı'nın yaklaşımı: Poing Studios'un AdMob eklentisi, kurallar `AdRules`,
   katman `Ads`). Hedef kitle 13 yaş ve üstü; reklam istekleri çocuğa yönelik işaretlenmez, içerik en çok PG.
   - **Ödüllü reklam** isteğe bağlı, ödülü sabit (zar yok), her teklif aynı renkte ve solunda oynat işaretli ekran ikonuyla
