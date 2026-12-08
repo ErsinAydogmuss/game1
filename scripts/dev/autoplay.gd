@@ -4735,8 +4735,11 @@ func _play_guide() -> void:
 	var panel: Control = guide.get("_panel")
 	var size := panel.size
 	var next := guide.find_child("Next", true, false) as Button
-	for i in GuidePages.PAGES.size():
-		var id := str(GuidePages.PAGES[i]["id"])
+	var pages := GuidePages.pages()
+	_check("%d sayfa, Buz Gölü'nün sayfası sonda" % pages.size(), pages.size() == GuidePages.PAGES.size()
+			and str(pages[pages.size() - 1]["id"]) == "ice")
+	for i in pages.size():
+		var id := str(pages[i]["id"])
 		if i > 0:
 			await _tap_control(next)
 			await _wait_frames(3)
@@ -4747,6 +4750,28 @@ func _play_guide() -> void:
 		_check_guide_tiles(guide, id)
 		await _shot("%02d_%s" % [i + 1, id])
 	_check("son sayfada İLERİ pasif", next.disabled)
+	# Buz Gölü'nün sayfası: paketsizken her karo kilitli, hapında "Destekçi"; paketle rütbe 3'te rütbe 5'in hapı.
+	var ice_locked := func(want: String) -> bool:
+		for tile in GuidePages.tiles_of(db, "ice"):
+			var node := guide.find_child("Tile_" + str(tile["id"]), true, false)
+			if node == null or node.find_child("Lock", true, false) == null:
+				return false
+			var labels: Array[Node] = node.find_child("Lock", true, false).find_children("*", "Label", true, false)
+			if labels.is_empty() or (labels[0] as Label).text != want:
+				return false
+		return true
+	_check("Buz Gölü paketsiz: karoların hapı Destekçi", guide.current_page() == "ice"
+			and ice_locked.call(UiKit.upper(tr("UI_GUIDE_SUPPORTER"))))
+	StoreRules.grant(save, StoreRules.SUPPORTER)
+	guide.refresh()
+	await _wait_frames(3)
+	_check("Buz Gölü paketle rütbe 3'te: hapı rütbe %d" % IceLake.rank_of(db),
+			ice_locked.call(UiKit.upper(tr("UI_SHOP_RANK") % IceLake.rank_of(db))))
+	_check_guide_tiles(guide, "ice")
+	await _shot("%02d_ice_paketli" % pages.size())
+	StoreRules.debug_revoke(save, StoreRules.SUPPORTER)
+	guide.refresh()
+	await _wait_frames(3)
 	await _tap_control(guide.find_child("Page_techniques", true, false) as Control)
 	await _wait_frames(3)
 	_check("sekmeye dokun → Teknikler", guide.current_page() == "techniques")
@@ -8751,11 +8776,11 @@ func _play_supporter() -> void:
 	_check_panel_buttons(panel, "Destekçi panelinin düğmeleri")
 	var texts := _texts_in(panel)
 	var listed := true
-	for c: Array in SupporterPanel.CONTENTS:
-		listed = listed and tr(str(c[1])) in texts
+	for c: Array in SupporterPanel.contents():
+		listed = listed and SupporterPanel.content_text(GameState.db, c) in texts
 	_check("panelde içindekiler, not, SATIN AL · %s, GERİ YÜKLE; süs düğmeleri yok" % price, listed
 			and panel.owned_text().is_empty()
-			and tr("UI_SUPPORTER_INTRO") in texts and tr("UI_SUPPORTER_NOTE") in texts
+			and tr(SupporterPanel.intro_key()) in texts and tr("UI_SUPPORTER_NOTE") in texts
 			and panel.buy_button.text == UiKit.upper(tr("UI_SUPPORTER_BUY") % price) and not panel.buy_button.disabled
 			and panel.restore_button.visible and not panel.scarf_button.is_visible_in_tree())
 	await _shot("03_panel")

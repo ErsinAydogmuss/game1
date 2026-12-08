@@ -1,6 +1,7 @@
 class_name GuidePages
 extends RefCounted
-## "Nasıl oynanır?" rehberinin içeriği (GuidePanel çizer, test_guide denetler). Rehber 11 sayfa;
+## "Nasıl oynanır?" rehberinin içeriği (GuidePanel çizer, test_guide denetler). Rehber 12 sayfa (Buz Gölü'nün
+## sayfası yalnızca yapıda Buz Gölü varken: pages);
 ## her sayfada bir giriş cümlesi ve karolar var. Bir karo şunlardan oluşur:
 ## - görsel ve başlık;
 ## - metin: biçimli; sayıları veriden gelir;
@@ -49,11 +50,11 @@ const PILL_MARGIN := Vector2(12, 16)
 ##   (takımın resmi), portrait (konuşanın yüzü);
 ## - başlık ve metin anahtarı;
 ## - kilit: lock "bag" (Takım Çantası, ilk teknikle açılır), "requests" (Dede'nin istekleri) ya da "secret"
-##   (Gölün Sırrı: ilk şişenin rütbesi);
+##   (Gölün Sırrı: ilk şişenin rütbesi) ya da "ice" (Buz Gölü: Destekçi Paketi ve gölün rütbesi);
 ##   takım kategorisinin kilidi kategorisinden gelir;
 ## - stars: kategorinin başlangıç taşıması yıldızla gösterilir.
 ## "from" alanı karoları veriden kurar: rarities, techniques ya da zones. "steps": karolar sıralı
-## adımlar (alttaki satırda numarası).
+## adımlar (alttaki satırda numarası). "needs": "ice" sayfası yalnızca yapıda Buz Gölü varken (IceLake.enabled).
 const PAGES: Array[Dictionary] = [
 	{ "id": "basics", "icon": "hand", "title": "UI_GUIDE_BASICS", "lead": "UI_GUIDE_BASICS_LEAD", "layout": "row5",
 		"steps": true, "tiles": [
@@ -126,6 +127,17 @@ const PAGES: Array[Dictionary] = [
 			{ "id": "cat", "icon": "cat", "title": "UI_GUIDE_CAT", "text": "UI_GUIDE_CAT_TEXT" },
 			{ "id": "wardrobe", "icon": "wardrobe", "title": "UI_WARDROBE", "text": "UI_GUIDE_WARDROBE_TEXT" },
 			{ "id": "photo", "icon": "camera", "title": "UI_GUIDE_PHOTO", "text": "UI_GUIDE_PHOTO_TEXT" },
+		] },
+	# Buz Gölü (Destekçi Paketi, B5): göl, delik, jig ve sonar, kızakta satış ve Ak Sakal. Bütün karolar paket ve
+	# gölün rütbesiyle açılır (kilitliyken Destekçi ya da rütbe hapı).
+	{ "id": "ice", "icon": "zone:ice", "title": "SPOT_ice_lake", "lead": "UI_GUIDE_ICE_LEAD", "layout": "row4",
+		"needs": "ice", "tiles": [
+			{ "id": "ice_lake", "icon": "zone:ice", "title": "SPOT_ice_lake", "text": "UI_GUIDE_ICE_LAKE_TEXT", "lock": "ice" },
+			{ "id": "drill", "icon": "tech_ice", "title": "UI_GUIDE_ICE_DRILL", "text": "UI_GUIDE_ICE_DRILL_TEXT",
+				"lock": "ice" },
+			{ "id": "jig", "category": "jig", "title": "UI_GUIDE_ICE_JIG", "text": "UI_GUIDE_ICE_JIG_TEXT", "lock": "ice" },
+			{ "id": "sled", "portrait": "dede_smile", "title": "UI_GUIDE_ICE_SLED", "text": "UI_GUIDE_ICE_SLED_TEXT",
+				"lock": "ice" },
 		] },
 ]
 
@@ -204,17 +216,30 @@ static func text_of(tile: Dictionary, translate: Callable) -> String:
 	return "\n".join(lines)
 
 
-## Sayfanın sırası (bilinmeyen sayfada -1).
+## Bu yapının sayfaları, okuma sırasıyla: Buz Gölü'nün sayfası ("needs": "ice") yalnızca yapıda Buz Gölü varken.
+static func pages(ice: bool = IceLake.enabled()) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p in PAGES:
+		if str(p.get("needs", "")) != "ice" or ice:
+			out.append(p)
+	return out
+
+
+## Sayfanın sırası (bilinmeyen ya da bu yapıda olmayan sayfada -1).
 static func page_index(id: String) -> int:
-	for i in PAGES.size():
-		if str(PAGES[i]["id"]) == id:
+	var list := pages()
+	for i in list.size():
+		if str(list[i]["id"]) == id:
 			return i
 	return -1
 
 
-## Sayfanın tanımı (bilinmeyen sayfada ilk sayfa).
+## Sayfanın tanımı (bilinmeyen sayfada ilk sayfa; testler bu yapıda olmayan sayfaya da bakar).
 static func page(id: String) -> Dictionary:
-	return PAGES[maxi(0, page_index(id))]
+	for p in PAGES:
+		if str(p["id"]) == id:
+			return p
+	return PAGES[0]
 
 
 ## Dükkânın sekmesinin sayfası (bilinmeyen sekmede ilk sayfa).
@@ -231,7 +256,7 @@ static func page_for_shop_tab(tab: String) -> String:
 ## - stars: [dolu, toplam] ya da boş;
 ## - where: yer hapının anahtarı ya da boş;
 ## - step: sıralı sayfada adımın numarası (yoksa 0);
-## - rank (kilit; 1 ve altı kilitsiz) ve boat (sandal ister);
+## - rank (kilit; 1 ve altı kilitsiz), boat (sandal ister) ve supporter (Destekçi Paketi ister);
 ## - kapsam için: category, technique, zone, rarity.
 static func tiles_of(db: ContentDB, page_id: String) -> Array[Dictionary]:
 	var def := page(page_id)
@@ -251,8 +276,11 @@ static func tiles_of(db: ContentDB, page_id: String) -> Array[Dictionary]:
 	return out
 
 
-## Karonun kilidi: "rank" (rütbe yetmiyor), "boat" (sandal yok) ya da "" (açık).
+## Karonun kilidi: "supporter" (Destekçi Paketi yok; önce bakılır: IceLake.lock_reason gibi), "rank" (rütbe
+## yetmiyor), "boat" (sandal yok) ya da "" (açık).
 static func lock_state(db: ContentDB, save: SaveData, tile: Dictionary) -> String:
+	if bool(tile.get("supporter", false)) and not StoreRules.is_supporter(save):
+		return "supporter"
 	if Rank.rank(db, save) < int(tile.get("rank", 0)):
 		return "rank"
 	if bool(tile.get("boat", false)) and not Economy.owns(db, save, Zones.BOAT):
@@ -315,7 +343,7 @@ static func keys_of(db: ContentDB, page_id: String) -> PackedStringArray:
 
 static func _blank(id: String) -> Dictionary:
 	return { "id": id, "visual": "icon", "art": "question", "title": "", "text": [], "icons": PackedStringArray(),
-		"stars": [], "where": "", "step": 0, "rank": 0, "boat": false, "category": "", "technique": "", "zone": "", "rarity": -1 }
+		"stars": [], "where": "", "step": 0, "rank": 0, "boat": false, "supporter": false, "category": "", "technique": "", "zone": "", "rarity": -1 }
 
 
 ## Sayfa listesindeki karo: görseli, kilidi ve metnin sayıları.
@@ -348,6 +376,9 @@ static func _tile(db: ContentDB, raw: Dictionary) -> Dictionary:
 			tile["rank"] = db.requests.unlock_rank
 		"secret":
 			tile["rank"] = int(Secret.LETTERS[0]["rank"])
+		"ice":
+			tile["rank"] = IceLake.rank_of(db)
+			tile["supporter"] = bool(db.spot(IceLake.ID).get("supporter", false))
 	return tile
 
 
@@ -371,7 +402,20 @@ static func _text_args(db: ContentDB, key: String) -> Array:
 			return [db.requests.slots]
 		"UI_GUIDE_CAT_TEXT":
 			return [db.rules.cat_gift_every, db.outfits.cat_gift_count()]
+		"UI_GUIDE_ICE_LAKE_TEXT":
+			return [ice_species(db)]
+		"UI_GUIDE_ICE_DRILL_TEXT":
+			return [IceHoles.new(db.rules.technique(ContentDB.ICE)).max_holes]
 	return []
+
+
+## Buz Gölü'nün türleri (canavarı Ak Sakal sayılmaz: karo onu ayrıca anar).
+static func ice_species(db: ContentDB) -> int:
+	var count := 0
+	for f in BookPanel.species(db, IceLake.ID):
+		if not bool(f.get("story", false)):
+			count += 1
+	return count
 
 
 ## Kategorinin resmi: ilk eşyasının (gear.json icon ya da kimlik).

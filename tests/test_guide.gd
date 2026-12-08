@@ -4,7 +4,8 @@ extends BaseTest
 ##   kategorisi ve her sekmesi rehberde;
 ## - çeviri: her anahtar iki dilde var, sayılar yerinde, sayıdan sonra ek yok;
 ## - sığma: yazılar gerçek fontlarla, iki dilde karosuna sığar;
-## - kilit: o rütbenin puanında açılır, derin orta sandal ister.
+## - kilit: o rütbenin puanında açılır, derin orta sandal ister, Buz Gölü Destekçi Paketi ister;
+## - Buz Gölü'nün sayfası yalnızca yapıda Buz Gölü varken; Destekçi panelinin içindekilerinde Buz Gölü.
 
 
 func _rows() -> Dictionary:
@@ -219,6 +220,10 @@ func _footer_width(db: ContentDB, tile: Dictionary, rows: Dictionary, column: in
 		var text := _upper(_text(rows, "UI_SHOP_RANK", column) % int(tile["rank"]), column)
 		pill = GuidePages.PILL_ICON + GuidePages.FOOT_SEP + display.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				GuidePages.PILL_SIZE).x
+	if bool(tile["supporter"]):
+		var text := _upper(_text(rows, "UI_GUIDE_SUPPORTER", column), column)
+		pill = maxf(pill, GuidePages.PILL_ICON + GuidePages.FOOT_SEP + display.get_string_size(text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, GuidePages.PILL_SIZE).x)
 	if bool(tile["boat"]):
 		var text := _upper(_text(rows, "GEAR_boat", column), column)
 		pill = maxf(pill, GuidePages.PILL_ICON + GuidePages.FOOT_SEP + display.get_string_size(text,
@@ -272,6 +277,12 @@ func test_locks_open_at_their_rank() -> void:
 				continue
 			locked += 1
 			var save := SaveData.create_new(0)
+			if bool(tile["supporter"]):
+				# Paketsiz: rütbe ne olursa olsun önce Destekçi (IceLake.lock_reason gibi).
+				save.xp = db.rank_xp[db.rank_xp.size() - 1]
+				assert_eq(GuidePages.lock_state(db, save, tile), "supporter", "%s/%s paketsiz kilitli" % [p["id"],
+						tile["id"]])
+				StoreRules.grant(save, StoreRules.SUPPORTER)
 			save.xp = db.rank_xp[rank - 1] - 1
 			assert_eq(GuidePages.lock_state(db, save, tile), "rank", "%s/%s rütbe %d'den önce kilitli" % [p["id"],
 					tile["id"], rank])
@@ -311,3 +322,74 @@ func test_numbers_come_from_data() -> void:
 	for tile in GuidePages.tiles_of(db, "rods"):
 		if str(tile["id"]) == "rod":
 			assert_eq(tile["stars"], [3, 5], "bambu olta 3 yıldız, en iyisi 5")
+
+
+## Buz Gölü'nün sayfası (B5): yalnızca yapıda Buz Gölü varken, sonda; dört karo paket ve gölün rütbesiyle açılır;
+## sayılar veriden (türler, delikler). Sekmeler ve İLERİ 11 sekmeli eski satırdan dar (panel büyümez).
+func test_ice_page() -> void:
+	var db := content()
+	var with_ice := GuidePages.pages(true)
+	var without := GuidePages.pages(false)
+	assert_eq(with_ice.size(), GuidePages.PAGES.size(), "Buz Gölü'yle bütün sayfalar")
+	assert_eq(without.size(), GuidePages.PAGES.size() - 1, "Buz Gölü'süz yapıda sayfası yok")
+	assert_eq(str(with_ice[with_ice.size() - 1]["id"]), "ice", "Buz Gölü'nün sayfası sonda")
+	for p in without:
+		assert_true(str(p["id"]) != "ice", "Buz Gölü'süz yapıda sayfa: " + str(p["id"]))
+	var tiles := GuidePages.tiles_of(db, "ice")
+	assert_eq(tiles.size(), 4, "dört karo")
+	for tile in tiles:
+		assert_eq(int(tile["rank"]), IceLake.rank_of(db), "%s: gölün rütbesi" % tile["id"])
+		assert_true(bool(tile["supporter"]), "%s: paket ister" % tile["id"])
+		if str(tile["id"]) == "ice_lake":
+			assert_eq(((tile["text"] as Array)[0] as Array)[1], [GuidePages.ice_species(db)], "türlerin sayısı")
+		if str(tile["id"]) == "drill":
+			assert_eq(((tile["text"] as Array)[0] as Array)[1], [IceHoles.new(db.rules.technique(ContentDB.ICE)).max_holes],
+					"deliklerin sayısı")
+		if str(tile["id"]) == "jig":
+			assert_eq(str(tile["category"]), "jig", "jig karosu takımın resmiyle")
+	assert_eq(GuidePages.ice_species(db), BookPanel.species(db, IceLake.ID).size() - Bosses.ICE_IDS.size(),
+			"Buz Gölü'nün türleri (Ak Sakal sayılmaz)")
+	var old: float = 11 * GuidePanel.TAB.x + 10 * 12 + 12 + 260
+	var row: float = with_ice.size() * GuidePanel.TAB.x + with_ice.size() * GuidePanel.TAB_GAP + GuidePanel.NEXT.x
+	assert_true(row <= old, "12 sekme ve İLERİ eski satırdan dar (%.0f <= %.0f)" % [row, old])
+	# İLERİ'nin yazısı küçülerek de olsa düğmeye sığar (iki dil).
+	var rows := _rows()
+	for column: int in [1, 2]:
+		var text := _upper(_text(rows, "UI_GUIDE_NEXT", column), column)
+		var size := UiKit.fit_size(text, UiKit.display_font(), UiKit.SIZE_BODY, GuidePanel.NEXT.x - GuidePanel.NEXT_PAD, 26)
+		assert_true(UiKit.display_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+				<= GuidePanel.NEXT.x - GuidePanel.NEXT_PAD, "İLERİ sığar: " + text)
+
+
+## Destekçi panelinin içindekiler: yapıda Buz Gölü varken ilk karo o; altı karo beş karonun eski satırına sığar;
+## karoların yazısı iki dilde en çok üç satır.
+func test_supporter_contents_list_the_ice_lake() -> void:
+	var db := content()
+	var with_ice := SupporterPanel.contents(true)
+	var without := SupporterPanel.contents(false)
+	assert_eq(str(with_ice[0][0]), "ice", "Buz Gölü ilk karo")
+	assert_eq(with_ice.size(), without.size() + 1, "Buz Gölü'süz yapıda karo yok")
+	assert_eq(SupporterPanel.intro_key(true), "UI_SUPPORTER_INTRO_ICE", "giriş Buz Gölü'nü anar")
+	assert_eq(SupporterPanel.intro_key(false), "UI_SUPPORTER_INTRO", "Buz Gölü'süz eski giriş")
+	var n := with_ice.size()
+	var old := 5 * 268 + 4 * 14
+	assert_true(n * SupporterPanel.TILE.x + (n - 1) * SupporterPanel.TILE_GAP <= old, "altı karo eski satıra sığar")
+	var rows := _rows()
+	var body := UiKit.body_font()
+	for column: int in [1, 2]:
+		for c: Array in with_ice:
+			var text := _text(rows, str(c[1]), column)
+			if str(c[0]) == "ice":
+				assert_eq(RegEx.create_from_string("%d").search_all(text).size(), 1, "Buz Gölü'nün rütbesi")
+				text = text % IceLake.rank_of(db)
+			var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+			var size := body.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, SupporterPanel.TILE.x - 30.0, 24,
+					-1, flags)
+			assert_true(roundi(size.y / body.get_height(24)) <= 3, "%s (%d. sütun) en çok üç satır: %s" % [c[0], column, text])
+	# Dükkândaki kartın yazısı iki satıra sığar (kart 378 genişliğinde, 26 boyunda).
+	for column: int in [1, 2]:
+		for key: String in ["UI_SHOP_SUPPORTER_DESC", "UI_SHOP_SUPPORTER_DESC_ICE"]:
+			var text := _text(rows, key, column)
+			var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+			var size := body.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, 378.0, 26, -1, flags)
+			assert_true(roundi(size.y / body.get_height(26)) <= 2, "%s (%d. sütun) iki satıra sığar" % [key, column])

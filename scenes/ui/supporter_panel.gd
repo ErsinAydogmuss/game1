@@ -1,7 +1,7 @@
 class_name SupporterPanel
 extends Dialog
 ## Destekçi Paketi (Ersin'in kararı, 8 Aralık 2026; docs/gdd.md §11): Nine'nin dükkânının Ekstra sekmesindeki
-## karttan açılır. Paketin içindekiler (her biri ikonuyla), mağazanın yazdığı fiyatla SATIN AL, GERİ YÜKLE
+## karttan açılır. Paketin içindekiler (her biri ikonuyla; yapıda Buz Gölü varken ilk karo o: contents), mağazanın yazdığı fiyatla SATIN AL, GERİ YÜKLE
 ## (Apple'ın kuralı) ve durum satırı (bekleniyor, vazgeçildi, ödeme bekliyor, mağaza yok, geri yüklendi).
 ## Paket alındıysa SATIN AL yerine "Sende · Teşekkürler!" ve dünyadaki süslerin düğmeleri (Tekir'in fuları,
 ## sandalın boyası: StoreRules seçenekleri; options_changed → main süsleri yeniler).
@@ -12,7 +12,9 @@ extends Dialog
 signal options_changed
 
 const WIDTH := 1560.0
-const TILE := Vector2(268, 236)
+## Altı karo (Buz Gölü'yle) beş karonun eski genişliğine sığar: panel büyümez.
+const TILE := Vector2(222, 236)
+const TILE_GAP := 12
 const TILE_ICON := 112.0
 const BUTTON_H := 122.0
 const BUY := Vector2(560, 122)
@@ -21,6 +23,8 @@ const TOGGLE := Vector2(300, 122)
 ## İçindekiler: [kimlik, yazının anahtarı] (ikonları _tile_icon).
 const CONTENTS: Array[Array] = [["no_ads", "UI_SUPPORTER_NO_ADS"], ["outfit", "UI_SUPPORTER_OUTFIT"],
 		["scarf", "UI_SUPPORTER_SCARF"], ["paint", "UI_SUPPORTER_PAINT"], ["frame", "UI_SUPPORTER_FRAME"]]
+## Buz Gölü (B5): yazısında gölün rütbesi.
+const ICE_CONTENT: Array = ["ice", "UI_SUPPORTER_ICE"]
 ## Durum satırının yazıları: Purchases'ın failed nedenleri ve geri yükleme.
 const REASON_KEYS := { "cancelled": "UI_SUPPORTER_CANCELLED", "pending": "UI_SUPPORTER_PENDING",
 		"error": "UI_SUPPORTER_ERROR", "offline": "UI_SUPPORTER_NO_STORE" }
@@ -53,9 +57,9 @@ func _build() -> void:
 	var tiles := HBoxContainer.new()
 	tiles.name = "Contents"
 	tiles.alignment = BoxContainer.ALIGNMENT_CENTER
-	tiles.add_theme_constant_override("separation", 14)
+	tiles.add_theme_constant_override("separation", TILE_GAP)
 	body.add_child(tiles)
-	for c: Array in CONTENTS:
+	for c: Array in contents():
 		tiles.add_child(_tile(str(c[0])))
 	_options = HBoxContainer.new()
 	_options.name = "Options"
@@ -139,6 +143,8 @@ func _tile(id: String) -> Control:
 func _tile_icon(id: String) -> Control:
 	var db := GameState.db
 	match id:
+		"ice":
+			return GameIcon.make("zone:ice", TILE_ICON)
 		"outfit":
 			return OutfitIcon.make("hat", db.outfits.item("hat_captain"), TILE_ICON)
 		"scarf":
@@ -191,6 +197,26 @@ func _toggle(id: String, option: String) -> Button:
 	return b
 
 
+## Paketin içindekiler: yapıda Buz Gölü varken önce o (IceLake.enabled), sonra CONTENTS.
+static func contents(ice: bool = IceLake.enabled()) -> Array[Array]:
+	var out: Array[Array] = []
+	if ice:
+		out.append(ICE_CONTENT)
+	out.append_array(CONTENTS)
+	return out
+
+
+## İçindekilerin bir satırının yazısı (Buz Gölü'nde gölün rütbesiyle).
+static func content_text(db: ContentDB, c: Array) -> String:
+	var text := TranslationServer.translate(str(c[1]))
+	return text % IceLake.rank_of(db) if str(c[0]) == "ice" else text
+
+
+## Paketsizin giriş yazısı: Buz Gölü'nü anan (yapıda varken) ya da eski.
+static func intro_key(ice: bool = IceLake.enabled()) -> String:
+	return "UI_SUPPORTER_INTRO_ICE" if ice else "UI_SUPPORTER_INTRO"
+
+
 ## Dükkânın kartından: mağaza bağlı değilse ya da fiyat gelmediyse yeniden denenir.
 func open_supporter() -> void:
 	_status_key = ""
@@ -201,9 +227,9 @@ func open_supporter() -> void:
 func refresh() -> void:
 	set_header(tr("UI_SUPPORTER_TITLE"), "love", WIDTH)
 	var owned := Purchases.is_supporter()
-	_intro.text = tr("UI_SUPPORTER_THANKS_INTRO") if owned else tr("UI_SUPPORTER_INTRO")
-	for c: Array in CONTENTS:
-		(_labels[str(c[0])] as Label).text = tr(str(c[1]))
+	_intro.text = tr("UI_SUPPORTER_THANKS_INTRO") if owned else tr(intro_key())
+	for c: Array in contents():
+		(_labels[str(c[0])] as Label).text = content_text(GameState.db, c)
 	_note.text = tr("UI_SUPPORTER_NOTE")
 	_options.visible = owned
 	if owned:

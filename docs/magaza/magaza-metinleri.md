@@ -84,7 +84,7 @@ Dede'nin gölüne hoş geldin. Dede iskelede oturur, sana balık tutmayı öğre
 🎮 RAHAT OYNA
 • İnternet gerekmez, her yerde oyna.
 • Ücretsiz oyun: ödüllü reklam izlemek her zaman senin seçimin; parayla şans satılmaz.
-• İsteğe bağlı Destekçi Paketi: geçiş reklamları kalkar, kaptan şapkası ve altın süsler gelir. Oyundaki her şey oynayarak da açılır.
+• İsteğe bağlı Destekçi Paketi: Buz Gölü (donmuş dağ gölünde buzu delip avlan) açılır, geçiş reklamları kalkar, kaptan şapkası ve altın süsler gelir. Köy Gölü'ndeki her şey oynayarak açılır.
 • Türkçe ve İngilizce.
 
 Oltanı at, gölün sırrını çöz. Gölün Bekçisi seni bekliyor!
@@ -167,7 +167,7 @@ Welcome to Dede's lake. Dede sits on the dock and teaches you to fish. At Nana's
 🎮 PLAY YOUR WAY
 • No internet needed, play anywhere.
 • Free to play: watching rewarded ads is always your choice; luck is never sold for money.
-• Optional Supporter Pack: no more interstitial ads, plus a captain's hat and golden looks. Everything else in the game unlocks by playing.
+• Optional Supporter Pack: opens Ice Lake (drill through a frozen mountain lake), removes interstitial ads, adds a captain's hat and golden looks. Everything at Village Lake unlocks by playing.
 • English and Turkish.
 
 Cast your line and uncover the secret of the lake. The Lake Keeper is waiting!
@@ -185,7 +185,11 @@ fishing,fish,lake,cozy,relaxing,cat,aquarium,casual,adventure,boat,angler,nature
 Watch the shadows, cast your line, land your fish! 19 species, six areas, a living lake and letters in bottles: uncover the Secret of the Lake.
 ```
 
-## Destekçi Paketi (uygulama içi ürün, 1.1.0)
+## Destekçi Paketi (uygulama içi ürün, 1.2.0'dan beri Buz Gölü'yle)
+
+1.2.0'da pakete Buz Gölü girdi: ürünün açıklaması iki mağazada da güncellenir (kimlik, tür ve fiyat aynı). App Store'da
+ürünün yerelleştirmesi değişince ürün 1.2.0'ın yapısıyla birlikte incelemeye gider (Mac görevi:
+`docs/magaza/mac-yayin-gorevi.md`); Play'de konsolda kaydedince güncellenir. 1.1.0'ın metinleri aşağıda, en altta.
 
 Tek ürün, iki mağazada aynı kimlikle: `com.juiloot.olta.supporter`. App Store'da **Tüketilemeyen (Non-Consumable)**,
 Google Play'de **tek seferlik ürün** (yönetilen ürün). Fiyat Türkiye'de **99,99 TL**; öteki ülkeler mağazanın kendi
@@ -197,21 +201,33 @@ dönüşümüyle. Ürünün resmi ve inceleme görüntüsü: `docs/magaza/iap/` 
 | Görünen ad | en çok 35 | en çok 55 |
 | Açıklama | en çok 55 | en çok 200 |
 
-**App Store** (Görünen ad / Açıklama):
+**App Store** (Görünen ad / Açıklama; 1.2.0):
 
 ```
-tr: Destekçi Paketi / Geçiş reklamı yok; kaptan şapkası ve altın süsler
-en: Supporter Pack / No interstitial ads, captain's hat, golden looks
+tr: Destekçi Paketi / Buz Gölü, geçiş reklamı yok, altın süsler
+en: Supporter Pack / Ice Lake, no interstitial ads, golden looks
 ```
 
-**Google Play** (Ad / Açıklama):
+**Google Play** (Ad / Açıklama; 1.2.0; TR 199, EN 195 karakter):
 
 ```
 tr: Destekçi Paketi
-Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve olta, Tekir'e fular, sandal boyası ve altın fotoğraf çerçevesi verir. Tek seferlik. Şans ya da oyun parası vermez.
+Buz Gölü'nü açar (rütbe 5): donmuş dağ gölünde buzu delip avlan, 5 yeni tür ve Ak Sakal. Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve olta, Tekir'e fular, sandal boyası, altın çerçeve.
 
 en: Supporter Pack
-Removes interstitial ads; adds a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase. Gives no luck and no coins.
+Opens Ice Lake (rank 5): drill a frozen mountain lake, 5 new species and White Beard. Removes interstitial ads; adds a captain's hat, golden vest and rod, Tekir's scarf, boat paint, golden frame.
+```
+
+Buz Gölü'nün kazancı Köy Gölü'nü geçmez (`test_economy`): paket şans, oyun parası ya da daha hızlı ilerleme satmaz
+(gelir kuralı 3). Tek seferlik.
+
+1.1.0'ın metinleri (eski; yeniden kullanılmaz):
+
+```
+App Store tr: Destekçi Paketi / Geçiş reklamı yok; kaptan şapkası ve altın süsler
+App Store en: Supporter Pack / No interstitial ads, captain's hat, golden looks
+Play tr: Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve olta, Tekir'e fular, sandal boyası ve altın fotoğraf çerçevesi verir. Tek seferlik. Şans ya da oyun parası vermez.
+Play en: Removes interstitial ads; adds a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase. Gives no luck and no coins.
 ```
 
 ## Sürüm notları (1.1.0, iPhone yapı 7, Android yapı 8)

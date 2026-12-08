@@ -357,7 +357,8 @@ func _supporter_card() -> Control:
 	name_label.add_theme_font_override("font", UiKit.display_font())
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(name_label)
-	var desc := UiKit.ink(tr("UI_SHOP_SUPPORTER_DESC"), 26, UiKit.INK_SOFT)
+	var desc := UiKit.ink(tr("UI_SHOP_SUPPORTER_DESC_ICE" if IceLake.enabled() else "UI_SHOP_SUPPORTER_DESC"), 26,
+			UiKit.INK_SOFT)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.max_lines_visible = 2
 	desc.custom_minimum_size = Vector2(378, 0)

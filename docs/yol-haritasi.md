@@ -350,6 +350,11 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
     (`SessionSim.ice_from_rank`: paketi alır, buza geçer, kızakla satar, buz takımı alır, Ak Sakal'ı kovalar; istek,
     sevgi, Tekir, akvaryum, tuzak yok), `test_session_sim` `test_ice_lake_bot_earns_less`, `economy_report --ice`:
     ilk saatte buz ana gölün parasının %60–71'i, 10 saatte %34–40 (docs/gdd.md §10.10).
+  - [x] B5b rehber ve paket: rehberin 12. sayfası Buz Gölü (`GuidePages.pages()`: yalnızca yapıda Buz Gölü varken;
+    dört karo, kilit "ice": Destekçi hapı, sonra rütbe 5; sekmeler sıkıştı: 12 sekme ve İLERİ eski satırdan dar;
+    buzda "?" bu sayfayı açar), Destekçi panelinin ilk karosu Buz Gölü (altı karo eski genişlikte), giriş ve dükkân
+    kartının yazısı, mağazanın ürün metni (iki mağaza, 1.2.0); `test_guide` `test_ice_page`,
+    `test_supporter_contents_list_the_ice_lake`, `guide` ve `supporter` botları.
 - Ersin'den görseller (Parti 6; gelmezse kodla çizilen yedekler kullanılır): Buz Gölü rozeti, haritadaki kartın
   resmi (karlı dağ gölü), 4 karlı zemin karosu (kar, karlı çim, taşlı kar, buz kenarı), buz tekniğinin ikonu, 3 buz
   kamışı ve 3 jig resmi, el burgusu.

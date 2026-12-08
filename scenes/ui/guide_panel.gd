@@ -1,6 +1,7 @@
 class_name GuidePanel
 extends Dialog
-## "Nasıl oynanır?" rehberi: oyunun baştan sona anlatımı, 9 sayfa (içerik GuidePages'te). Panelde
+## "Nasıl oynanır?" rehberi: oyunun baştan sona anlatımı, 12 sayfa (içerik GuidePages'te; Buz Gölü'nün sayfası
+## yalnızca yapıda Buz Gölü varken: GuidePages.pages). Panelde
 ## yukarıdan aşağıya:
 ## - sayfanın ikonu ve adı, sağda kaçıncı sayfa olduğu;
 ## - bir satırlık giriş cümlesi;
@@ -13,8 +14,11 @@ extends Dialog
 const WIDTH := 1760.0
 const TAB := Vector2(122, 122)
 const TAB_ICON := 84.0
-const NEXT := Vector2(260, 122)
-const TAB_GAP := 12
+## 12 sekme ve İLERİ tek satırda, 11 sekmeli satırdan dar (paneli büyütmesin: 16:9 ve iPad'de küçülmeden sığar).
+const NEXT := Vector2(190, 122)
+const TAB_GAP := 6
+## İLERİ'nin yazısına kalmayan pay (düğme görselinin iki yanı); yazı sığmazsa küçülür.
+const NEXT_PAD := 56.0
 ## Kilitli karo: soluk görsel ve biraz koyu zemin (dükkân ve çantadaki gibi).
 const LOCKED_ART := Color(1, 1, 1, 0.55)
 const LOCKED_FILL := Color("#efe2c6")
@@ -51,23 +55,25 @@ func _build() -> void:
 	_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	_tabs.add_theme_constant_override("separation", TAB_GAP)
 	body.add_child(_tabs)
-	for i in GuidePages.PAGES.size():
-		var b := _tab_button(i)
+	var pages := GuidePages.pages()
+	for i in pages.size():
+		var b := _tab_button(pages[i], i)
 		_tabs.add_child(b)
-		_tab_buttons[str(GuidePages.PAGES[i]["id"])] = b
+		_tab_buttons[str(pages[i]["id"])] = b
 	_next = UiKit.button("", UiKit.SECONDARY, UiKit.SIZE_BODY, NEXT)
 	_next.name = "Next"
 	_next.pressed.connect(func() -> void:
+		var list := GuidePages.pages()
 		var i := GuidePages.page_index(_page)
-		if i >= 0 and i < GuidePages.PAGES.size() - 1:
+		if i >= 0 and i < list.size() - 1:
 			Sounds.play("ui_tap")
-			_show(str(GuidePages.PAGES[i + 1]["id"])))
+			_show(str(list[i + 1]["id"])))
 	_tabs.add_child(_next)
 
 
 ## Rehberi bir sayfada açar (bilinmeyen sayfada ilk sayfa); açıksa yalnızca sayfayı değiştirir.
 func open_guide(page_id: String = "basics") -> void:
-	_page = page_id if GuidePages.page_index(page_id) >= 0 else str(GuidePages.PAGES[0]["id"])
+	_page = page_id if GuidePages.page_index(page_id) >= 0 else str(GuidePages.pages()[0]["id"])
 	if visible:
 		refresh()
 	else:
@@ -85,10 +91,13 @@ func refresh() -> void:
 	var def := GuidePages.page(_page)
 	var index := GuidePages.page_index(_page)
 	set_header(tr(str(def["title"])), str(def["icon"]), WIDTH)
-	_counter.text = "%d / %d" % [index + 1, GuidePages.PAGES.size()]
+	var count := GuidePages.pages().size()
+	_counter.text = "%d / %d" % [index + 1, count]
 	_lead.text = tr(str(def["lead"]))
 	_next.text = UiKit.upper(tr("UI_GUIDE_NEXT"))
-	_next.disabled = index >= GuidePages.PAGES.size() - 1
+	_next.add_theme_font_size_override("font_size", UiKit.fit_size(_next.text, UiKit.display_font(), UiKit.SIZE_BODY,
+			NEXT.x - NEXT_PAD, 26))
+	_next.disabled = index >= count - 1
 	for id: String in _tab_buttons:
 		_style_tab(_tab_buttons[id] as Button, id == _page)
 	clear(_area)
@@ -112,8 +121,7 @@ func _show(page_id: String) -> void:
 # --- Sekmeler ----------------------------------------------------------------------
 
 ## Sayfa sekmesi: sayfanın ikonu ve sol üstte sırası (baştan sona okunsun).
-func _tab_button(index: int) -> Button:
-	var def := GuidePages.PAGES[index]
+func _tab_button(def: Dictionary, index: int) -> Button:
 	var id := str(def["id"])
 	var b := Button.new()
 	b.name = "Page_" + id
@@ -280,7 +288,7 @@ func _tile_title(db: ContentDB, tile: Dictionary, width: float) -> Label:
 
 
 ## Alttaki satır: küçük ikonlar (Dede'nin yüzü ve önerisi, tekniğin ikonu, tuzak, sandal), yıldızlar
-## ve sağda hap: kilitliyse kilit ve rütbe (ya da sandal), açıksa tekniğin yeri.
+## ve sağda hap: kilitliyse kilit ve rütbe (ya da sandal, Destekçi), açıksa tekniğin yeri.
 func _footer(tile: Dictionary, state: String) -> Control:
 	var foot := HBoxContainer.new()
 	foot.name = "Footer"
@@ -300,6 +308,8 @@ func _footer(tile: Dictionary, state: String) -> Control:
 		foot.add_child(row)
 	foot.add_child(UiKit.spacer())
 	match state:
+		"supporter":
+			foot.add_child(_pill("Lock", tr("UI_GUIDE_SUPPORTER"), "lock", LOCK_PILL))
 		"rank":
 			foot.add_child(_pill("Lock", tr("UI_SHOP_RANK") % int(tile["rank"]), "lock", LOCK_PILL))
 		"boat":

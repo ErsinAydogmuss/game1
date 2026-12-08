@@ -890,6 +890,15 @@ UI_GUIDE_CAT_TEXT,Tekir follows you. Tap when hungry: Tekir eats the cheapest fi
 UI_GUIDE_WARDROBE_TEXT,"Tap your angler: girl or boy, hats, vests and rod wraps. New ones unlock as you play.","Balıkçına dokun: kız ya da oğlan, şapka, yelek, olta kaplaması. Oynadıkça yenileri açılır."
 UI_GUIDE_PHOTO,Photo,Fotoğraf
 UI_GUIDE_PHOTO_TEXT,"The camera in Settings or on a fish card: drag, pick a frame, snap! Photos go to the Olta folder in Files.","Ayarlar'daki ya da balık kartındaki kamera: sürükle, çerçeve seç, çek! Fotoğraflar Dosyalar'da, Olta klasöründe."
+UI_GUIDE_ICE_LEAD,The Supporter Pack's frozen mountain lake: drill through the ice and fish.,"Destekçi Paketi'nin donmuş dağ gölü: buzu del, balık tut."
+UI_GUIDE_ICE_LAKE_TEXT,"Go with ICE LAKE on the map, come back with VILLAGE LAKE. %d new species live here.","Haritadaki BUZ GÖLÜ ile git, KÖY GÖLÜ ile dön. Burada %d yeni tür yaşar."
+UI_GUIDE_ICE_DRILL,Drill,Delik aç
+UI_GUIDE_ICE_DRILL_TEXT,Tap the ice: you walk over and drill. Shallow ice is too thick. Up to %d holes stay open.,"Buza dokun: yürür, burguyla delersin. Sığ yerde buz çok kalın. En çok %d delik açık kalır."
+UI_GUIDE_ICE_JIG,Jig and sonar,Jig ve sonar
+UI_GUIDE_ICE_JIG_TEXT,Hold: the jig rises. Let go: it sinks. The sonar shows a fish coming. Strike when it bites!,"Basılı tut: jig kalkar, bırak: iner. Sonar gelen balığı gösterir. Isırınca VUR!"
+UI_GUIDE_ICE_SLED,Grandpa's sled,Dede'nin kızağı
+UI_GUIDE_ICE_SLED_TEXT,Sell your fish at the sled; the ice gear is there too. White Beard waits deep down.,"Balıkları kızakta satarsın, buz takımı da orada. Derinde Ak Sakal bekler."
+UI_GUIDE_SUPPORTER,Supporter,Destekçi
 UI_AD_TEST,TEST AD,DENEME REKLAMI
 UI_AD_TEST_REWARDED,Rewarded ad (on the phone a real ad plays here),Ödüllü reklam (telefonda burada gerçek reklam oynar)
 UI_AD_TEST_INTERSTITIAL,Interstitial ad (on the phone a real ad plays here),Geçiş reklamı (telefonda burada gerçek reklam oynar)
@@ -921,6 +930,8 @@ UI_NINE_AD_SOLD,Double it is! Here's %s more coins.,"İki katı oldu! Al bakalı
 UI_NINE_AD_MISSED,"The ad stopped early, so no reward this time.","Reklam yarıda kaldı, bu sefer ödül yok."
 UI_SUPPORTER_TITLE,Supporter Pack,Destekçi Paketi
 UI_SUPPORTER_INTRO,"If you enjoy Olta, you can support the game. Everything in the game unlocks by playing: the pack only adds looks and removes the in-between ads.","Olta'yı sevdiysen oyunu destekleyebilirsin. Oyundaki her şey oynayarak açılır: paket yalnızca görünüş verir ve geçiş reklamlarını kaldırır."
+UI_SUPPORTER_INTRO_ICE,"If you enjoy Olta, you can support the game. Everything at Village Lake unlocks by playing: the pack adds Ice Lake and new looks, and removes the in-between ads.","Olta'yı sevdiysen oyunu destekleyebilirsin. Köy Gölü'ndeki her şey oynayarak açılır: paket Buz Gölü'nü ve yeni süsleri ekler, geçiş reklamlarını kaldırır."
+UI_SUPPORTER_ICE,Ice Lake: a frozen mountain lake (rank %d),Buz Gölü: donmuş dağ gölü (rütbe %d)
 UI_SUPPORTER_THANKS_INTRO,Thank you for supporting Olta! Everything in the pack is yours.,Olta'yı desteklediğin için teşekkürler! Paketteki her şey senin.
 UI_SUPPORTER_NO_ADS,No in-between ads,Geçiş reklamı yok
 UI_SUPPORTER_OUTFIT,"Captain's hat, golden vest and rod","Kaptan şapkası, altın yelek ve olta"
@@ -945,6 +956,7 @@ UI_SUPPORTER_PAINT_TOGGLE,Paint: %s,Boya: %s
 UI_SUPPORTER_ON,On,Açık
 UI_SUPPORTER_OFF,Off,Kapalı
 UI_SHOP_SUPPORTER_DESC,No in-between ads and new looks. Support the game!,Geçiş reklamı yok ve yeni süsler. Oyunu destekle!
+UI_SHOP_SUPPORTER_DESC_ICE,"Ice Lake, new looks, no in-between ads. Support the game!","Buz Gölü, yeni süsler, geçiş reklamı yok. Oyunu destekle!"
 UI_SHOP_SUPPORTER_LOOK,Look,Bak
 UI_DEDE_SUPPORTER,Thank you! Your new hat is in the wardrobe.,Sağ ol evlat! Yeni şapkan dolapta.
 UI_DEBUG_SUPPORTER_ON,Supporter,Destekçi

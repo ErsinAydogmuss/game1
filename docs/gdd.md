@@ -1406,6 +1406,11 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
   - Buzda bırakılan balık göl sevgisini artırmaz (göl sevgisi ana gölün Nadir+ oranını yükseltir: parayla oran olmasın).
   - Dede'nin istekleri ve Gölün Sırrı ana gölde kalır; buz türleri akvaryuma girmez.
   - Oyun saati ve hava ortak: yağmurlu günde Buz Gölü'nde kar yağar, sis aynı; gece Gelincik Balığı çoğalır.
+- **Rehber ve paket (B5):** "Nasıl oynanır?" rehberinin 12. sayfası Buz Gölü (göl, delik, jig ve sonar, Dede'nin
+  kızağı ve Ak Sakal); paketsizken karolarda "Destekçi" hapı, paketle rütbe 5'in hapı; buzda ayarların ve Takım
+  Çantası'nın "?"si bu sayfayı açar. Destekçi panelinin ilk karosu Buz Gölü ("donmuş dağ gölü (rütbe 5)"), giriş
+  yazısı "Köy Gölü'ndeki her şey oynayarak açılır: paket Buz Gölü'nü ve yeni süsleri ekler"; dükkândaki kartta
+  "Buz Gölü, yeni süsler, geçiş reklamı yok". Mağazanın ürün metni `docs/magaza/magaza-metinleri.md`.
 - **Görünüş:** buz yarı saydam (altındaki gölgeler görünür, buzun çatlakları ve kırağısı), delikler koyu su halkası,
   karlı zemin (Ersin'in kar karoları gelince onlarla), ağaçlarda ve kayalarda kar (malzemede yukarı bakan yüz beyaz),
   kar yağışı (yağmurun parçacığı gibi tek çizim), soğuk ışık. Çizim sınırı ≤150 (Buz Gölü'nde dükkân, kedi ve sandal

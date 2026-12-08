@@ -4028,9 +4028,12 @@ func _on_talk() -> void:
 	Sounds.haptic(10)
 
 
-## Rehber o sayfada açılır (bir panelin "?"si ya da ayarlardaki "Nasıl oynanır?").
+## Rehber o sayfada açılır (bir panelin "?"si ya da ayarlardaki "Nasıl oynanır?"). Buzda ayarların ve Takım
+## Çantası'nın "?"si Buz Gölü'nün sayfasını açar (ana gölün ilk sayfası ve teknikleri orada işe yaramaz).
 func _open_guide(page: String) -> void:
 	input.release_all()
+	if on_ice and page in ["basics", "techniques"] and GuidePages.page_index("ice") >= 0:
+		page = "ice"
 	guide_panel.open_guide(page)
 
 
