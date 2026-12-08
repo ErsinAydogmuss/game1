@@ -70,7 +70,7 @@ func _initialize() -> void:
 	elif only.size() == 1 and bool(db.fish_by_id(only[0])["story"]):
 		distances = story_distances(gear)
 	var max_distance: float = gear.range_m + db.rules.escape_extra + gear.escape_extra
-	# Buz: kaçma sınırı her denemede yemin derinliği + pay (FishingSession: tekniğin escape_margin'i).
+	# Buz: kaçma sınırı her denemede takılma uzaklığı + pay (FishingSession: tekniğin escape_margin'i).
 	var vertical_margin := -1.0
 	if technique == ContentDB.ICE:
 		vertical_margin = IceTechnique.new(db.rules).escape_m + gear.escape_extra

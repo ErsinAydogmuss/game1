@@ -37,13 +37,14 @@ const LINE_TIME := 4.0
 ## silinmez, biraz daha uzun kalır.
 const TOO_BIG_PREFIX := "UI_DEDE_TOO_BIG_"
 const ADVICE_TIME := 6.0
-## Buz: balıkçı bir yerin bu kadar yakınındaysa (offset_m'nin ötesi) yürümeden deler (m); burgunun titreşim aralığı
-## (sn); sonarın gelen balığı göstermeye başladığı uzaklık (m).
+## Buz: balıkçı bir yerin bu kadar yakınındaysa (offset_m'nin ötesi) yürümeden deler (m).
 const DRILL_REACH := 0.35
+## Buz: burgunun titreşim tıkırtısının aralığı (sn).
+const DRILL_TICK := 0.22
+## Buz: sonarın gelen balığı göstermeye başladığı uzaklık (m).
+const SONAR_RANGE := 3.5
 ## Buz Gölü'ne ilk gelişte Dede'nin hediyesi (el burgusu ve buz kamışı) verildi.
 const ICE_GIFT_FLAG := "ice_gift"
-const DRILL_TICK := 0.22
-const SONAR_RANGE := 3.5
 ## Dede'nin dolu kovayı söyleyen sözleri: kova boşalınca (bırakma, satış) biter.
 const BUCKET_LINES: Array[String] = ["UI_DEDE_BUCKET", "UI_DEDE_BUCKET_CAST"]
 const STEP_SOUND_EVERY := 0.36
@@ -582,6 +583,7 @@ func _start_session() -> void:
 	# Dede buz tekniğine ilk geçişte söyler (_sync_technique: UI_DEDE_TECH_FIRST_ice).
 	if on_ice and not save.flags.has(ICE_GIFT_FLAG):
 		save.flags[ICE_GIFT_FLAG] = true
+		GameState.save_game()
 		hud.toast_later(tr("UI_ICE_GIFT"), UiKit.ACCENT, "buy", "gift", "ice_gift")
 	if on_ice:
 		ice_marks.sync([] as Array[Vector2])
@@ -832,6 +834,7 @@ func _on_focus_lost() -> void:
 	input.release_all()
 	session.release()
 	_stop_loops()
+	_cancel_drill()
 
 
 ## Makara, gerilim ve zil döngüleri susar (kaçtı, tutuldu, odak kaybı, ayarlar).
@@ -1023,6 +1026,9 @@ func _on_cast_requested(target: Vector2) -> void:
 	if _bucket_full():
 		_refuse_cast()
 		return
+	# Buz Gölü: delerken buza dokunuş yok sayılır (yeniden başlamasın; burgu bitince yem iner).
+	if on_ice and _drilling > 0.0:
+		return
 	_forget_pickups()
 	# Buz Gölü: buza dokunuş delik açar ya da yemi deliğe indirir (_ice_tap).
 	if on_ice:
@@ -1102,7 +1108,11 @@ func _check_pending_cast() -> void:
 		var target := _pending_cast
 		_pending_cast = Dice.NO_POINT
 		angler.stop()
-		_try_cast(target)
+		if on_ice:
+			# Buzda dokunulan yer delik açar ya da yemi oradaki deliğe indirir (en yakın deliğe değil).
+			_ice_tap(target)
+		else:
+			_try_cast(target)
 
 
 func _try_cast(target: Vector2) -> void:
@@ -2256,7 +2266,8 @@ func _fit_technique() -> void:
 	save.technique = fallback
 	_use_technique_gear()
 	if _zone_known:
-		hud.toast_later(tr("UI_TECH_FLY_ONLY"), UiKit.ACCENT, "", "tech_" + fallback, "technique")
+		hud.toast_later(tr("UI_TECH_ICE_ONLY" if on_ice else "UI_TECH_FLY_ONLY"), UiKit.ACCENT, "", "tech_" + fallback,
+				"technique")
 
 
 ## Elindeki teknik burada avlanılmıyorsa geçilen teknik: şamandıra; donmuş gölde gölün ilk hazır tekniği (buz).
@@ -3813,6 +3824,18 @@ func _forget_pickups() -> void:
 	_pending_bottle = false
 	_drill_target = Dice.NO_POINT
 	_drop_target = Dice.NO_POINT
+	_cancel_drill()
+
+
+## Buz: süren delme yarıda kalır (balıkçı yürüdü, panel açıldı, geçiş, odak kaybı): delik açılmaz, burgu kalkar, ses
+## susar, olta ele döner. Delmiyorsa bir şey yapmaz.
+func _cancel_drill() -> void:
+	if _drilling <= 0.0:
+		return
+	_drilling = 0.0
+	_drill_hole = Dice.NO_POINT
+	ice_drill.stop()
+	Sounds.set_loop("drill", false)
 
 
 # --- Gölün Sırrı: şişe ve mektup ----------------------------------------------------
@@ -4202,7 +4225,7 @@ func _tend_ads(delta: float) -> void:
 func _ads_calm() -> bool:
 	return session.state == FishingSession.State.IDLE and not _card_up() and _quick_catch < 0.0 and _film == null \
 			and not fade.busy() and not _choosing and not angler.is_walking() and not keeper.present() \
-			and boss.present().is_empty()
+			and boss.present().is_empty() and _drilling <= 0.0
 
 
 ## "Reklamlar hakkında" kartı kapandı: ilk kez açıldıysa (Ayarlar'dan bilgi olarak değil) reklamlar başlar (AB'de
@@ -4522,6 +4545,7 @@ func _build_ui() -> void:
 		input.release_all()
 		session.release()
 		_stop_loops()
+		_cancel_drill()
 		# Hikâye yalnızca olta boşken yeniden izlenir (film iskelede baştan oynar).
 		settings_panel.story_ready = session.state == FishingSession.State.IDLE and not _card_up() and _film == null
 		settings_panel.photo_ready = settings_panel.story_ready and not fade.busy()

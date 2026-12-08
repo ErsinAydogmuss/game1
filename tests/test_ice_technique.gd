@@ -223,12 +223,13 @@ func test_fish_comes_to_the_jig_and_the_fight_is_vertical() -> void:
 		if session.state != FishingSession.State.BITING:
 			continue
 		assert_true(not _first(log, "notice").is_empty() and not _first(log, "arrive").is_empty(), "fark etti ve geldi")
-		var depth := ice.depth
+		# Deliğin ağzındaki yem de en az fight_min_m'lik bir çekişme ister.
+		var depth := maxf(ice.depth, ice.fight_min_m)
 		session.press()
 		log.append_array(session.poll_events())
 		var hook := _first(log, "hook")
 		assert_true(not hook.is_empty(), "takıldı")
-		assert_between(float(hook["distance"]), depth - 0.001, depth + 0.001, "çekişmenin uzaklığı yemin derinliği")
+		assert_between(float(hook["distance"]), depth - 0.001, depth + 0.001, "çekişmenin uzaklığı yemin derinliği (en az fight_min_m)")
 		assert_eq(session.fight_point(), session.bobber, "balık deliğin altında")
 		assert_between(session.reel.max_distance, depth + ice.escape_m - 0.001, depth + ice.escape_m + 0.001,
 				"kaçma sınırı derinlik + pay")
@@ -238,6 +239,32 @@ func test_fish_comes_to_the_jig_and_the_fight_is_vertical() -> void:
 			caught += 1
 	assert_true(vertical >= 4, "oynatan oyuncuya balık gelir (%d/6)" % vertical)
 	assert_true(caught >= 3, "iyi oyuncu çoğunu tutar (%d)" % caught)
+
+
+## Deliğin ağzında takılan balık hemen tutulmaz: dikey çekişme en az fight_min_m (yoksa ilk adımda catch_m'nin
+## içindeydi).
+func test_shallow_hook_still_fights() -> void:
+	var fought := 0
+	for seed in [3, 4, 5, 6, 7, 8]:
+		var session := _session(seed)
+		var ice := session.technique as IceTechnique
+		assert_true(_drop(session), "yem indi")
+		var log: Array[Dictionary] = []
+		_jig_for(session, 90 * HZ, log, 12, 60, FishingSession.State.BITING)
+		if session.state != FishingSession.State.BITING:
+			continue
+		ice.depth = ice.top_m
+		session.press()
+		log.append_array(session.poll_events())
+		var hook := _first(log, "hook")
+		assert_true(not hook.is_empty(), "takıldı")
+		assert_between(float(hook["distance"]), ice.fight_min_m - 0.001, ice.fight_min_m + 0.001, "en kısa çekişme")
+		assert_true(ice.fight_min_m > session.rules.catch_m + 0.5, "kepçe payının epey ötesinde")
+		for i in HZ / 4:
+			session.step()
+		assert_eq(session.state, FishingSession.State.FIGHTING, "çeyrek saniyede tutulmadı")
+		fought += 1
+	assert_true(fought >= 3, "denenen ısırma (%d)" % fought)
 
 
 ## Oynatmayan oyuncuya balık gelmez (yem dipte durur).

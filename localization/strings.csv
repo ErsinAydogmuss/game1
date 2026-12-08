@@ -420,6 +420,7 @@ UI_DEDE_SUGGEST_rocky_point,"Spin by the rocks, kid: zander come bigger and pric
 UI_DEDE_SUGGEST_deep_water,"Ledger the deep, kid: catfish come bigger and pricier!","Derinde dip dene evlat: yayın iri ve değerli gelir!"
 UI_DEDE_SUGGEST_stream_mouth,"Try a fly here, kid: trout come bigger and pricier!","Burada sinek dene evlat: alabalık iri ve değerli gelir!"
 UI_TECH_FLY_ONLY,Flies only at the stream mouth,Sinek yalnızca dere ağzında
+UI_TECH_ICE_ONLY,On the ice: ice fishing only,Buzda yalnızca buz tekniği
 UI_NINE_FLY_ZONE,"Use it at the stream mouth, dear: the trout are there.","Dere ağzında kullan evladım, alabalık orada."
 UI_FLY_STILL,Still water,Durgun su
 UI_DEDE_FLY_STILL,"A fly won't drift on still water, kid. Cast on the current!","Durgun suda sinek kımıldamaz evlat. Akıntıya at!"

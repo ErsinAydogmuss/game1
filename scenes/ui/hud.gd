@@ -842,8 +842,6 @@ class RankBar extends Control:
 		draw_rect(Rect2(rect.position, Vector2(rect.size.x * clampf(progress, 0.0, 1.0), rect.size.y)), UiKit.ACCENT)
 
 
-## Gerilim çubuğu: yeşil → sarı → kırmızı dolgu, sınırda çizgi, altında kopma sayacı; balık
-## çırpınırken "!" ve sarsıntı, kırmızıdayken "BIRAK!" yazısı.
 ## Buz Gölü'nün sonarı (buzda balıkçıların "flaşörü"): delikten dibe su sütunu; yem turuncu bir nokta (misinası
 ## buzdan iner), gelen balık yeşil bir leke (yaklaştıkça dipten yeme yükselir; ısırınca kırmızı, titrer), altta
 ## yemin derinliği. Balığın derinliği yalnızca görünüş (gölgeler düzlemde). Her kare yeniden çizilir: yalnızca
@@ -918,6 +916,8 @@ class IceSonar extends Control:
 		draw_texture_rect(UiKit.disc(), Rect2(cx - 13, jig_y - 13, 26, 26), false, JIG)
 
 
+## Gerilim çubuğu: yeşil → sarı → kırmızı dolgu, sınırda çizgi, altında kopma sayacı; balık
+## çırpınırken "!" ve sarsıntı, kırmızıdayken "BIRAK!" yazısı.
 class TensionBar extends Control:
 	const BAR := Vector2(720, 54)
 	## Çubuğun gösterdiği en yüksek gerilim (patlamada 1'in üstüne çıkar).

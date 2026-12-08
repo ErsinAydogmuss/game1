@@ -6,7 +6,7 @@ extends Technique
 ## yalnızca oynayan yemi (durunca kısa bir süre daha) her yönden fark eder, deliğe gelir, dürter (bu sırada dokunmak
 ## balığı ürkütür: oynatan el durmayı bir an geç fark eder, ilk forgive dokunuşta balık yalnızca irkilir, sonra
 ## kaçar), ısırır: VUR. Yem deliğin ağzına gelince atış biter (uzun basılı tutmak: geri sarma). Çekişme
-## dikey ve kısa: uzaklık yemin derinliği, balık derinlik + escape_m'yi geçerse buzun altında kaçar; gerilim, kopma
+## dikey ve kısa: uzaklık yemin derinliği (en az fight_min_m), balık uzaklık + escape_m'yi geçerse buzun altında kaçar; gerilim, kopma
 ## ve kaçma ortak (ReelModel). Yem kullanmaz (jig tükenmez). Sayılar rules.json techniques.ice; zarlar balığın kendi
 ## zarından (aynı girdilerle aynı sonuç).
 
@@ -16,7 +16,7 @@ var down_speed: float = 1.5
 ## Duran yemi balıklar bu kadar adım daha fark eder.
 var grace_steps: int = 48
 ## Yem bu derinliğe (deliğin ağzı) kesintisiz home_hold_steps basılı tutulunca gelirse atış biter (m; kısa dokunuş
-## yemi ağızda tutar, atışı bitirmez). Deliğe düşen yem drop_m derine kendiliğinden iner.
+## yemi ağızda tutar, atışı bitirmez). Deliğe düşen yem önce drop_m derinde belirir, sonra kendiliğinden dibe süzülür.
 var top_m: float = 0.3
 var home_hold_steps: int = 36
 var drop_m: float = 0.3
@@ -25,6 +25,9 @@ var bottom_gap_m: float = 0.4
 var rest_min_m: float = 0.8
 ## Dikey çekişmede balık derinlik + bu kadar uzaklaşırsa kaçar (m).
 var escape_m: float = 2.0
+## Dikey çekişmenin en kısa uzaklığı (m): deliğin ağzında takılan balık da takılınca dibe kaçar (yoksa ilk adımda
+## tutulurdu: catch_m).
+var fight_min_m: float = 1.5
 ## Geri sarma süresi (adım; yem zaten deliğin ağzında).
 var retrieve_steps: int = 18
 ## Dürterken bu kadar dokunuşu balık bağışlar (yalnızca irkilir; sonraki kaçırır).
@@ -51,6 +54,7 @@ func _init(fishing_rules: FishingRules) -> void:
 	bottom_gap_m = rig.num("bottom_gap_m", bottom_gap_m)
 	rest_min_m = rig.num("rest_min_m", rest_min_m)
 	escape_m = rig.num("escape_m", escape_m)
+	fight_min_m = rig.num("fight_min_m", fight_min_m)
 	retrieve_steps = maxi(1, rig.steps("retrieve", 0.3))
 	forgive = maxi(0, int(rig.num("forgive", forgive)))
 	holes = IceHoles.new(rig)
@@ -70,8 +74,8 @@ func min_cast(_s: FishingSession) -> float:
 	return 0.0
 
 
-## Yem deliğe girdi: buzun hemen altında; oradan dibe süzülür (iniş de oynatmadır). Delik sessiz: gölgeler ürkmez
-## (vazgeçmiş balıklar yeni atışı yeniden fark edebilir: ShadowSim.scare).
+## Yem deliğe girdi: buzun hemen altında; oradan dibe süzülür (iniş de oynatmadır). Delik sessiz: korkutma yarıçapı
+## 0 (ShadowSim.scare yalnızca vazgeçmiş balıkların sıkılmasını sıfırlar: yeni atışı yeniden fark edebilirler).
 func land(s: FishingSession) -> void:
 	s.land_rig()
 	s.sim.scare(s.bobber, 1.0)
@@ -135,13 +139,13 @@ func uses_bait() -> bool:
 	return false
 
 
-## Çekişme dikey: balık deliğin altında, uzaklığı yemin derinliği.
+## Çekişme dikey: balık deliğin altında, uzaklığı yemin derinliği (en az fight_min_m).
 func vertical() -> bool:
 	return true
 
 
 func fight_distance(_s: FishingSession) -> float:
-	return depth
+	return maxf(depth, fight_min_m)
 
 
 func escape_margin(s: FishingSession) -> float:

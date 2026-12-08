@@ -1340,15 +1340,16 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
   - Sonar (ekranın solunda, yem delikteyken): buz, su, dip, metre çizgileri, yemin derinliği ("2,4 m"), gelen balığın
     yakınlığı; ısırınca balık kırmızı ve titrer.
   - Balık dürter (dokunmak: ilk seferde balık irkilir, sonra kaçar), sonra ısırır: VUR (0,8 sn). Çekişme kısa ve dikey:
-    balık deliğin altında, uzaklık yemin derinliği, balık derinlik + 2 m'yi geçerse buzun altında kaçar; gerilim, kopma
+    balık deliğin altında, uzaklık yemin derinliği (en az 1,5 m: deliğin ağzında takılan balık da dibe kaçar, hemen
+    tutulmaz), balık uzaklık + 2 m'yi geçerse buzun altında kaçar; gerilim, kopma
     ve kaçma ortak `ReelModel`. Su halkaları yalnızca deliklerde (buzun üstünde halka olmaz).
   - Takım: 3 buz kamışı (ilki ve el burgusu Dede'nin hediyesi: ilk gelişte bildirim), 3 jig (kurşun jig, balans yemi,
     ışıltılı jig; tükenmez); makara ve misina ortak (her teknikte). Dükkânda buz sekmeleri, Takım Çantası'nda buz
     karosu (yalnızca buzdayken). Dede'nin buzda 5 öğüdü, ilk 3 atışın ipuçları.
   - Ölçü (`session_timing.gd -- --technique=ice --spot=ice_lake`: yürüyüp delen, dur-kalk oynatan bot; `sim.json`
-    `techniques.ice`): hazırdan ısırmaya ortalama 9,5 sn (yürüme ve delme dahil), dürtmeler 1,1–2,8 sn, balık
-    0,8–4,3 m derinde takılır, çekişme ortalama 2 sn. `reel_report.gd -- --technique=ice`: başlangıç takımıyla
-    1–3★ her tür iyi oyuncuya kolay (1,2–3,5 sn), hep basılı tutan %10–45 koparır; taşımayı aşan 4–5★ çoğunlukla
+    `techniques.ice`): hazırdan ısırmaya ortalama 9,4 sn (yürüme ve delme dahil), dürtmeler 1,1–2,8 sn, balık
+    1,5–4,1 m'de takılır, çekişme ortalama 2,2 sn. `reel_report.gd -- --technique=ice`: başlangıç takımıyla
+    1–3★ her tür iyi oyuncuya kolay (1,5–3,2 sn), hep basılı tutan %9–54 koparır; taşımayı aşan 4–5★ çoğunlukla
     kopar. Türlerin çekişmesi B4'te ayarlanır (hep basılı tutan çoğunu koparsın).
 - **Türler** (defterde ayrı sayfa "Buz Gölü 0/6"; ana gölün 19 türü, canavarları ve finali paketsiz tamamlanır):
 

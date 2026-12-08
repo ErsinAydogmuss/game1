@@ -8213,9 +8213,9 @@ func _ice_jig() -> void:
 	await _tap(finger)
 	await _wait_frames(3)
 	var fighting := _state() == FishingSession.State.FIGHTING
-	var vertical := fighting and session.fight_point() == session.bobber and session.reel.distance <= ice.depth + 0.01
-	_check("VUR → çekişme dikey (balık deliğin altında, %.2f m ≤ yemin derinliği %.2f m)" % [session.reel.distance if fighting
-			else -1.0, ice.depth], vertical and not sonar.visible)
+	var vertical := fighting and session.fight_point() == session.bobber and session.reel.distance <= maxf(ice.depth, ice.fight_min_m) + 0.01
+	_check("VUR → çekişme dikey (balık deliğin altında, %.2f m ≤ yemin derinliği %.2f m, en az %.1f m)" % [
+			session.reel.distance if fighting else -1.0, ice.depth, ice.fight_min_m], vertical and not sonar.visible)
 	await _wait_frames(10)
 	await _shot("04_cekisme")
 	if fighting:
