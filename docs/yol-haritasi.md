@@ -317,18 +317,30 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
   çipinde ve panellerde kar ikonu (`SkyIcons` "weather_snow", kodla), Dede'nin buzdaki hava sözleri, ortam sesi
   rüzgâr ve buzun çıtırtısı (`ice`), kar yağarken `snow`; ısındırma rafında kar; `ice` botunda görünüşler (7 görünüş,
   ÖLÇÜ satırları, gölge karşıtlığı ≥0,25, en çok 106 çizim), `test_ice_look`.
-- [ ] B3 Buz tekniği: `IceTechnique` (delik aç: en çok 3, oynatma: basılıyken yem çıkar, bırakınca iner, buzun
-  altından gelen gölge yalnızca oynayan yemi fark eder, dürtme, VUR, dikey kısa çekişme), takım (3 buz kamışı, 3 jig;
-  burgu Dede'nin hediyesi), dükkânda buz sekmeleri, Takım Çantası'nda buz karosu, ilk 3 atışın ipuçları, Dede'nin
-  öğütleri; `session_timing.gd -- --technique=ice --spot=ice_lake` → `sim.json`, `reel_report.gd -- --technique=ice`.
+- [x] B3 Buz tekniği: çekirdek (B3a) `IceTechnique` (yem yalnızca yanındaki deliğe iner; basılıyken kalkar, bırakınca
+  dibin üstüne süzülür; uzun basış eve getirir; gölge yalnızca oynayan yemi her yönden fark eder, dürter, ısırır: VUR;
+  çekişme dikey: uzaklık yemin derinliği, kaçma sınırı derinlik + 2 m) ve `IceHoles` (en çok 3, dördüncüsü en eskisini
+  dondurur; derin su ve kıyıdan uzak; kayda yazılmaz), takım (3 buz kamışı: ilki Dede'nin hediyesi, 3 jig), dükkânda
+  buz sekmeleri ve Takım Çantası'nda buz karosu (yalnızca buzdayken), göl değişince teknik hatırlanır
+  (`Economy.fallback_technique`), rehber ve defter yalnızca ana gölün teknikleri, `test_ice_technique`. Sunum (B3b):
+  buza dokun → yürü ve burguyla del (`IceDrill`: döner, gömülür, kırıntı; burgunun sesi `drill`; titreşim), sığ buzda
+  "buz çok kalın", delikler tek ağ (`IceHoleMarkers`), jig (`Bobber` "jig"; oynarken delikte parıltı), sonar
+  (`Hud.IceSonar`: derinlik, dip, gelen balık, ısırınca kırmızı), eylem düğmesi DELİK AÇ / İNDİR / OYNAT, halkalar
+  yalnızca deliklerde, Dede'nin hediyesi ve buz öğütleri, ilk 3 atışın ipuçları; yem dibe hızlı süzülür (dibin üstünde
+  oynatma: çekişme ~2 sn). Ölçüm: `session_timing.gd -- --technique=ice --spot=ice_lake` (yürüyüp delen bot) →
+  `sim.json` `techniques.ice`, `reel_report.gd -- --technique=ice` (dikey kaçma sınırı). `ice` botu: delik, oynatma,
+  balık, dikey çekişme, dördüncü delik (`--part=jig` yalnızca bu bölüm; 110 çizim). Rehberde Buz Gölü sayfası B5'e
+  kaldı (sekme satırına 12. sayfa sığmıyor).
 - [ ] B4 Türler ve canavar: 5 tür (Ripus, Kutup Alabalığı, Gelincik Balığı, Göl Alası, Kristal Balık; kodla
   biçimleri `FishMesh`) ve Ak Sakal (iki dalış, en iyi buz takımı, ödül), oranlar ve kendi şans garantisi, defterde
   "Buz Gölü 0/6" sayfası, bölge kartı, akvaryum ve istekler buz türlerini almaz, buzda bırakmak sevgi vermez; katalog
-  (`fish_catalog.gd`).
+  (`fish_catalog.gd`). Buz türlerinin çekişmesi (B3'te hepsi kısa: hep basılı tutan çoğunu koparsın, en iyi buz
+  takımıyla da beceri gereksin) ve `test_reel_model` korkuluğu buzda da.
 - [ ] B5 Denge ve yayın: `test_economy` (buzun dakikada parası ve rütbe puanı ana gölün aynı rütbedeki en iyi
-  bölgesini geçmez), `ice` botu tam (geçiş, delik, oynatma, çekişme, kızakla satış, canavar, dönüş, çizim ≤150, TR ve
-  EN), Destekçi panelinin içindekilerine Buz Gölü, mağazanın ürün metni, sürüm 1.2.0 (iPhone yapı 8, Android 9),
-  telefon denemesi, mağaza görüntüsü (isteğe bağlı), inceleme ajanı.
+  bölgesini geçmez; denge botu buzda oynar: `SessionSim` `sim.json` `techniques.ice`), `ice` botu tam (geçiş, delik,
+  oynatma, çekişme, kızakla satış, canavar, dönüş, çizim ≤150, TR ve EN), rehberde Buz Gölü sayfası (sekmeler iki
+  satır ya da buzda ayrı rehber), Destekçi panelinin içindekilerine Buz Gölü, mağazanın ürün metni, sürüm 1.2.0
+  (iPhone yapı 8, Android 9), telefon denemesi, mağaza görüntüsü (isteğe bağlı), inceleme ajanı.
 - Ersin'den görseller (Parti 6; gelmezse kodla çizilen yedekler kullanılır): Buz Gölü rozeti, haritadaki kartın
   resmi (karlı dağ gölü), 4 karlı zemin karosu (kar, karlı çim, taşlı kar, buz kenarı), buz tekniğinin ikonu, 3 buz
   kamışı ve 3 jig resmi, el burgusu.

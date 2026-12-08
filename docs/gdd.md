@@ -1325,14 +1325,31 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
 - **Satış ve takım:** kova dolunca SAT: Dede "Kızağa yükle, Nine'ye ben götürürüm" der, Nine'nin dükkânı uzaktan
   açılır ama bu kez satış da yapılır (göl değiştirmeden). Buz takımı Nine'nin dükkânında (buz tekniğinin sekmeleri).
   El burgusu Dede'nin hediyesi (ilk gelişte, bedava).
-- **Buz tekniği** (yeni teknik `ice`, yalnızca Buz Gölü'nde; ana gölde ve öteki teknikler buzda yok):
-  - Buza dokun: balıkçı oraya yürür, burguyla delik açar (~1,2 sn: buz kırıntısı, ses, titreşim). En çok 3 delik;
-    dördüncü açılınca en eskisi donar. Delikler kayda yazılmaz (yeniden açmak kolay).
-  - Deliğe dokun (ya da yanındayken AT): yem deliğe iner, buzun altına. Basılı tut: yem yukarı çekilir; bırak: süzülerek
-    iner (oynatma). Buzun altındaki gölgeler yalnızca oynayan yemi fark eder, deliğe gelir.
-  - Balık dürter (kamışın ucu seğirir, delikte halka), sonra ısırır: VUR. Çekişme kısa ve dikey: uzaklık suyun derinliği
-    (2–6 m); gerilim, kopma ve kaçma ortak `ReelModel`.
-  - Takım: 3 buz kamışı, 3 jig (kurşun jig, balans yemi, ışıltılı jig); makara ve misina ortak (her teknikte).
+- **Buz tekniği** (yeni teknik `ice`, yalnızca Buz Gölü'nde; ana gölde ve öteki teknikler buzda yok). B3'te yapıldı:
+  - Buza dokun: balıkçı deliğin yanına yürür, el burgusuyla delik açar (1,2 sn: burgu döner ve buza gömülür, buz
+    kırıntısı saçılır, burgunun hırıltısı, titreşim tıkırtısı; olta o sırada elde değil). Delik en az 1,5 m derin suya
+    ve kıyıdan 0,8 m içeriye açılır; sığ buzda "Burada buz çok kalın" (oraya yalnızca yürünür). En çok 3 delik,
+    aralarında en az 1,6 m; dördüncü açılınca en eskisi donar (bildirim). Delikler kayda yazılmaz (yeniden açmak kolay).
+    Delikler tek ağ: koyu su, mavi buz kenarı, düzensiz kar kırıntısı halkası (tek çizim).
+  - Delik açılınca yem kendiliğinden iner; sonra deliğe dokun (1,3 m yakınındaysa) ya da eylem düğmesi İNDİR. Yanında
+    delik yoksa eylem düğmesi DELİK AÇ (balıkçının önüne açar).
+  - Yem (jig) buzun hemen altından dibin 0,4 m üstüne süzülür (1,5 m/sn). Basılı tut: yem kalkar (1,5 m/sn); bırak:
+    hemen iner. Kısa basışlarla yem dibin üstünde oynar (eylem düğmesi OYNAT). Uzun basış (deliğin ağzında 0,6 sn)
+    yemi eve getirir. Buzun altındaki gölgeler yalnızca oynayan yemi (durunca 0,8 sn daha) her yönden 3 m'den fark
+    eder, deliğe gelir; delikte parıltı oynayan yemi gösterir.
+  - Sonar (ekranın solunda, yem delikteyken): buz, su, dip, metre çizgileri, yemin derinliği ("2,4 m"), gelen balığın
+    yakınlığı; ısırınca balık kırmızı ve titrer.
+  - Balık dürter (dokunmak: ilk seferde balık irkilir, sonra kaçar), sonra ısırır: VUR (0,8 sn). Çekişme kısa ve dikey:
+    balık deliğin altında, uzaklık yemin derinliği, balık derinlik + 2 m'yi geçerse buzun altında kaçar; gerilim, kopma
+    ve kaçma ortak `ReelModel`. Su halkaları yalnızca deliklerde (buzun üstünde halka olmaz).
+  - Takım: 3 buz kamışı (ilki ve el burgusu Dede'nin hediyesi: ilk gelişte bildirim), 3 jig (kurşun jig, balans yemi,
+    ışıltılı jig; tükenmez); makara ve misina ortak (her teknikte). Dükkânda buz sekmeleri, Takım Çantası'nda buz
+    karosu (yalnızca buzdayken). Dede'nin buzda 5 öğüdü, ilk 3 atışın ipuçları.
+  - Ölçü (`session_timing.gd -- --technique=ice --spot=ice_lake`: yürüyüp delen, dur-kalk oynatan bot; `sim.json`
+    `techniques.ice`): hazırdan ısırmaya ortalama 9,5 sn (yürüme ve delme dahil), dürtmeler 1,1–2,8 sn, balık
+    0,8–4,3 m derinde takılır, çekişme ortalama 2 sn. `reel_report.gd -- --technique=ice`: başlangıç takımıyla
+    1–3★ her tür iyi oyuncuya kolay (1,2–3,5 sn), hep basılı tutan %10–45 koparır; taşımayı aşan 4–5★ çoğunlukla
+    kopar. Türlerin çekişmesi B4'te ayarlanır (hep basılı tutan çoğunu koparsın).
 - **Türler** (defterde ayrı sayfa "Buz Gölü 0/6"; ana gölün 19 türü, canavarları ve finali paketsiz tamamlanır):
 
   | Tür | Nadirlik | Not |
