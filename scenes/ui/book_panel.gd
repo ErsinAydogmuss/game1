@@ -160,6 +160,7 @@ func refresh() -> void:
 	else:
 		set_header(tr("UI_BOOK"), "book", WIDTH)
 	var count := PanelContainer.new()
+	count.name = "Count"
 	count.add_theme_stylebox_override("panel", UiKit.pill_style(Color(0.18, 0.1, 0.04, 0.85)))
 	var fish := species(db, lake())
 	var found := 0

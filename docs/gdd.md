@@ -1356,11 +1356,36 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
   | Tür | Nadirlik | Not |
   |---|---|---|
   | Ripus | Sıradan | sürü balığı, küçük, gümüş |
-  | Kutup Alabalığı | İyi | kırmızı karınlı |
+  | Kutup Alabalığı | Güzel | kırmızı karınlı |
   | Gelincik Balığı | Nadir | gece daha çok (×2; gündüz az), çenesinde tek bıyık |
   | Göl Alası | Destansı | iri, benekli |
   | Kristal Balık | Efsanevi | yarı saydam, buz mavisi; korunur, göle bırakılır |
   | Ak Sakal (canavar) | Efsanevi | dev, ak bıyıklı gelincik; en iyi buz takımıyla; göle bırakılır, ödül parası |
+
+  B4'te yapıldı (oranlar ve değerler `docs/balik-katalogu.md` "Buz Gölü"):
+  - Türler yalnızca buz tekniğiyle gelir (`affinity` yalnızca `ice`); jig türü çeker: kurşun jig ripusu, balans yemi
+    kutup alabalığını, ışıltılı jig gelincik ve göl alasını. Kurşun jigle Nadir+ %17, ışıltılı jigle %32. Değerler
+    küçük (ripus 4–11, göl alası 48–128 para): kazancın dengesi B5'te ölçülür.
+  - Biçimleri kodla (`FishMesh.SHAPES`): ripus ince ve gümüş, kutup alabalığı kırmızı karınlı ve açık benekli,
+    gelincik koyu ve uzun, çenesinde tek bıyık (`chin`), göl alası iri ve açık benekli, kristal balık buz mavisi ve
+    benekli, Ak Sakal uzun, açık gri, ak bıyıklı.
+  - Çekişme (`reel_report.gd -- --technique=ice`): başlangıç takımıyla 1–3★ kusursuz oyuncuya 2–5 sn (tepkisi 0,7 sn
+    olana 2,5–13 sn), hep basılı tutan ripusun %40'ını, ötekilerin %83–95'ini koparır; takımın taşımasını aşan
+    4–5★ çoğunlukla kopar. En iyi buz takımıyla kusursuz oyuncuya 1–3 sn, hep basılı tutan yine gelinciğin, göl alasının
+    ve kristal balığın %62–78'ini koparır (`test_reel_model` `test_ice_gear_keeps_skill_relevant`).
+  - Ak Sakal: buzun tek bölgesinin canavarı (`Bosses.ICE_IDS`; ana gölün altı canavarına ve finale sayılmaz). Şartı ana
+    gölünkiler gibi (`Bosses.ready`): en iyi buz takımı (usta buz kamışı, ışıltılı jig, usta makarası, usta
+    florokarbon), atış başına %35 zar; takım ona ayrılır, 1,4 sn sonra deliğin yakınında derin suda belirir (halkalar
+    delikte: buzun üstünde halka yok), oynayan yeme gelir. Dalışlı balık en az 4 m derinden çekişir (`dive_min_m`):
+    iki dalış, dalarken basılı tutan koparır; kaçarsa 20 sn sonra zarsız döner. İyi oyuncuya ortalama 12–23 sn,
+    hep basılı tutan tutamaz. Ödül 2500 para; satılmaz, buzun altına bırakılır.
+  - Şans garantisi ayrı sayaçla (`save.ice_pity`, `CatchOdds.counters`); buzda (ya da buzun türünü) bırakmak sevgi
+    vermez (`WorldState.release(…, frozen)`); akvaryum, kıyafetlerin tür sayısı (`Records.species_count`'un gölü) ve
+    Dede'nin istekleri buz türlerini almaz (buzda istekler ilerlemez).
+  - Defter iki gölü gösterir: açılışta oyuncunun gölü, altta öteki gölün düğmesi (KÖY GÖLÜ / BUZ GÖLÜ: paket ya da
+    buzdan bir tür varsa). Buzun sayfası "Buz Gölü n / 6" (beş tür ve Ak Sakal), oranlar buz tekniğiyle ve buzun şans
+    garantisiyle; Gölün Sırrı düğmesi yalnızca ana gölün sayfasında. Bölge kartında Ak Sakal'ın satırı (eksik takım,
+    yenildi); Dede buzda tutan oyuncuya Ak Sakal'ı bir kez anlatır.
 
 - **Adil kalsın diye** (gelir kuralları 3 ve 7):
   - Kazanç ana gölü geçmez: aynı takım kademesinde Buz Gölü'nün dakikada parası ve rütbe puanı ana gölün o rütbede

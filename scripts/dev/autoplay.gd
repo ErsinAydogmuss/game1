@@ -8002,6 +8002,17 @@ func _play_ice() -> void:
 		await _ice_looks()
 		_finish_checks()
 		return
+	if _perf_part == "species":
+		# Yalnızca buzun türleri ve Ak Sakal (B4): paketli, doğrudan buza, gölün ortasına.
+		StoreRules.grant(save, StoreRules.SUPPORTER)
+		var from := main
+		main.call("_travel_lake", IceLake.ID)
+		_check("buza geçildi", await _adopt_main(from, 15.0) and bool(main.get("on_ice")))
+		await _wait(1.0)
+		await _ice_to_middle()
+		await _ice_species()
+		_finish_checks()
+		return
 	if _perf_part == "jig":
 		# Yalnızca buz tekniği: paketli, doğrudan buza.
 		StoreRules.grant(save, StoreRules.SUPPORTER)
@@ -8074,6 +8085,7 @@ func _play_ice() -> void:
 	await _shot("03_buz")
 	# 4) Buz tekniği (B3): delik, oynatma, sonar, dikey çekişme, dördüncü delik.
 	await _ice_jig()
+	await _ice_species()
 	await _ice_looks()
 	# 5) Kova dolu → SAT → Dede'nin kızağı: dükkân yerinde (kararmadan) Kova sekmesinde açılır, satış olur.
 	save.bucket.clear()
@@ -8154,11 +8166,7 @@ func _ice_jig() -> void:
 		var told := await _wait_toast(UiKit.upper(tr("UI_ICE_THICK")), 2.0)
 		await _wait_until(func() -> bool: return not _angler().is_walking(), 6.0)
 		_check("sığ buza dokun → buz kalın, delik yok", told and holes.points.is_empty() and float(main.get("_drilling")) <= 0.0)
-	# Gölün ortasına doğru yürür (yürüyüş doğrudan: buza dokunmak delik açardı).
-	var middle: Vector2 = lake.basins[0]["center"] if not lake.basins.is_empty() else Vector2.ZERO
-	main.call("_walk_route", middle.lerp(_angler().pos2(), 0.45))
-	await _wait_until(func() -> bool: return not _angler().is_walking(), 8.0)
-	await _wait(0.5)
+	await _ice_to_middle()
 	var spots := _ice_spots(lake, holes, 5)
 	_check("buzda delinebilen yerler (%d)" % spots.size(), spots.size() >= 4)
 	if spots.size() < 4:
@@ -8249,6 +8257,256 @@ func _ice_jig() -> void:
 	_check("uzun basış yemi eve getirir (olta boşta)", _state() == FishingSession.State.IDLE)
 	await _wait(0.4)
 	await _shot("04_delikler")
+
+
+## Gölün ortasına doğru yürür (yürüyüş doğrudan: buza dokunmak delik açardı).
+func _ice_to_middle() -> void:
+	var lake := _session().lake
+	var middle: Vector2 = lake.basins[0]["center"] if not lake.basins.is_empty() else Vector2.ZERO
+	main.call("_walk_route", middle.lerp(_angler().pos2(), 0.45))
+	await _wait_until(func() -> bool: return not _angler().is_walking(), 8.0)
+	await _wait(0.5)
+
+
+## Buzun türleri ve Ak Sakal (B4; docs/gdd.md §10.10): yeni buz türünün kartında Göle bırak (göl sevgisi aynı: sevgi ana
+## gölün; defterde bırakıldı); bölge kartında Ak Sakal'ın satırı eksik takımla; defter buzda açılır (başlık Buz Gölü,
+## "n / 6", Gölün Sırrı düğmesi yok, KÖY GÖLÜ düğmesi → ana gölün sayfası, orada Gölün Sırrı ve BUZ GÖLÜ; küçülmeden
+## sığar); en iyi buz takımıyla zarı tutan atışta Ak Sakal belirir (bildirim, Dede; halkalar delikte; ≤150 çizim),
+## oynayan yeme gelir, ısırır, VUR, iki dalış (dalışta bırakılır, ipucu), tutulur, elde, ödül, Efsanevi kart (Göle
+## bırak), bildirim sayaçsız; sevgi yine aynı; bölge kartında yenildi.
+func _ice_species() -> void:
+	var db := GameState.db
+	var save := GameState.save
+	var card: FishCard = main.get("card")
+	var map_panel: MapPanel = main.get("map_panel")
+	var zone_panel: ZonePanel = main.get("zone_panel")
+	var book: BookPanel = main.get("book_panel")
+	var boss: BossPresenter = main.get("boss")
+	var finger := Vector2(560, 420)
+	_roomy_bucket()
+	var love := save.love
+	# 1) Yeni buz türü: kartta Göle bırak.
+	save.records.erase("burbot")
+	var caught := await _ice_catch("burbot", 500000, finger)
+	_check("buzda gelincik tutuldu", caught)
+	var card_up := await _wait_until(func() -> bool: return card.visible, 5.0)
+	_check("yeni buz türünün kartı, Göle bırak düğmesi", card_up and card.release_button != null
+			and card.release_button.visible)
+	await _wait(FishCard.MIN_OPEN + 0.3)
+	await _shot("07_gelincik_kart")
+	if card_up and card.release_button != null:
+		await _tap(card.release_button.get_global_rect().get_center())
+		await _wait(0.6)
+	var kept := false
+	for e: Dictionary in save.bucket:
+		kept = kept or str(e["fish"]) == "burbot"
+	_check("buzda bırakmak: kovada yok, defterde bırakıldı, göl sevgisi aynı (%d → %d)" % [love, save.love], not kept
+			and int((save.records.get("burbot", {}) as Dictionary).get("released", 0)) >= 1 and save.love == love)
+	await _wait_state(FishingSession.State.IDLE, 6.0)
+	await _wait_until(func() -> bool: return not _catch_showing(), 4.0)
+	# 2) Bölge kartı: Ak Sakal'ın satırı eksik takımla.
+	await _tap_control(_hud().map_button)
+	await _wait_until(func() -> bool: return map_panel.visible, 2.0)
+	await _wait(0.4)
+	map_panel.zone_requested.emit("ice")
+	await _wait_until(func() -> bool: return zone_panel.visible, 2.0)
+	await _wait(0.6)
+	var need := ZonePanel.boss_text(db, save, IceLake.ID, "ice")
+	var row := zone_panel.find_child("Boss", true, false)
+	_check("buzun bölge kartında Ak Sakal, eksik takım (%s)" % need, row != null and _label_with_text(row, need) != null
+			and need.contains(tr("FISH_white_beard")) and not Bosses.caught(save, "white_beard"))
+	_check("bölge kartı küçülmeden sığar (%.2f)" % zone_panel.fit_scale(), zone_panel.fit_scale() > 0.999
+			and _panel_inside(zone_panel))
+	await _shot("08_buz_bolge_karti")
+	zone_panel.close_panel()
+	await _wait(0.3)
+	map_panel.close_panel()
+	await _wait(0.4)
+	# 3) Defter: buzda açılır, öteki gölün düğmesi; Gölün Sırrı yalnızca ana gölün sayfasında.
+	var letters := save.letters
+	save.letters = maxi(letters, 1)
+	await _tap_control(_hud().book_button)
+	await _wait_until(func() -> bool: return book.visible, 2.0)
+	await _wait(0.6)
+	var title := book.get("_title") as Label
+	var found := 0
+	for id in db.lake_species(IceLake.ID):
+		found += 1 if save.records.has(id) else 0
+	var count := book.find_child("Count", true, false)
+	var lake_button := book.find_child("LakeButton", true, false) as Button
+	_check("defter buzda açılır: %s, %d / 6, KÖY GÖLÜ düğmesi (%s), Gölün Sırrı yok" % [title.text, found,
+			lake_button.text if lake_button else "-"], book.lake() == IceLake.ID
+			and title.text == UiKit.upper(tr("SPOT_ice_lake")) and count != null
+			and _label_with_text(count, "%d / %d" % [found, 6]) != null and lake_button != null and lake_button.visible
+			and lake_button.text == UiKit.upper(tr("SPOT_" + db.main_spot)) and book.find_child("ViewButton", true, false) == null)
+	# Balıkların görünüşü telefonda biraz küçülebilir (öteki botlar gibi: > 0,75); düğme tasarımda ≥122.
+	_check("buzun defteri ekrana ve güvenli alana sığar (%.2f), düğme ≥122" % book.fit_scale(), book.fit_scale() > 0.75
+			and _panel_inside(book) and lake_button != null and lake_button.size.y >= 121.5)
+	var fish_card := book.find_child("Fish_burbot", true, false) as Control
+	if fish_card != null:
+		await _tap_control(fish_card)
+		await _wait(0.4)
+	await _shot("09_defter_buz")
+	# Kartın seçimi alttaki satırı yeniden kurar (düğme yeni düğüm).
+	lake_button = book.find_child("LakeButton", true, false) as Button
+	if lake_button != null:
+		await _tap_control(lake_button)
+		await _wait(0.6)
+	lake_button = book.find_child("LakeButton", true, false) as Button
+	_check("KÖY GÖLÜ → ana gölün sayfası (%s), Gölün Sırrı ve BUZ GÖLÜ düğmeleri" % title.text, book.lake() == db.main_spot
+			and title.text == UiKit.upper(tr("UI_BOOK")) and book.find_child("ViewButton", true, false) != null
+			and lake_button != null and lake_button.text == UiKit.upper(tr("SPOT_ice_lake")))
+	await _shot("10_defter_koy")
+	book.close_panel()
+	await _wait(0.4)
+	save.letters = letters
+	# 4) Ak Sakal: en iyi buz takımı, zarı tutan atış.
+	for id: String in ["rod_ice_3", "jig_glow", "reel_pro", "line_fluoro_pro"]:
+		if not id in save.owned:
+			save.owned.append(id)
+		Economy.equip(db, save, id, ContentDB.ICE)
+	GameState.changed.emit()
+	main.call("_on_gear_changed")
+	await _wait(0.6)
+	_check("en iyi buz takımıyla Ak Sakal'ın şartları tutar", Bosses.ready(db, save, IceLake.ID, "ice", ContentDB.ICE,
+			_session().gear))
+	boss.enabled = true
+	var coins := save.coins
+	love = save.love
+	_boss_roll_next(true)
+	var out := await _ice_boss(finger)
+	_check("Ak Sakal belirir (bildirim, Dede), halkalar delikte", bool(out["rose"]) and bool(out["toast"])
+			and bool(out["dede"]))
+	_check("ÇİZİM buzda Ak Sakal gölde: %d (≤%d)" % [int(out["draws"]), TOUR_DRAWS], int(out["draws"]) > 0
+			and int(out["draws"]) <= TOUR_DRAWS)
+	_check("oynayan yeme gelir, ısırır, VUR: dalışlı dikey çekişme (%.1f m)" % float(out["distance"]), bool(out["hooked"])
+			and bool(out["dives"]) and float(out["distance"]) >= 3.99)
+	_check("dalışta ipucu: BIRAK! Canavar dalıyor", bool(out["dive_hint"]))
+	_check("iki dalış, Ak Sakal tutulur, elde (%d dalış)" % int(out["dive_count"]), int(out["dive_count"]) == 2
+			and bool(out["caught"]) and bool(out["in_hand"]))
+	var reward := Bosses.reward(db, "white_beard")
+	_check("ödül +%d para, defterde" % reward, save.coins == coins + reward and Bosses.caught(save, "white_beard"))
+	_check("Efsanevi kart, düğmesi Göle bırak", await _wait_until(func() -> bool: return card.visible, 4.0)
+			and card.ok_button != null and card.ok_button.text == UiKit.upper(tr("UI_CARD_RELEASE")))
+	await _wait(0.6)
+	await _shot("11_ak_sakal_kart")
+	await _close_card(card)
+	_check("bildirim: Ak Sakal yenildi (sayaçsız)", await _wait_toast(UiKit.upper(tr("UI_BOSS_DONE_ICE")
+			% [tr("FISH_white_beard"), reward]), 8.0))
+	_check("Ak Sakal'ı bırakmak göl sevgisi vermez (%d → %d)" % [love, save.love], save.love == love)
+	await _wait_state(FishingSession.State.IDLE, 6.0)
+	boss.enabled = false
+	await _tap_control(_hud().map_button)
+	await _wait_until(func() -> bool: return map_panel.visible, 2.0)
+	map_panel.zone_requested.emit("ice")
+	await _wait_until(func() -> bool: return zone_panel.visible, 2.0)
+	await _wait(0.6)
+	_check("buzun bölge kartında: Ak Sakal yenildi", ZonePanel.boss_text(db, save, IceLake.ID, "ice")
+			== tr("UI_ZONE_BOSS_DONE") % tr("FISH_white_beard"))
+	zone_panel.close_panel()
+	await _wait(0.3)
+	map_panel.close_panel()
+	await _wait(0.4)
+
+
+## Buzda bir balık: yem yanındaki deliğe iner (yoksa önüne delik açılır: AT), öteki gölgeler kenara, botun balığı
+## deliğin yanında; bot dur-kalk oynatır, VUR, oyuncu gibi çeker. Tutulduysa true (kart açıksa açık kalır).
+func _ice_catch(fish_id: String, percentile: int, finger: Vector2) -> bool:
+	await _wait_until(func() -> bool: return not _catch_showing(), 4.0)
+	await _wait_state(FishingSession.State.IDLE, 4.0)
+	if not await _ice_drop():
+		return false
+	_park_shadows()
+	_shadow_at(_session().bobber + Vector2(1.6, 0.4), Vector2(-1.0, -0.25), fish_id, percentile)
+	for k in 40:
+		if _state() != FishingSession.State.WAITING:
+			break
+		_touch(1, finger, true)
+		await _wait(0.25)
+		_touch(1, finger, false)
+		await _wait(0.45)
+	if not await _wait_state(FishingSession.State.BITING, 15.0):
+		return false
+	await _tap(finger)
+	await _wait_frames(3)
+	if _state() == FishingSession.State.FIGHTING:
+		await _reel_like_player(6, 40.0, finger)
+	return str(_session().last_catch.get("fish", "")) == fish_id
+
+
+## Olta boşken AT: yem yanındaki deliğe iner, delik yoksa balıkçının önüne delik açılır. Yem delikteyse true.
+func _ice_drop() -> bool:
+	await _tap_control(_hud().action_button)
+	return await _wait_state(FishingSession.State.WAITING, 14.0)
+
+
+## Ak Sakal'a bir atış (buz): yem iner, zar tutmuşsa Ak Sakal belirir; bot dur-kalk oynatır, dürtmede elini çeker,
+## ısırınca VUR, oyuncu gibi çeker, dalışta bırakır.
+func _ice_boss(finger: Vector2) -> Dictionary:
+	var out := { "rose": false, "toast": false, "dede": false, "draws": 0, "hooked": false, "dives": false,
+			"distance": 0.0, "dive_hint": false, "dive_count": 0, "caught": false, "in_hand": false }
+	await _wait_until(func() -> bool: return not _catch_showing(), 4.0)
+	await _wait_state(FishingSession.State.IDLE, 4.0)
+	_park_shadows()
+	if not await _ice_drop():
+		return out
+	_park_shadows()
+	out["rose"] = await _wait_until(func() -> bool:
+		return _session().summoned() != null and _session().summoned().fish_id == "white_beard",
+		BossPresenter.RISE_DELAY + 4.0)
+	out["toast"] = await _wait_toast(UiKit.upper(tr("UI_BOSS_RISE") % tr("FISH_white_beard")), 2.0)
+	out["dede"] = await _wait_until(func() -> bool: return str(main.get("_line")) in ["UI_DEDE_BOSS_RISE",
+			"UI_DEDE_BOSS_BACK", "UI_DEDE_BOSS_AGAIN"], 2.0)
+	await _wait(0.6)
+	await _shot("12_ak_sakal_geldi")
+	var toast: Control = _hud().get("_toast")
+	await _wait_until(func() -> bool: return not toast.is_visible_in_tree(), 6.0)
+	out["draws"] = int((await _measure_draws(20))["draws"])
+	for k in 80:
+		if _state() != FishingSession.State.WAITING:
+			break
+		_touch(1, finger, true)
+		await _wait(0.25)
+		_touch(1, finger, false)
+		await _wait(0.45)
+	if not await _wait_state(FishingSession.State.BITING, 20.0):
+		return out
+	await _wait_frames(4)
+	_touch(1, finger, true)
+	await _wait_frames(3)
+	out["hooked"] = _state() == FishingSession.State.FIGHTING
+	out["dives"] = _session().reel != null and _session().reel.has_dives()
+	out["distance"] = _session().reel.distance if _session().reel != null else 0.0
+	if not bool(out["hooked"]):
+		_touch(1, finger, false)
+		return out
+	var hold := true
+	var lag := 0
+	var elapsed := 0.0
+	var was_diving := false
+	while _state() == FishingSession.State.FIGHTING and elapsed < 120.0:
+		var reel := _session().reel
+		var diving := reel != null and reel.phase == ReelModel.Phase.DIVE
+		if diving and not was_diving:
+			out["dive_count"] = int(out["dive_count"]) + 1
+			await _shot_once("13_ak_sakal_daliyor")
+		was_diving = diving
+		if reel != null and reel.diving() and str(main.get("_hint_shown")) == "UI_HINT_BOSS_DIVE":
+			out["dive_hint"] = true
+		var want := reel != null and not reel.thrashing()
+		lag = lag + 1 if want != hold else 0
+		if lag >= 6:
+			hold = want
+			lag = 0
+			_touch(1, finger, hold)
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+	if hold:
+		_touch(1, finger, false)
+	out["caught"] = _state() == FishingSession.State.CAUGHT and str(_session().last_catch.get("fish", "")) == "white_beard"
+	await _wait_frames(6)
+	out["in_hand"] = _catch_showing()
+	return out
 
 
 ## Buzun altındaki bütün gölgeler kenara çekilir ve uyur (yeme gelen balık ilgisini kaybeder): oynatma ve delik

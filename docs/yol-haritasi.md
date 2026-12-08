@@ -331,11 +331,14 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
   `sim.json` `techniques.ice`, `reel_report.gd -- --technique=ice` (dikey kaçma sınırı). `ice` botu: delik, oynatma,
   balık, dikey çekişme, dördüncü delik (`--part=jig` yalnızca bu bölüm; 110 çizim). Rehberde Buz Gölü sayfası B5'e
   kaldı (sekme satırına 12. sayfa sığmıyor).
-- [ ] B4 Türler ve canavar: 5 tür (Ripus, Kutup Alabalığı, Gelincik Balığı, Göl Alası, Kristal Balık; kodla
-  biçimleri `FishMesh`) ve Ak Sakal (iki dalış, en iyi buz takımı, ödül), oranlar ve kendi şans garantisi, defterde
-  "Buz Gölü 0/6" sayfası, bölge kartı, akvaryum ve istekler buz türlerini almaz, buzda bırakmak sevgi vermez; katalog
-  (`fish_catalog.gd`). Buz türlerinin çekişmesi (B3'te hepsi kısa: hep basılı tutan çoğunu koparsın, en iyi buz
-  takımıyla da beceri gereksin) ve `test_reel_model` korkuluğu buzda da.
+- [x] B4 Türler ve canavar: 5 tür (Ripus, Kutup Alabalığı, Gelincik Balığı, Göl Alası, Kristal Balık; kodla
+  biçimleri `FishMesh`, gelincikte çene bıyığı) ve Ak Sakal (iki dalış, en az 4 m derinden; en iyi buz takımı; %35 zar;
+  ödül 2500), oranlar ve kendi şans garantisi (`ice_pity`), defterde "Buz Gölü n / 6" sayfası (KÖY GÖLÜ / BUZ GÖLÜ
+  düğmesi), bölge kartında Ak Sakal, akvaryum, kıyafetler ve istekler buz türlerini almaz, buzda bırakmak sevgi
+  vermez; katalog (`fish_catalog.gd`: Buz Gölü bölümü). Çekişme: hep basılı tutan başlangıç takımıyla ripus dışında
+  çoğunu koparır, en iyi buz takımıyla da gelincik, göl alası ve kristal balıkta %62–78 (`test_reel_model`
+  `test_ice_gear_keeps_skill_relevant`; Ak Sakal `test_bosses`). `ice` botu `_ice_species` (`--part=species`): kart,
+  bırakma, bölge kartı, defter, Ak Sakal; `fish` botu `--fish=ripus,arctic_char,…`.
 - [ ] B5 Denge ve yayın: `test_economy` (buzun dakikada parası ve rütbe puanı ana gölün aynı rütbedeki en iyi
   bölgesini geçmez; denge botu buzda oynar: `SessionSim` `sim.json` `techniques.ice`), `ice` botu tam (geçiş, delik,
   oynatma, çekişme, kızakla satış, canavar, dönüş, çizim ≤150, TR ve EN), rehberde Buz Gölü sayfası (sekmeler iki
