@@ -24,7 +24,8 @@ const NOSE_X := 0.5
 ## anal (uzun anal yüzgeç), low_fins (alt yüzgeçlerin rengi), fork (kuyruğun çatal derinliği),
 ## tail_tilt (üst lobu uzun kuyruk), crayfish (balık değil kerevit), wiggle (kıvrılmanın çarpanı), show
 ## (elde gösterilen boyun çarpanı: küçük kerevit seçilsin), outline (dış çizginin çarpanı: kerevitin
-## ince bacakları ve duyargaları kalın çizgiye boğulmasın).
+## ince bacakları ve duyargaları kalın çizgiye boğulmasın), chin (çenenin altından sarkan tek bıyık: gelincik),
+## whisker_color (bıyıkların rengi; yoksa sırtın koyusu: Ak Sakal'ın ak bıyıkları).
 const SHAPES := {
 	"rudd": { "ratio": 2.4, "nose": 2.4, "eye": 0.075 },
 	"carp": { "ratio": 2.2, "nose": 2.6, "eye": 0.065, "whiskers": 0.12 },
@@ -67,6 +68,21 @@ const SHAPES := {
 	"stream_ghost": { "ratio": 3.3, "nose": 2.0, "eye": 0.068, "iris": "#d6f2ff", "lateral": "#f6b7c8",
 		"spots": "#9fa7b0", "fork": 0.04 },
 	"deep_lord": { "ratio": 3.2, "nose": 2.9, "eye": 0.034, "whiskers": 0.7, "flat": 0.32, "patches": "#2c2824" },
+	# Buz Gölü (Destekçi Paketi, B4; docs/gdd.md §10.10): Ripus (ince gümüş, iri göz, çatal kuyruk), Kutup Alabalığı
+	# (kırmızı karın, açık benekler, turuncu alt yüzgeçler), Gelincik Balığı (uzun yılan gibi gövde, uzun ikinci sırt ve
+	# anal yüzgeç, yuvarlak kuyruk, alacalı, tek çene bıyığı), Göl Alası (koyu sırtta açık benekler, derin çatal),
+	# Kristal Balık (buz mavisi, beyaz şerit ve pırıltı benekleri, iri açık göz), Ak Sakal (dev gelincik: soluk,
+	# alacalı, uzun ak bıyıklar ve çene bıyığı).
+	"ripus": { "ratio": 4.0, "nose": 1.9, "eye": 0.09, "lateral": "#f2f8fc", "thin": 0.62, "fork": 0.1 },
+	"arctic_char": { "ratio": 3.2, "nose": 2.0, "eye": 0.068, "spots": "#f6dcc4", "low_fins": "#e0552f", "fork": 0.04 },
+	"burbot": { "ratio": 5.2, "nose": 2.6, "eye": 0.04, "flat": 0.3, "thin": 0.75, "stem": 0.3, "fork": 0.0,
+		"dorsal": [0.42, 0.97, 0.7, 0.32], "anal": true, "patches": "#2f2818", "chin": 0.09 },
+	"lake_trout": { "ratio": 3.4, "nose": 1.9, "eye": 0.06, "spots": "#f0ead2", "fork": 0.11 },
+	"crystal_fish": { "ratio": 3.0, "nose": 2.1, "eye": 0.082, "iris": "#e9fbff", "lateral": "#ffffff",
+		"spots": "#f4fdff", "thin": 0.58, "fork": 0.08 },
+	"white_beard": { "ratio": 5.0, "nose": 2.7, "eye": 0.034, "iris": "#e8f4ff", "flat": 0.34, "thin": 0.78,
+		"stem": 0.3, "fork": 0.0, "dorsal": [0.42, 0.97, 0.72, 0.36], "anal": true, "patches": "#8f887a",
+		"whiskers": 0.42, "whisker_color": "#f7f7f2", "chin": 0.2 },
 }
 const DEFAULT_SHAPE := { "ratio": 2.2, "nose": 2.4, "eye": 0.075 }
 ## Dış çizginin dünyadaki kalınlığı (m).
@@ -162,6 +178,8 @@ class _Builder:
 	var stripes: int
 	var stripe_strength: float
 	var whiskers: float
+	var whisker_color := Color(0, 0, 0, 0)
+	var chin: float
 	var barbels: float
 	var flat: float
 	var thin: float
@@ -198,6 +216,9 @@ class _Builder:
 		stripe_strength = float(shape.get("stripe_strength", 0.7))
 		whiskers = float(shape.get("whiskers", 0.0))
 		barbels = float(shape.get("barbels", 0.0))
+		chin = float(shape.get("chin", 0.0))
+		if shape.has("whisker_color"):
+			whisker_color = Color(str(shape["whisker_color"]))
 		flat = float(shape.get("flat", 0.0))
 		thin = float(shape.get("thin", 0.6))
 		stem = float(shape.get("stem", 0.22))
@@ -236,6 +257,8 @@ class _Builder:
 				_whisker(side)
 		if barbels > 0.0:
 			_barbels()
+		if chin > 0.0:
+			_chin()
 		if scutes.a > 0.0:
 			_scutes()
 		if mirror.a > 0.0:
@@ -368,7 +391,14 @@ class _Builder:
 	func _whisker(side: float) -> void:
 		var start := Vector3(NOSE_X - 0.02, -height_scaled(0.05) * 0.4, side * width_at(0.05) * 0.8)
 		var finish := start + Vector3(-whiskers, -whiskers * 0.35, side * whiskers * 0.35)
-		_tube(start, finish, 0.012, back.darkened(0.2))
+		_tube(start, finish, 0.012, whisker_color if whisker_color.a > 0.0 else back.darkened(0.2))
+
+	## Gelincik balığının çene bıyığı: alt çenenin ortasından aşağı ve biraz geriye sarkan tek bıyık.
+	func _chin() -> void:
+		var t := 0.07
+		var start := Vector3(x_at(t), -height_scaled(t) * 0.85, 0.0)
+		var finish := start + Vector3(-chin * 0.45, -chin, 0.0)
+		_tube(start, finish, 0.008, whisker_color if whisker_color.a > 0.0 else belly.darkened(0.25))
 
 	## Mersinin bıyıkları: sivri burnun altından aşağı sarkan dört kısa ve açık renkli bıyık.
 	func _barbels() -> void:

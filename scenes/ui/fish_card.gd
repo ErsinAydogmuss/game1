@@ -96,8 +96,8 @@ func show_catch(db: ContentDB, info: Dictionary, outcome: Dictionary) -> void:
 	badges.alignment = BoxContainer.ALIGNMENT_CENTER
 	badges.add_theme_constant_override("separation", 14)
 	badges.add_child(UiKit.rarity_badge(db, rarity, 40))
-	if Bosses.IDS.has(fish_id):
-		# Bölge canavarı defterin türlerinden değil (yapı 5): "Yeni tür" yerine "Bölge canavarı".
+	if Bosses.is_boss(fish_id):
+		# Bölge canavarı defterin türlerinden değil (yapı 5): "Yeni tür" yerine "Bölge canavarı" (Ak Sakal da).
 		badges.add_child(_pill(tr("UI_BOSS_BADGE"), UiKit.SUCCESS))
 	elif bool(outcome.get("new_species", false)):
 		badges.add_child(_pill(tr("UI_NEW_SPECIES"), UiKit.SUCCESS))

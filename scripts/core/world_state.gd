@@ -35,15 +35,25 @@ static func drink_tea(rules: FishingRules, save: SaveData) -> Dictionary:
 
 ## Bir balık göle bırakıldı (kovadan, karttan, kova dolu olduğu için ya da koruma altındaki tür): deftere
 ## (bırakılan sayısı), göl sevgisine (nadirliğine göre: rarities.json love) ve sayaca yazılır. Para
-## vermez. Gölün Bekçisi bırakılınca final biter (Secret.release_keeper: geceler eski havasına döner). Döner:
-## { love: eklenen, old_level, new_level } (seviye atladıysa bildirim).
-static func release(db: ContentDB, save: SaveData, fish_id: String) -> Dictionary:
+## vermez. Gölün Bekçisi bırakılınca final biter (Secret.release_keeper: geceler eski havasına döner). Göl sevgisi
+## ana gölün: donmuş gölde (frozen: oyuncu Buz Gölü'nde) ya da donmuş gölün türü (ana göle taşınan kovada da)
+## bırakılınca sevgi gelmez (B4, docs/gdd.md §10.10: paket ana gölde avantaj vermez). Döner: { love: eklenen,
+## old_level, new_level } (seviye atladıysa bildirim).
+static func release(db: ContentDB, save: SaveData, fish_id: String, frozen: bool = false) -> Dictionary:
 	Records.release(save.records, fish_id)
 	if fish_id == Secret.KEEPER_ID:
 		Secret.release_keeper(save, Secret.night_day(db.rules, save.clock_s))
 	var rarity := int(db.fish_by_id(fish_id).get("rarity", 0))
-	var love := int(db.rarity_def(rarity).get("love", 0))
+	var love := 0 if frozen or from_frozen(db, fish_id) else int(db.rarity_def(rarity).get("love", 0))
 	var out := LakeLove.add(db.rules, save, love)
 	out["love"] = love
 	save.stats["released"] = int(save.stats.get("released", 0)) + 1
 	return out
+
+
+## Tür donmuş bir gölün mü (Buz Gölü'nün türleri ve canavarı: spots.json frozen gölün bölgeleri ve story_fish)?
+static func from_frozen(db: ContentDB, fish_id: String) -> bool:
+	for s in db.spots:
+		if bool(s["frozen"]) and fish_id in db.lake_species(str(s["id"])):
+			return true
+	return false

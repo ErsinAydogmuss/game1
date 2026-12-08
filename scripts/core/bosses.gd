@@ -16,6 +16,9 @@ extends RefCounted
 ## Canavarların kimlikleri (bölgelerin sırasıyla; değişmez: Secret.final_ready içeriksiz bakar; test_bosses
 ## fish.json'la karşılaştırır).
 const IDS: Array[String] = ["pier_king", "reed_baron", "lily_queen", "rock_jaw", "stream_ghost", "deep_lord"]
+## Buz Gölü'nün canavarı (Destekçi Paketi, B4; docs/gdd.md §10.10): Ak Sakal. Ana gölün altısına sayılmaz (final ve
+## "Canavarlar n/6" yalnızca IDS); defterde Buz Gölü sayfasında, buzun türleriyle (spots.json story_fish).
+const ICE_IDS: Array[String] = ["white_beard"]
 ## Atışın zarının tuzu (öteki zarları kaydırmaz).
 const SALT := 9311
 ## Koşullar tutunca bir atışta canavarın çıkma şansı (ppm).
@@ -30,6 +33,11 @@ const RETURN_S := 20.0
 const FROM: Array[float] = [3.5, 4.5, 3.0, 5.5]
 const TURN: Array[float] = [70.0, -70.0, 45.0, -45.0, 110.0, -110.0, 0.0, 140.0, -140.0, 180.0]
 const NEAR := 3.0
+
+
+## Bu balık bir canavar mı (ana gölün altısı ya da buzun canavarı)? Kart, ödül, defterin tür sayısı.
+static func is_boss(fish_id: String) -> bool:
+	return IDS.has(fish_id) or ICE_IDS.has(fish_id)
 
 
 ## Bölgenin canavarının kimliği (yoksa "").
@@ -75,6 +83,17 @@ static func missing(db: ContentDB, boss_id: String, gear: GearStats) -> Array[St
 	if def.is_empty():
 		return []
 	return ReelModel.missing_gear(def["fight"], gear)
+
+
+## Canavarın gölü (bölgesinin olduğu göl; yoksa "").
+static func spot_of(db: ContentDB, boss_id: String) -> String:
+	var zone_id := str(db.fish_by_id(boss_id).get("boss", ""))
+	if zone_id.is_empty():
+		return ""
+	for s in db.spots:
+		if not db.zone(str(s["id"]), zone_id).is_empty():
+			return str(s["id"])
+	return ""
 
 
 ## Canavarın tekniği (bölgesinin etkili tekniği).

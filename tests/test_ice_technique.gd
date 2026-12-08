@@ -267,6 +267,35 @@ func test_shallow_hook_still_fights() -> void:
 	assert_true(fought >= 3, "denenen ısırma (%d)" % fought)
 
 
+## Canavar (Ak Sakal, B4): çağrılınca oynayan yeme gelir, ısırır; takılınca dibe dalar: dikey çekişme en az
+## dive_min_m'den başlar (iki dalışın payı kepçenin üstünde), dalışlı çekişme.
+func test_summoned_boss_fights_from_deep() -> void:
+	var hooked := 0
+	for seed in [3, 4, 5, 6]:
+		var session := _session(seed)
+		var ice := session.technique as IceTechnique
+		_park_all(session)
+		session.reserve(true)
+		assert_true(_drop(session), "yem indi")
+		var hole: Vector2 = ice.holes.points[0]
+		var point := Bosses.rise_point(content(), SPOT, session.angler, hole)
+		assert_true(Dice.is_point(point), "canavar deliğin yakınında belirir")
+		assert_true(session.summon(Bosses.ICE_IDS[0], point, Bosses.PERCENTILE) >= 0, "çağrıldı")
+		var log: Array[Dictionary] = []
+		_jig_for(session, 60 * HZ, log, 12, 60, FishingSession.State.BITING)
+		if session.state != FishingSession.State.BITING:
+			continue
+		session.press()
+		log.append_array(session.poll_events())
+		var hook := _first(log, "hook")
+		assert_eq(str(hook.get("fish", "")), Bosses.ICE_IDS[0], "Ak Sakal takıldı")
+		assert_true(float(hook.get("distance", 0.0)) >= ice.dive_min_m - 0.001, "dibe daldı (%.2f m)" % float(hook.get("distance", 0.0)))
+		assert_true(session.reel.has_dives(), "dalışlı çekişme")
+		assert_true(ice.dive_min_m * 0.3 > session.rules.catch_m + 0.3, "ikinci dalışın payı kepçenin üstünde")
+		hooked += 1
+	assert_true(hooked >= 2, "çağrılan canavar oynayan yeme gelir (%d)" % hooked)
+
+
 ## Oynatmayan oyuncuya balık gelmez (yem dipte durur).
 func test_still_jig_draws_nothing() -> void:
 	var noticed := 0

@@ -54,7 +54,7 @@ func _initialize() -> void:
 				printerr("Hikâyenin balığı ve canavar tek başına ölçülür: --fish=" + id)
 				quit(1)
 				return
-			technique = "bottom" if not Bosses.IDS.has(id) else Bosses.technique_of(db, db.main_spot, id)
+			technique = "bottom" if not Bosses.is_boss(id) else Bosses.technique_of(db, Bosses.spot_of(db, id), id)
 	if not db.has_technique(technique):
 		printerr("Bilinmeyen teknik: " + technique)
 		quit(1)
@@ -65,8 +65,10 @@ func _initialize() -> void:
 		return
 	var gear := gear_for(db, mode, technique)
 	var distances := distances_for(technique)
-	if only.size() == 1 and Bosses.IDS.has(only[0]):
+	if only.size() == 1 and Bosses.is_boss(only[0]):
 		gear = boss_gear(db, only[0])
+		if technique == ContentDB.ICE:
+			distances = ice_dive_distances(db)
 	elif only.size() == 1 and bool(db.fish_by_id(only[0])["story"]):
 		distances = story_distances(gear)
 	var max_distance: float = gear.range_m + db.rules.escape_extra + gear.escape_extra
@@ -224,6 +226,17 @@ static func story_distances(gear: GearStats) -> Array[float]:
 	var out: Array[float] = []
 	for i in DISTANCES.size():
 		out.append(gear.range_m - 2.0 * float(i) / (DISTANCES.size() - 1))
+	return out
+
+
+## Buzda dalışlı balığın (Ak Sakal) takıldığı uzaklıklar (m): dibe dalar (IceTechnique.fight_distance): dive_min_m ile
+## en derin deliğin dibi (gölün en derini − bottom_gap_m) arasında DISTANCES kadar eşit aralıklı.
+static func ice_dive_distances(db: ContentDB) -> Array[float]:
+	var ice := IceTechnique.new(db.rules)
+	var hi := maxf(ice.dive_min_m, db.lake(IceLake.ID).max_depth - ice.bottom_gap_m)
+	var out: Array[float] = []
+	for i in DISTANCES.size():
+		out.append(lerpf(ice.dive_min_m, hi, float(i) / (DISTANCES.size() - 1)))
 	return out
 
 

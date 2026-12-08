@@ -65,6 +65,7 @@
 			"elder": [-1.8, 3.6],
 			"elder_face": [0.45, 1.0],
 			"max_shadows": 3,
+			"story_fish": ["white_beard"],
 			"first_fish": "ripus",
 			"first_shadow": { "pos": [0.5, -0.5], "heading": [-1.0, 0.0] } }
 	]

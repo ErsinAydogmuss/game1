@@ -39,9 +39,11 @@ static func wants_card(rarity: int, outcome: Dictionary) -> bool:
 
 
 ## Defterdeki tür sayısı (kıyafetlerin şartı): bölge canavarları sayılmaz (yapı 5; defterin balıklarında değiller).
-static func species_count(records: Dictionary) -> int:
+## only verilirse yalnızca onlar (kıyafetler ana gölün türlerini sayar: ContentDB.lake_species; Buz Gölü'nün
+## türleri, B4, paketsiz oyuncunun ulaşamadığı bir şart olmasın diye sayılmaz).
+static func species_count(records: Dictionary, only: PackedStringArray = PackedStringArray()) -> int:
 	var n := 0
 	for id: String in records:
-		if not Bosses.IDS.has(id):
+		if not Bosses.is_boss(id) and (only.is_empty() or id in only):
 			n += 1
 	return n

@@ -28,6 +28,8 @@ var escape_m: float = 2.0
 ## Dikey çekişmenin en kısa uzaklığı (m): deliğin ağzında takılan balık da takılınca dibe kaçar (yoksa ilk adımda
 ## tutulurdu: catch_m).
 var fight_min_m: float = 1.5
+## Dalışlı balığın (canavar) çekişmesinin en kısa başlangıcı (m).
+var dive_min_m: float = 4.0
 ## Geri sarma süresi (adım; yem zaten deliğin ağzında).
 var retrieve_steps: int = 18
 ## Dürterken bu kadar dokunuşu balık bağışlar (yalnızca irkilir; sonraki kaçırır).
@@ -55,6 +57,7 @@ func _init(fishing_rules: FishingRules) -> void:
 	rest_min_m = rig.num("rest_min_m", rest_min_m)
 	escape_m = rig.num("escape_m", escape_m)
 	fight_min_m = rig.num("fight_min_m", fight_min_m)
+	dive_min_m = rig.num("dive_min_m", dive_min_m)
 	retrieve_steps = maxi(1, rig.steps("retrieve", 0.3))
 	forgive = maxi(0, int(rig.num("forgive", forgive)))
 	holes = IceHoles.new(rig)
@@ -144,7 +147,11 @@ func vertical() -> bool:
 	return true
 
 
-func fight_distance(_s: FishingSession) -> float:
+## Canavar (dalışlı balık: fight.stages; B4, Ak Sakal) yemi kapınca dibe dalar: çekişme dibin üstünden (rest), en az
+## dive_min_m'den başlar (iki dalışın payları catch_m'nin üstünde kalsın; sığ delikte buzun altında uzaklaşır).
+func fight_distance(s: FishingSession) -> float:
+	if s.hooked_dives():
+		return maxf(maxf(depth, rest), dive_min_m)
 	return maxf(depth, fight_min_m)
 
 

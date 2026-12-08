@@ -35,7 +35,7 @@ static func progress(db: ContentDB, save: SaveData, id: String) -> Vector2i:
 		"rank":
 			return Vector2i(Rank.rank(db, save), value)
 		"species":
-			return Vector2i(Records.species_count(save.records), value)
+			return Vector2i(Records.species_count(save.records, db.lake_species(db.main_spot)), value)
 		"requests":
 			return Vector2i(int(save.stats.get("requests", 0)), value)
 		"love":

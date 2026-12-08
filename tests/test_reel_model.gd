@@ -10,6 +10,9 @@ const BOTTOM_DISTANCES := [8.0, 9.5, 11.0, 12.5, 14.0, 15.0]
 const FLY_DISTANCES := [3.0, 3.5, 4.0, 4.5, 5.0, 5.5]
 ## Spinde yem balıkçıya gelirken takılır (ölçüm: 3,3–8,0 m; tools/session_timing.gd --technique=spin).
 const SPIN_DISTANCES := [3.5, 4.5, 5.5, 6.0, 7.0, 8.0]
+## Buzda balık yemin derinliğinde takılır, çekişme dikey (ölçüm: 1,5–4,1 m; tools/session_timing.gd --technique=ice
+## --spot=ice_lake; en az fight_min_m).
+const ICE_DISTANCES := [1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
 
 
 ## Takım istemeyen balıklar (fight.gear boş): genel korkuluklar bunlara bakar; Gölün Bekçisi en iyi dip takımını
@@ -22,13 +25,15 @@ static func _plain_fish() -> Array[Dictionary]:
 	return out
 
 
-## gear: kuşanılmış takım (yoksa başlangıç takımı, yani bambu olta); percentile: boy yüzdeliği (ppm).
+## gear: kuşanılmış takım (yoksa başlangıç takımı, yani bambu olta); percentile: boy yüzdeliği (ppm). margin ≥ 0:
+## dikey çekişme (buz): kaçma sınırı takılma uzaklığı + margin (FishingSession: tekniğin escape_margin'i).
 func _model(fish_id: String, start: float, gentle: bool, seed: int, gear: GearStats = null,
-		percentile: int = 0) -> ReelModel:
+		percentile: int = 0, margin: float = -1.0) -> ReelModel:
 	var db := content()
 	var g := gear if gear != null else GearStats.starter(db)
-	return ReelModel.new(db.rules, db.fish_by_id(fish_id)["fight"], g.reel_speed, start,
-			g.range_m + db.rules.escape_extra + g.escape_extra, gentle, seed, g, percentile)
+	var cap := start + margin if margin >= 0.0 else g.range_m + db.rules.escape_extra + g.escape_extra
+	return ReelModel.new(db.rules, db.fish_by_id(fish_id)["fight"], g.reel_speed, start, cap, gentle, seed, g,
+			percentile)
 
 
 ## İlk dip kamışı ve kurşun (dip tekniğinin başlangıcı).
@@ -73,7 +78,7 @@ static func _percentile(stars: int, i: int) -> int:
 ## RUNS deneme: { caught, snapped, escaped (oran 0..1), mean (tutulanların ortalama sn), max }.
 ## stars: balıkların yıldızı (0: en küçük boy).
 func _rates(fish_id: String, bot_style: ReelBot.Style, reaction: float, gentle: bool,
-		gear: GearStats = null, stars: int = 0, distances: Array = DISTANCES) -> Dictionary:
+		gear: GearStats = null, stars: int = 0, distances: Array = DISTANCES, margin: float = -1.0) -> Dictionary:
 	var caught := 0
 	var snapped := 0
 	var escaped := 0
@@ -81,7 +86,7 @@ func _rates(fish_id: String, bot_style: ReelBot.Style, reaction: float, gentle: 
 	var longest := 0.0
 	for i in RUNS:
 		var model := _model(fish_id, distances[i % distances.size()], gentle, Dice.derive(4242, i), gear,
-				_percentile(stars, i))
+				_percentile(stars, i), margin)
 		var result := ReelBot.play(model, ReelBot.make(bot_style, reaction))
 		match int(result["outcome"]):
 			ReelModel.Outcome.CAUGHT:
@@ -123,7 +128,13 @@ func test_too_big_goes_red_even_when_calm() -> void:
 			assert_true(int(big["outcome"]) == int(small["outcome"]) and float(big["seconds"]) == float(small["seconds"]),
 					"%s: iri tür değil, boy çekişmeyi değiştirmez" % id)
 			continue
-		var model := _model(id, 9.0, false, 7, null, 800000)
+		# Türün erken ilk çırpınması (buz türleri: fight.first_burst) sakin evreyi kısaltır: kural uzun bir sakin
+		# evrede denetlenir (ilk patlama kuralların first_burst'ünde).
+		var fight := (f["fight"] as Dictionary).duplicate()
+		fight.erase("first_burst_steps")
+		var g := GearStats.starter(db)
+		var model := ReelModel.new(db.rules, fight, g.reel_speed, 9.0, g.range_m + db.rules.escape_extra + g.escape_extra,
+				false, 7, g, 800000)
 		assert_eq(model.excess, 1, "%s: 4★, bambu olta 3★ taşır" % id)
 		model.holding = true
 		var red := false
@@ -371,6 +382,48 @@ func test_fly_gear_keeps_skill_relevant() -> void:
 			var hold := _rates(id, ReelBot.Style.ALWAYS, 0.0, false, gear, 0, FLY_DISTANCES)
 			assert_true(hold["caught"] <= limit, "%s: %s, hep basılı tutan en çok %%%d tutar (%.2f)" % [id, name,
 					roundi(limit * 100), hold["caught"]])
+
+
+## Buz tekniğiyle de (ilk buz kamışı ve en iyisi) beceri gerekir (B4, docs/gdd.md §10.10): çekişme dikey ve kısa,
+## türler takılır takılmaz çırpınır (fight.first_burst). Buzda gelen her tür 0,7 sn tepkiyle tutulur; hep basılı tutan
+## ilk kamışla Ripus'tan (Sıradan) başka türü en çok %30 tutar (çoğunu koparır), en iyi takımla Nadir'i en çok yarı
+## yarıya, Destansı ve üstünü en çok %30; en iyi takım çekişmeyi kısaltır ama yarıdan fazlası kalır.
+func test_ice_gear_keeps_skill_relevant() -> void:
+	var db := content()
+	var items := db.gear_start.duplicate()
+	items["rod"] = "rod_ice_1"
+	items["jig"] = "jig_lead"
+	var none: Array[String] = []
+	var first := GearStats.from_items(db, items, none)
+	var top := GearStats.best(db, ContentDB.ICE)
+	var margin := IceTechnique.new(db.rules).escape_m
+	var seen := 0
+	for f in db.fish:
+		var id := str(f["id"])
+		if db.affinity(id, ContentDB.ICE) <= 0.0 or not str(f["boss"]).is_empty():
+			continue
+		seen += 1
+		var rarity := int(f["rarity"])
+		for gear: GearStats in [first, top]:
+			var name := "en iyi buz takımı" if gear == top else "ilk buz kamışı"
+			var slow := _rates(id, ReelBot.Style.REACT, 0.7, false, gear, 0, ICE_DISTANCES, margin + gear.escape_extra)
+			assert_true(slow["caught"] >= 0.98, "%s: %s, 0,7 sn tepkiyle tutulur (%.2f)" % [id, name, slow["caught"]])
+			var hold := _rates(id, ReelBot.Style.ALWAYS, 0.0, false, gear, 0, ICE_DISTANCES, margin + gear.escape_extra)
+			var limit := 1.0
+			if gear == first and rarity > db.rarity_index("common"):
+				limit = 0.3
+			elif gear == top and rarity >= db.rarity_index("rare"):
+				limit = 0.5 if rarity == db.rarity_index("rare") else 0.3
+			assert_true(hold["caught"] <= limit, "%s: %s, hep basılı tutan en çok %%%d tutar (%.2f)" % [id, name,
+					roundi(limit * 100), hold["caught"]])
+		if rarity >= db.rarity_index("fine"):
+			var before: float = _rates(id, ReelBot.Style.PERFECT, 0.0, false, first, 0, ICE_DISTANCES,
+					margin + first.escape_extra)["mean"]
+			var after: float = _rates(id, ReelBot.Style.PERFECT, 0.0, false, top, 0, ICE_DISTANCES,
+					margin + top.escape_extra)["mean"]
+			assert_true(after <= before and after >= 0.5 * before, "%s: buzda en iyi takımla çekişme kısalır, yarıdan fazla sürer (%.1f → %.1f sn)" % [
+					id, before, after])
+	assert_eq(seen, 5, "Buz Gölü'nün beş türü")
 
 
 ## Dalış yalnızca Gölün Bekçisi'nde ve bölge canavarlarında (fight.stages); öteki balıkların çekişmesi ve zar sırası

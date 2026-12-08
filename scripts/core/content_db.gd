@@ -307,6 +307,17 @@ func boss_of(zone_id: String) -> String:
 	return ""
 
 
+## Gölün defterdeki türleri: bölgelerin tabloları ve hikâyenin balıkları (spots.json story_fish: Gölün Bekçisi,
+## Buz Gölü'nde Ak Sakal). Göl yoksa boş.
+func lake_species(spot_id: String) -> PackedStringArray:
+	var s := spot(spot_id)
+	if s.is_empty():
+		return PackedStringArray()
+	var out: PackedStringArray = (s["fish_ids"] as PackedStringArray).duplicate()
+	out.append_array(s["story_fish"] as PackedStringArray)
+	return out
+
+
 ## Teknik bu bölgede etkili mi (yapı 5): bölgenin etkili tekniği ve çarpanı 1'den büyük (iskele koyunda yok).
 static func is_effective(zone: Dictionary, technique: String) -> bool:
 	return technique == str(zone.get("effective", "-")) and int(zone.get("effective_pm", 1000)) > 1000
@@ -564,7 +575,10 @@ func _load_spots(raw: Dictionary) -> void:
 		var zones: Array[Dictionary] = []
 		if d.has("basins"):
 			for z: Variant in d.get("zones", []):
-				zones.append(_zone_def(z))
+				var zd := _zone_def(z)
+				# Donmuş gölün bölgeleri de donmuş (B4: buzun ayrı şans garantisi CatchOdds.counters, bölgeden bakar).
+				zd["frozen"] = bool(d.get("frozen", false))
+				zones.append(zd)
 			for b: Variant in d.get("basins", []):
 				var bd: Dictionary = b
 				basins.append(_basin_def(bd.get("ellipse", {}), str(bd.get("zone", "")),
@@ -1121,8 +1135,9 @@ static func _open_at_start(zones: Array[Dictionary], k: int) -> bool:
 	return k >= 0 and k < zones.size() and int(zones[k]["rank"]) <= 1 and not bool(zones[k]["boat"])
 
 
-## Bölge canavarları (yapı 5): her canavarın bölgesi ana gölün bir bölgesi, bölge başına en çok bir canavar, canavar
-## yalnızca bölgesinin etkili tekniğiyle gelir (affinity), istediği takımın kamışı o tekniğin.
+## Bölge canavarları (yapı 5): her canavarın bölgesi bir gölün bölgesi (ana göl; B4'ten beri Buz Gölü de), bölge
+## başına en çok bir canavar, canavar yalnızca bölgesinin etkili tekniğiyle gelir (affinity), istediği takımın kamışı
+## o tekniğin. Bölge kimlikleri göller arasında eşsiz (_validate_spots).
 func _validate_bosses() -> void:
 	var seen := {}
 	for f in fish:
@@ -1130,9 +1145,13 @@ func _validate_bosses() -> void:
 		if zone_id.is_empty():
 			continue
 		var id := str(f["id"])
-		var z := zone(main_spot, zone_id)
+		var z := {}
+		for s in spots:
+			z = zone(str(s["id"]), zone_id)
+			if not z.is_empty():
+				break
 		if z.is_empty():
-			errors.append("fish.json: %s: canavarın bölgesi ana gölde yok: %s" % [id, zone_id])
+			errors.append("fish.json: %s: canavarın bölgesi hiçbir gölde yok: %s" % [id, zone_id])
 			continue
 		if seen.has(zone_id):
 			errors.append("fish.json: %s: bölgenin ikinci canavarı: %s" % [id, zone_id])

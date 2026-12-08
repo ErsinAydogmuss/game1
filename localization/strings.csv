@@ -306,6 +306,7 @@ UI_DEDE_CARD_RELEASE_lily_queen,"The Lily Queen herself! What a strike. Let her 
 UI_DEDE_CARD_RELEASE_rock_jaw,"Rock Jaw! Mind those teeth, kid. Back to the rocks with him.","Kaya Dişi! Dişlerine dikkat evlat. Haydi, kayalarına dönsün."
 UI_DEDE_CARD_RELEASE_stream_ghost,"You caught the Stream Ghost! Nobody believes it's real. Let it vanish again.","Dere Hayaleti'ni tuttun! Kimse gerçek olduğuna inanmaz. Bırakalım, yine kaybolsun."
 UI_DEDE_CARD_RELEASE_crystal_fish,"The Crystal Fish! I thought it was only a story. Let it go back under the ice, kid.","Kristal Balık! Masal sanırdım. Haydi, buzun altına dönsün evlat."
+UI_DEDE_CARD_RELEASE_white_beard,"White Beard! My grandpa told me about him. Let him go back under the ice, kid.","Ak Sakal! Rahmetli dedem anlatırdı. Haydi, buzun altına dönsün evlat."
 UI_DEDE_CARD_RELEASE_deep_lord,"The Deep Lord! I've waited my whole life to see him. Let him go, kid.","Derin Bey! Bütün ömrüm onu görmeyi bekledim. Bırakalım evlat."
 UI_DEDE_LEGEND_NEAR,"Shh! See that glowing shadow? Could be legendary!","Şşş! Şu parlayan gölgeyi gördün mü? Efsanevi olabilir!"
 UI_BOOK,Fish Book,Balık Defteri
@@ -454,6 +455,8 @@ FISH_lake_trout,Lake Trout,Göl Alası
 FISH_lake_trout_DESC,"The big spotted trout of deep, icy water. Old ones grow huge.","Derin, buz gibi suyun iri benekli alası. Yaşlıları kocaman olur."
 FISH_crystal_fish,Crystal Fish,Kristal Balık
 FISH_crystal_fish_DESC,"Almost see-through, ice blue. Some say it is made of the lake itself. Always let it go.","Neredeyse saydam, buz mavisi. Gölün kendisinden yapıldığı söylenir. Hep göle bırakılır."
+FISH_white_beard,White Beard,Ak Sakal
+FISH_white_beard_DESC,"A giant old burbot with a long white whisker. Only a jig on the best ice gear fools it. Always let it go.","Uzun ak bıyıklı, dev ve yaşlı bir gelincik. Yalnızca en iyi buz takımıyla oynatılan jig'e kanar. Hep göle bırakılır."
 PHASE_morning,Morning,Sabah
 PHASE_noon,Noon,Öğle
 PHASE_evening,Evening,Akşam
@@ -768,6 +771,7 @@ UI_KEEPER_RISE,The Lake Keeper is here!,Gölün Bekçisi geldi!
 UI_BOSS_BADGE,Zone boss!,Bölge canavarı!
 UI_BOSS_RISE,Zone boss: %s!,Bölge canavarı: %s!
 UI_BOSS_DONE,%s beaten! +%d coins · Bosses %d/%d,%s yenildi! +%d para · Canavarlar %d/%d
+UI_BOSS_DONE_ICE,%s beaten! +%d coins,%s yenildi! +%d para
 UI_HINT_BOSS_DIVE,LET GO! The boss is diving!,BIRAK! Canavar dalıyor!
 UI_DEDE_BOSS_RISE,"There it is, the %s! Let go when it dives, kid!","İşte o, %s! Dalınca bırak evlat!"
 UI_DEDE_BOSS_AGAIN,"The %s is here again! Easy now, kid.","%s yine burada! Sakin ol evlat."

@@ -11,6 +11,8 @@ const DISTANCES := {
 	"bottom": [8.0, 9.5, 11.0, 12.5, 14.0, 15.0],
 	"spin": [3.5, 4.5, 5.5, 6.0, 7.0, 8.0],
 	"fly": [3.0, 3.5, 4.0, 4.5, 5.0, 5.5],
+	# Buz (Ak Sakal, B4): canavar yemi kapınca dibe dalar (IceTechnique.dive_min_m'den gölün dibine).
+	"ice": [4.0, 4.3, 4.6, 4.9, 5.2, 5.6],
 }
 
 
@@ -33,15 +35,18 @@ static func _save() -> SaveData:
 	return save
 
 
+## Buzda çekişme dikey: kaçma sınırı takılma uzaklığı + tekniğin payı (FishingSession).
 func _model(boss_id: String, gear: GearStats, distance: float, i: int) -> ReelModel:
 	var db := content()
-	return ReelModel.new(db.rules, db.fish_by_id(boss_id)["fight"], gear.reel_speed, distance,
-			gear.range_m + db.rules.escape_extra + gear.escape_extra, false, Dice.derive(5151, i), gear,
-			Bosses.PERCENTILE)
+	var cap := gear.range_m + db.rules.escape_extra + gear.escape_extra
+	if gear.technique == ContentDB.ICE:
+		cap = distance + IceTechnique.new(db.rules).escape_m + gear.escape_extra
+	return ReelModel.new(db.rules, db.fish_by_id(boss_id)["fight"], gear.reel_speed, distance, cap, false,
+			Dice.derive(5151, i), gear, Bosses.PERCENTILE)
 
 
 func _caught(boss_id: String, gear: GearStats, style: ReelBot.Style, reaction: float) -> Dictionary:
-	var technique := Bosses.technique_of(content(), SPOT, boss_id)
+	var technique := Bosses.technique_of(content(), Bosses.spot_of(content(), boss_id), boss_id)
 	var distances: Array = DISTANCES[technique]
 	var caught := 0
 	var total := 0.0
@@ -179,6 +184,66 @@ func test_boss_fight_needs_skill_and_gear() -> void:
 		var weak := GearStats.from_items(db, items, none)
 		var lost := _caught(id, weak, ReelBot.Style.PERFECT, 0.0)
 		assert_eq(lost["caught"], 0.0, "%s: ilk kamışla tutulmaz" % id)
+
+
+## Buz Gölü'nün canavarı Ak Sakal (B4, docs/gdd.md §10.10): buz bölgesinin tek canavarı, buz tekniğiyle ve en iyi buz
+## takımıyla gelir, Efsanevi, göle bırakılır, ödülü Derin Bey'inkini geçmez (buz ana gölü geçmez); defterde Buz Gölü
+## sayfasında (story_fish), ana gölün altısına ve finale sayılmaz; delikten atılan yemin çevresinde belirir; çekişmesi
+## dikey ama iki dalışlı, beceri ve takım ister.
+func test_white_beard_is_the_ice_boss() -> void:
+	var db := content()
+	var id: String = Bosses.ICE_IDS[0]
+	assert_eq(Bosses.all_of(db, IceLake.ID), Bosses.ICE_IDS, "buzun canavarı")
+	assert_eq(Bosses.spot_of(db, id), IceLake.ID, "Buz Gölü'nde")
+	assert_true(Bosses.is_boss(id) and not Bosses.IDS.has(id), "canavar ama ana gölün altısından değil")
+	var def := db.fish_by_id(id)
+	assert_true(bool(def["story"]) and bool(def["release_only"]), "çağrılır, göle bırakılır")
+	assert_eq(db.rarity_id(int(def["rarity"])), "legendary", "Efsanevi")
+	assert_eq(Bosses.technique_of(db, IceLake.ID, id), ContentDB.ICE, "buz tekniğiyle")
+	assert_true(Bosses.reward(db, id) > 0 and Bosses.reward(db, id) <= Bosses.reward(db, "deep_lord"),
+			"ödülü var, Derin Bey'inkini geçmez")
+	assert_true(id in (db.spot(IceLake.ID)["story_fish"] as PackedStringArray), "Buz Gölü'nün defterinde")
+	assert_true(id in db.lake_species(IceLake.ID) and not id in db.lake_species(SPOT), "ana gölün defterinde değil")
+	# Şart: en iyi buz takımı; ilk buz kamışıyla çıkmaz.
+	var save := _save()
+	var zone_id := str(def["boss"])
+	var gear := _boss_gear(id)
+	assert_true(Bosses.ready(db, save, IceLake.ID, zone_id, ContentDB.ICE, gear), "en iyi buz takımıyla çıkar")
+	assert_true(Bosses.missing(db, id, GearStats.best(db, ContentDB.ICE)).is_empty(), "en iyi takım yeter")
+	var items := gear.items.duplicate()
+	items["rod"] = "rod_ice_1"
+	var none: Array[String] = []
+	var weak := GearStats.from_items(db, items, none)
+	assert_true(not Bosses.ready(db, save, IceLake.ID, zone_id, ContentDB.ICE, weak), "ilk buz kamışıyla çıkmaz")
+	# Finale ve ana gölün sayacına sayılmaz.
+	Records.add(save.records, id, 130, 5, 0)
+	assert_eq(Bosses.caught_count(db, save, SPOT), 0, "ana gölün sayacı aynı")
+	assert_eq(Bosses.caught_count(db, save, IceLake.ID), 1, "buzun sayacı")
+	assert_true(not Bosses.all_caught(save), "finale sayılmaz")
+	assert_eq(Records.species_count(save.records), 0, "defterin tür sayısına girmez")
+	assert_true(not Bosses.ready(db, save, IceLake.ID, zone_id, ContentDB.ICE, gear), "tutulunca çıkmaz")
+	# Belirme yeri: gölün ortasındaki delikten.
+	var lake := db.lake(IceLake.ID)
+	var angler := Vector2(1.0, 4.0)
+	var hole := Vector2(0.5, 0.5)
+	assert_true(lake.is_deep(hole, 3.0), "delik derin suda")
+	var point := Bosses.rise_point(db, IceLake.ID, angler, hole)
+	assert_true(Dice.is_point(point) and point.distance_to(angler) >= Bosses.NEAR, "deliğin çevresinde belirir")
+	# Çekişme: beceri ister, iki dalış; ilk kamışla tutulmaz.
+	var perfect := _caught(id, gear, ReelBot.Style.PERFECT, 0.0)
+	assert_eq(perfect["caught"], 1.0, "kusursuz oyuncu tutar")
+	var good := _caught(id, gear, ReelBot.Style.REACT, 0.4)
+	assert_true(float(good["caught"]) >= 0.95, "0,4 sn tepkiyle tutulur (%.2f)" % good["caught"])
+	assert_between(float(good["mean"]), 12.0, 40.0, "0,4 sn tepkiyle süre")
+	var slow := _caught(id, gear, ReelBot.Style.REACT, 0.7)
+	assert_true(float(slow["caught"]) >= 0.7, "0,7 sn tepkiyle çoğunlukla (%.2f)" % slow["caught"])
+	assert_eq(_caught(id, gear, ReelBot.Style.ALWAYS, 0.0)["caught"], 0.0, "hep basılı tutan tutamaz")
+	assert_eq(_caught(id, weak, ReelBot.Style.PERFECT, 0.0)["caught"], 0.0, "ilk buz kamışıyla tutulmaz")
+	var dives := 0
+	for i in RUNS:
+		var result := ReelBot.play(_model(id, gear, (DISTANCES["ice"] as Array)[i % 6], i), ReelBot.make(ReelBot.Style.REACT, 0.4))
+		dives += int(result["dives"])
+	assert_between(float(dives) / RUNS, 1.8, 2.0, "çekişme başına iki dalış (%.2f)" % (float(dives) / RUNS))
 
 
 ## Altı canavar finalin şartı (Secret.final_ready); debug_catch_all hepsini defterde tutulmuş sayar.

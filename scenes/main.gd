@@ -1582,12 +1582,15 @@ func _on_catch() -> void:
 	var out_at := Vector2(bobber.fight_point.x, bobber.fight_point.z)
 	ripples.spawn(out_at, 1.0, 0.8)
 	# Bölge canavarı (yapı 5): ödülü ve sayacı (bildirim balığın etiketi sönünce); elde gösterilir, kartı açılır.
-	if Bosses.IDS.has(fish_id):
+	# Buz Gölü'nün canavarı (Ak Sakal, B4) ana gölün altısına sayılmaz: bildiriminde sayaç yok.
+	if Bosses.is_boss(fish_id):
 		var reward := Bosses.reward(db, fish_id)
 		save.coins += reward
 		save.stats["boss_coins"] = int(save.stats.get("boss_coins", 0)) + reward
-		hud.toast_later(tr("UI_BOSS_DONE") % [tr("FISH_" + fish_id), reward, Bosses.caught_count(db, save, spot_id),
-				Bosses.IDS.size()], UiKit.rarity_color(db, rarity), "coins", "coin", "boss")
+		var done := tr("UI_BOSS_DONE_ICE") % [tr("FISH_" + fish_id), reward] if not Bosses.IDS.has(fish_id) \
+				else tr("UI_BOSS_DONE") % [tr("FISH_" + fish_id), reward, Bosses.caught_count(db, save, db.main_spot),
+				Bosses.IDS.size()]
+		hud.toast_later(done, UiKit.rarity_color(db, rarity), "coins", "coin", "boss")
 		GameState.save_game()
 		_refresh_status()
 	if story and fish_id == Secret.KEEPER_ID:
@@ -1708,7 +1711,8 @@ func _refill_requests() -> void:
 	var finished := Requests.finished(save)
 	if not finished.is_empty():
 		_after_rank(_pay_requests(finished))
-	var fresh := Requests.refill(GameState.db, save, spot_id)
+	# İstekler hep ana gölün (buzdayken gelen yeni günde de): türleri, bölgeleri ve teknikleri oranın.
+	var fresh := Requests.refill(GameState.db, save, GameState.db.main_spot)
 	if not fresh.is_empty():
 		if save.flags.has(REQ_TOLD_FLAG):
 			hud.toast_later(tr("UI_REQ_NEW_DAY"), UiKit.ACCENT, "", "requests", "requests")
@@ -1745,14 +1749,14 @@ func _sync_request_badge() -> void:
 func _steps_unviewed() -> bool:
 	var db := GameState.db
 	var save := GameState.save
-	if FirstSteps.all_done(db, save, spot_id):
+	if FirstSteps.all_done(db, save, db.main_spot):
 		return false
-	return FirstSteps.done_count(db, save, spot_id) > int(save.flags.get(STEPS_VIEWED_FLAG, 0))
+	return FirstSteps.done_count(db, save, db.main_spot) > int(save.flags.get(STEPS_VIEWED_FLAG, 0))
 
 
 ## Görevler paneli açıldı: ilk adımlar görüldü (rozet).
 func _mark_steps_viewed() -> void:
-	GameState.save.flags[STEPS_VIEWED_FLAG] = FirstSteps.done_count(GameState.db, GameState.save, spot_id)
+	GameState.save.flags[STEPS_VIEWED_FLAG] = FirstSteps.done_count(GameState.db, GameState.save, GameState.db.main_spot)
 	GameState.save_game()
 	_sync_request_badge()
 
@@ -1763,7 +1767,7 @@ func _check_steps() -> void:
 	if session.state != FishingSession.State.IDLE or _card_up() or _film != null:
 		return
 	var save := GameState.save
-	var fresh := FirstSteps.fresh(GameState.db, save, spot_id)
+	var fresh := FirstSteps.fresh(GameState.db, save, GameState.db.main_spot)
 	if fresh.is_empty():
 		return
 	for id in fresh:
@@ -1781,8 +1785,8 @@ func _init_steps() -> void:
 	if save.flags.has(STEPS_INIT_FLAG):
 		return
 	save.flags[STEPS_INIT_FLAG] = true
-	FirstSteps.mark_all_seen(db, save, spot_id)
-	save.flags[STEPS_VIEWED_FLAG] = FirstSteps.done_count(db, save, spot_id)
+	FirstSteps.mark_all_seen(db, save, db.main_spot)
+	save.flags[STEPS_VIEWED_FLAG] = FirstSteps.done_count(db, save, db.main_spot)
 
 
 ## Görevler paneli açıldı: istekler görüldü (rozet söner). İstekler (altın istek de) varken açıldıysa Dede'nin
@@ -1802,6 +1806,9 @@ func _mark_requests_seen() -> void:
 ## Oyunun bir olayı (av, bırakma, çöp, tuzak) Dede'nin isteklerine sayılır (Requests.note); biten istekler
 ## öder. Döner: isteklerin rütbe değişimi (yoksa boş; çağıran kendi değişimiyle birleştirir).
 func _note_request(event: Dictionary) -> Dictionary:
+	# Dede'nin istekleri ana gölün (B4, docs/gdd.md §10.10): Buz Gölü'ndeki av ve bırakma sayılmaz.
+	if on_ice:
+		return {}
 	return _pay_requests(Requests.note(GameState.save, event))
 
 
@@ -1852,7 +1859,7 @@ func _say_request_done() -> void:
 ## panel yenilenir.
 func _on_reroll(slot: int) -> void:
 	var save := GameState.save
-	if Requests.reroll(GameState.db, save, spot_id, slot).is_empty():
+	if Requests.reroll(GameState.db, save, GameState.db.main_spot, slot).is_empty():
 		# Değiştirecek başka istek yok (bugünkü verilerle olmaz): yalnızca titreşim.
 		Sounds.haptic(30)
 		return
@@ -2894,7 +2901,7 @@ func _place_shop() -> void:
 ## değişirse oranlar yenilenir (Nadir+ payı). Dede'nin bırakma isteğine sayılır. Biten istek rütbe atlatıp
 ## Dede'ye bir haber söylettiyse true.
 func _release_fish(fish_id: String) -> bool:
-	_after_love(WorldState.release(GameState.db, GameState.save, fish_id))
+	_after_love(WorldState.release(GameState.db, GameState.save, fish_id, on_ice))
 	return _after_rank(_note_request({ "type": "release" }))
 
 

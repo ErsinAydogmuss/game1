@@ -150,10 +150,11 @@ static func roll(db: ContentDB, rng: RandomNumberGenerator, species: Dictionary,
 static func pity_floor(db: ContentDB, save: SaveData, spot: Dictionary = {}, technique: String = "float",
 		ctx: Dictionary = {}) -> int:
 	var top := top_rarity(db, spot, technique, ctx) if not spot.is_empty() else db.rarities.size() - 1
+	var counts := counters(save, spot)
 	var floor := -1
 	for i in mini(db.rarities.size(), top + 1):
 		var every := int(db.rarities[i]["pity"])
-		if every > 0 and int(save.pity.get(db.rarity_id(i), 0)) >= every:
+		if every > 0 and int(counts.get(db.rarity_id(i), 0)) >= every:
 			floor = i
 	return floor
 
@@ -172,12 +173,19 @@ static func top_rarity(db: ContentDB, spot: Dictionary, technique: String = "flo
 	return top
 
 
-## Kademenin garantisine kaç av kaldı (defterde gösterilir; garantisi yoksa -1).
-static func pity_left(db: ContentDB, save: SaveData, rarity: int) -> int:
+## Kademenin garantisine kaç av kaldı (defterde gösterilir; garantisi yoksa -1). spot: sayacın gölü (counters).
+static func pity_left(db: ContentDB, save: SaveData, rarity: int, spot: Dictionary = {}) -> int:
 	var every := int(db.rarity_def(rarity).get("pity", 0))
 	if every <= 0:
 		return -1
-	return maxi(0, every - int(save.pity.get(db.rarity_id(rarity), 0)))
+	return maxi(0, every - int(counters(save, spot).get(db.rarity_id(rarity), 0)))
+
+
+## Şans garantisinin sayaçları: donmuş gölde (Buz Gölü, B4; gölün ya da bölgesinin "frozen"ı) buzunki
+## (save.ice_pity), başka yerde ana gölünkü (save.pity). Buzdaki av ana gölün garantisini ilerletmez, ana göldeki
+## av buzunkini (docs/gdd.md §10.10). Kayıttaki sözlüğün kendisi (değiştirilebilir).
+static func counters(save: SaveData, spot: Dictionary) -> Dictionary:
+	return save.ice_pity if bool(spot.get("frozen", false)) else save.pity
 
 
 ## Bir balık tutuldu: tutulan nadirlik ve altındaki kademelerin sayacı sıfırlanır, üstündekiler
@@ -188,14 +196,15 @@ static func pity_left(db: ContentDB, save: SaveData, rarity: int) -> int:
 static func note_catch(db: ContentDB, save: SaveData, rarity: int, spot: Dictionary = {}, technique: String = "float",
 		ctx: Dictionary = {}) -> void:
 	var top := top_rarity(db, spot, technique, ctx) if not spot.is_empty() else db.rarities.size() - 1
+	var counts := counters(save, spot)
 	for i in db.rarities.size():
 		if int(db.rarities[i]["pity"]) <= 0:
 			continue
 		var id := db.rarity_id(i)
 		if rarity >= i:
-			save.pity[id] = 0
+			counts[id] = 0
 		elif i <= top:
-			save.pity[id] = int(save.pity.get(id, 0)) + 1
+			counts[id] = int(counts.get(id, 0)) + 1
 
 
 ## Ağırlıkları toplamı tam 1e6 olan ppm'e çevirir (en büyük kalan yöntemi; eşitlikte sıra).

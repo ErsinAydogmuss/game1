@@ -443,6 +443,14 @@ func missed() -> void:
 	lose("missed")
 
 
+## Takılan balık dalışlı mı (fight.stages: Gölün Bekçisi, bölge canavarları)? Buzda çekişmenin derinliği
+## (IceTechnique.fight_distance).
+func hooked_dives() -> bool:
+	if hooked == null:
+		return false
+	return not (_db.fish_def(hooked.fish_index)["fight"].get("stages", PackedFloat32Array()) as PackedFloat32Array).is_empty()
+
+
 ## Yaklaşan balık oltaya takıldı: çekişme başlar.
 func hook_fish() -> void:
 	var s := sim.approacher

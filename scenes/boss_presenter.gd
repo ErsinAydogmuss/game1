@@ -98,7 +98,7 @@ func update(delta: float, session: FishingSession, save: SaveData, keeper_due: b
 		session.dismiss_summoned()
 	summoned = session.summoned()
 	# Kaçan (uzaklaşan) canavar gölde sayılmaz: geri dönüşü yeni çağrıyla (eskisini kaldırır).
-	_present = "" if summoned == null or summoned.mode == FishShadow.Mode.FLEE or not summoned.fish_id in Bosses.IDS \
+	_present = "" if summoned == null or summoned.mode == FishShadow.Mode.FLEE or not Bosses.is_boss(summoned.fish_id) \
 			else summoned.fish_id
 	if session.state != FishingSession.State.WAITING:
 		_waiting = 0.0
@@ -140,7 +140,7 @@ func on_event(e: Dictionary, session: FishingSession) -> void:
 	match str(e["type"]):
 		"hook":
 			var hooked := session.hooked
-			_fighting = hooked.fish_id if hooked != null and hooked.summoned and hooked.fish_id in Bosses.IDS else ""
+			_fighting = hooked.fish_id if hooked != null and hooked.summoned and Bosses.is_boss(hooked.fish_id) else ""
 		"dive_warn":
 			if not _fighting.is_empty():
 				ripples.spawn(session.fight_point(), 1.2, 0.9, GOLD, 0.12)
