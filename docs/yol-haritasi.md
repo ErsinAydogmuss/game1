@@ -305,7 +305,7 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
   akvaryum, Tekir, sandal, kamp, tuzak, şişe, Bekçi, film) buzda kurulmaz; haritanın başlığında "BUZ GÖLÜ" düğmesi
   (paketsiz: paketin paneli, rütbe 4: not, rütbe 5: geçer) ve buzda "KÖY GÖLÜ"; Dede ters kovanın üstünde, gece feneri;
   SAT → Dede'nin kızağı (Nine'nin dükkânı yerinde açılır, satışlı); akvaryum yalnızca ana gölün türleri. Geçici
-  görünüş: düz beyaz buz, atış yok (Dede "önce delik"). `ice` botunun ilk bölümü (19 KONTROL); HEPSİNİ AÇ buzun
+  görünüş: düz beyaz buz, atış yok (Dede "önce delik"). `ice` botunun ilk bölümü (18 KONTROL); HEPSİNİ AÇ buzun
   rütbesini de verir (paketi DESTEKÇİ düğmesi). Sürüm 1.2.0'a kadar yalnızca geliştirme sürümünde (`olta/ice_lake`).
 - [ ] B2 Kar ve buz: buzun gölgelendiricisi (yarı saydam, altındaki gölgeler görünür, çatlak ve kırağı), karlı zemin
   (Ersin'in karoları yoksa kodla), ağaç ve kayalarda kar, uzakta beyaz dağlar, kar yağışı (yağmurlu gün), soğuk ışık
