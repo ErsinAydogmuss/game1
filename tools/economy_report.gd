@@ -9,11 +9,15 @@ extends SceneTree
 ## --ads: her seed reklamsız ve reklam izleyen oyuncuyla (SessionSim.ads; A3) iki kez oynanır; rapor reklamlı
 ## oyuncunun saatlik parasını, reklamla gelen payı, saatte izlenen reklamları ve önemli olayların dakikalarını
 ## reklamsızla karşılaştırır.
+## --ice[=rütbe]: Buz Gölü (Destekçi Paketi, B5; docs/gdd.md §10.10): her seed'in botu o rütbede (verilmezse gölün
+## rütbesi, 5) buza geçer (SessionSim.ice_from_rank), aynı seed'in ana gölde kalan botuyla geçişten sonraki 1, 2, 4 saatte
+## ve sonda parası ve rütbe puanı yan yana; buz takımının alındığı ve Ak Sakal'ın tutulduğu dakika.
 ## Hedefler docs/gdd.md §8, §10.4 ve §11'de; korkuluklar tests/test_session_sim.gd'de.
 
 var _hours: float = 8.0
 var _seeds: int = 3
 var _ads: bool = false
+var _ice: int = -1
 ## Reklamlı karşılaştırmada dakikası yazılan olaylar (ilerlemenin hızı: reklam izleyen ne kadar erken varır).
 const AD_KEYS: Array[String] = ["buy:boat", "rank_5", "rank_9", "rank_13", "tech:bottom", "tech:fly", "final_ready",
 		"keeper"]
@@ -27,9 +31,17 @@ func _initialize() -> void:
 			_seeds = int(arg.substr(8))
 		elif arg == "--ads":
 			_ads = true
+		elif arg == "--ice":
+			_ice = 0
+		elif arg.begins_with("--ice="):
+			_ice = int(arg.substr(6))
 	var db := ContentDB.load_default()
 	for e in db.errors:
 		printerr("İçerik hatası: " + e)
+	if _ice >= 0:
+		_report_ice(db)
+		quit()
+		return
 	var sims: Array[SessionSim] = []
 	var started := Time.get_ticks_msec()
 	for s in _seeds:
@@ -196,3 +208,54 @@ func _report_ads(db: ContentDB, plain: Array[SessionSim]) -> void:
 			cells.append("%s · %4.1f · %4.1f" % [first, int(a.ad_count.get(place, 0)) / (a.elapsed / 3600.0),
 					100.0 * int(a.ad_place_coins.get(place, 0)) / maxf(1.0, a.earned)])
 		print("  %-26s %s" % [place, "  ".join(cells)])
+
+
+## Buz Gölü (B5): her seed'in botu rütbesi gelince buza geçer; aynı seed'in ana gölde kalan botuyla geçişten sonraki aynı
+## sürelerde para ve rütbe puanı (buz / ana göl); buz takımının ve Ak Sakal'ın dakikası (oyunun başından).
+func _report_ice(db: ContentDB) -> void:
+	var rank := maxi(_ice, IceLake.rank_of(db))
+	print("Buz Gölü raporu: %d seed, rütbe %d'te buza geçiş, %.0f saat oyun (sim.json techniques.ice)" % [_seeds, rank,
+			_hours])
+	var windows: Array[float] = [60.0, 120.0, 240.0]
+	var keys: Array[String] = ["buy:jig_balance", "buy:rod_ice_2", "buy:jig_glow", "buy:rod_ice_3", "buy:reel_pro",
+			"buy:line_fluoro_pro", "boss:white_beard"]
+	for f in db.fish:
+		if WorldState.from_frozen(db, str(f["id"])) and not Bosses.is_boss(str(f["id"])):
+			keys.append("fish:" + str(f["id"]))
+	for s in _seeds:
+		var seed_value := 1000 + s * 77
+		var ice := SessionSim.new(db, db.main_spot, seed_value)
+		ice.ice_from_rank = rank
+		while not ice.on_ice and ice.minutes() < _hours * 60.0:
+			ice.cast_once()
+		if not ice.on_ice:
+			print("  seed %d: %.0f saatte rütbe %d'e gelmedi" % [seed_value, _hours, rank])
+			continue
+		var at := ice.ice_at
+		var main := SessionSim.new(db, db.main_spot, seed_value)
+		main.run(at)
+		var coins0 := main.earned
+		var xp0 := main.save.xp
+		var cells := PackedStringArray()
+		var spans := windows.filter(func(w: float) -> bool: return at + w < _hours * 60.0)
+		spans.append(_hours * 60.0 - at)
+		for w: float in spans:
+			main.run(at + w)
+			ice.run(at + w)
+			var ic := ice.earned - coins0
+			var mc := main.earned - coins0
+			var ix := ice.save.xp - xp0
+			var mx := main.save.xp - xp0
+			cells.append("%3.0f dk: para %d / %d (%%%.0f), puan %d / %d (%%%.0f)" % [w, ic, mc, 100.0 * ic / maxf(1.0, mc), ix,
+					mx, 100.0 * ix / maxf(1.0, mx)])
+		print("  seed %d: geçiş %.0f. dakikada (%d para elde); buz / ana göl:" % [seed_value, at, coins0])
+		for c in cells:
+			print("      " + c)
+		var hours := (ice.elapsed / 60.0 - at) / 60.0
+		print("      buzda saatte %.0f para, %.0f av (%d kaçan), rütbe %d / %d; ana gölde sonunda %s" % [
+				(ice.earned - coins0) / hours, ice.catches / maxf(0.001, ice.elapsed / 3600.0), ice.lost,
+				Rank.rank(db, ice.save), Rank.rank(db, main.save), main.zone_id])
+		var marks := PackedStringArray()
+		for key in keys:
+			marks.append("%s %s" % [key, "%.0f" % float(ice.milestones[key]) if ice.milestones.has(key) else "-"])
+		print("      " + ", ".join(marks))

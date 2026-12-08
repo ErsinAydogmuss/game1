@@ -246,34 +246,94 @@ func test_suggested_technique_pays_at_least_float() -> void:
 	assert_true(checked >= 12, "öneriler denetlendi (%d)" % checked)
 
 
-## Tekniğin taşıması en az min_carry olan en ucuz kamışı ve verilen misina; geri kalanı başlangıç takımı.
-static func _loadout(db: ContentDB, technique: String, min_carry: int, line: String) -> GearStats:
+## Tekniğin taşıması en az min_carry olan en ucuz kamışı ve verilen misina; geri kalanı başlangıç takımı (extra: başka
+## yuvalar, ör. jig). rank verilirse yalnızca o rütbede alınabilen kamışlar; yoksa null.
+static func _loadout(db: ContentDB, technique: String, min_carry: int, line: String, extra: Dictionary = {},
+		rank: int = 1 << 20) -> GearStats:
 	var items := db.gear_start.duplicate()
-	var best: Dictionary = {}
-	for rod in db.rods_of(technique):
-		if int(rod["carry"]) >= min_carry and (best.is_empty() or int(rod["price"]) < int(best["price"])):
-			best = rod
+	var best := _cheapest_rod(db, technique, min_carry, rank)
+	if best.is_empty():
+		return null
 	items["rod"] = str(best["id"])
 	items["line"] = line
+	items.merge(extra, true)
 	var none: Array[String] = []
 	return GearStats.from_items(db, items, none)
+
+
+## Tekniğin taşıması en az min_carry olan, rütbesi gelmiş en ucuz kamışı ({} yoksa).
+static func _cheapest_rod(db: ContentDB, technique: String, min_carry: int, rank: int = 1 << 20) -> Dictionary:
+	var best: Dictionary = {}
+	for rod in db.rods_of(technique):
+		if int(rod["carry"]) >= min_carry and int(rod["rank"]) <= rank \
+				and (best.is_empty() or int(rod["price"]) < int(best["price"])):
+			best = rod
+	return best
+
+
+## Buz Gölü (Destekçi Paketi, docs/gdd.md §10.10) daha hızlı bir para ya da rütbe yolu değil (oyun parası gerçek parayla
+## satılmasın): gölün açıldığı rütbeden en yüksek rütbeye kadar her rütbede, o rütbede alınabilen her jigle Buz Gölü'nün
+## dakikada parası ve rütbe puanı (SessionSim.rate, xp_rate; süreler sim.json techniques.ice) ana gölün o rütbede açık
+## kıyı bölgelerinin en iyisinden (rütbesi gelmiş her teknikle) az; aynı takım kademesinde (kamışın taşıması, misina;
+## kamışlar o rütbede alınabilenler). Sandal bölgesi (derin orta) sayılmaz: karşılaştırma daha sıkı.
+func test_ice_lake_pays_less_than_the_main_lake() -> void:
+	var db := content()
+	var timing := SessionSim.load_timing()
+	var ice: Dictionary = db.zones_of(IceLake.ID)[0]
+	var checked := 0
+	for tier: Array in [[3, "line_mono"], [4, "line_mono"], [5, "line_braid"]]:
+		var rod := _cheapest_rod(db, ContentDB.ICE, tier[0])
+		assert_true(not rod.is_empty(), "%d yıldız taşıyan buz kamışı var" % tier[0])
+		for r in range(maxi(IceLake.rank_of(db), int(rod["rank"])), db.max_rank() + 1):
+			var best_coins := 0.0
+			var best_xp := 0.0
+			var where := ""
+			for z in db.zones_of(db.main_spot):
+				if int(z["rank"]) > r or bool(z["boat"]):
+					continue
+				for t: String in z["techniques"]:
+					var g := _loadout(db, t, tier[0], tier[1], {}, r)
+					if db.technique_rank(t) > r or g == null:
+						continue
+					var coins := SessionSim.rate(db, timing, z, t, g)
+					if coins > best_coins:
+						best_coins = coins
+						where = "%s %s" % [z["id"], t]
+					best_xp = maxf(best_xp, SessionSim.xp_rate(db, timing, z, t, g))
+			for jig in db.gear_in("jig"):
+				if int(jig["rank"]) > r:
+					continue
+				var g := _loadout(db, ContentDB.ICE, tier[0], tier[1], { "jig": str(jig["id"]) }, r)
+				var coins := SessionSim.rate(db, timing, ice, ContentDB.ICE, g)
+				var xp := SessionSim.xp_rate(db, timing, ice, ContentDB.ICE, g)
+				assert_true(coins < best_coins, "rütbe %d, %d yıldız, %s: buzda dakikada %.1f para, ana gölde %.1f (%s)" % [
+						r, tier[0], jig["id"], coins, best_coins, where])
+				assert_true(xp < best_xp, "rütbe %d, %d yıldız, %s: buzda dakikada %.1f puan, ana gölde %.1f" % [
+						r, tier[0], jig["id"], xp, best_xp])
+				checked += 1
+	assert_true(checked >= 30, "buz takımları denetlendi (%d)" % checked)
 
 
 ## Vakit ve hava (Dalga 4) balığın ne zaman geldiğini değiştirir, kazancı değil: vakitlerin ve
 ## havaların zaman payıyla ortalanınca (sisli günün öğlesi ve akşamı bulutlu) her bölgede balık başına
 ## ortalama değer koşulsuz değerin ±%5'inde; şamandırayla ve bölgenin önerdiği teknikle. Göl sevgisi
-## sayılmaz (bırakılan balığın karşılığıdır).
+## sayılmaz (bırakılan balığın karşılığıdır). Buz Gölü de (buz tekniğiyle; gece gelincik çoğalır).
 func test_time_and_weather_keep_the_economy() -> void:
 	var db := content()
 	var rules := db.rules
 	var total := 0
 	for w in rules.weather_weights:
 		total += w
+	var places: Array[Array] = []
 	for z in db.zones_of(db.main_spot):
 		var techniques := ["float"]
 		if not str(z["suggest"]).is_empty():
 			techniques.append(str(z["suggest"]))
-		for technique: String in techniques:
+		places.append([z, techniques])
+	places.append([db.zones_of(IceLake.ID)[0], [ContentDB.ICE]])
+	for place: Array in places:
+		var z: Dictionary = place[0]
+		for technique: String in place[1]:
 			var plain := _mean_value(db, z, { "technique": technique })
 			var mean := 0.0
 			for phase: String in DayClock.PHASES:

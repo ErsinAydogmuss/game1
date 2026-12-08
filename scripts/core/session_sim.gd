@@ -68,6 +68,14 @@ extends RefCounted
 ##    ve reklamların oyun süresi durur. Günlük sınırlar her AD_DAY_S oynanışta sıfırlanır (oyuncu günde bir saat
 ##    oynar). Varsayılan kapalı: rapor ve korkuluklar reklamsız oyuncuya bakar; reklamlı oyuncuyu test_session_sim
 ##    ve economy_report --ads ölçer. Reklam zar çekmez: aynı seed'in reklamsız koşusu bit bit aynı kalır.
+## 16. Buz Gölü (Destekçi Paketi, B5; docs/gdd.md §10.10): ice_from_rank verilince (0: hiç) bot o rütbeye (en az gölün
+##    rütbesi, 5) gelince paketi alır ve Buz Gölü'ne geçer (travel_s), orada kalır: buz tekniği (süreler sim.json
+##    techniques.ice), dikey çekişme (kaçma sınırı takılma uzaklığı + escape_m), kendi şans garantisi; satış Dede'nin
+##    kızağıyla (Nine'nin dükkânı uzaktan: akvaryum toplanmaz, altın hamur yok), alışveriş buz takımı ve ortak takım
+##    (makara, misina, kova, kepçe), Ak Sakal en iyi buz takımıyla. Buzda Tekir, tuzak, şişe, Bekçi ve Dede'nin
+##    istekleri yok (istekler ana gölde: ilerlemez), bırakmak sevgi vermez; destekçiye geçiş reklamı yok. Aynı seed'in
+##    ana gölde kalan koşusu geçişe kadar bit bit aynı: economy_report --ice ve test_session_sim ikisini geçişten
+##    sonraki aynı sürede karşılaştırır (buz ana gölden az kazandırmalı: oyun parası gerçek parayla satılmasın).
 ## Aynı seed aynı sonucu verir.
 
 const SIM_PATH := "res://data/sim.json"
@@ -76,6 +84,8 @@ const TRASH_SALT := 9161
 ## Alışverişe giren kategoriler (yem alınmaz: bot solucanla avlanır). Öteki tekniklerin kamışları
 ## ("rod:<teknik>") ve küçük takımı ayrıca (_buy_categories).
 const BUY_CATEGORIES: Array[String] = ["rod", "reel", "line", "hook", "bobber", "bucket", "extra", "boat", "trap"]
+## Buzda (madde 16) alınan ortak takım (buz tekniğininkiler _buy_categories'te eklenir).
+const ICE_CATEGORIES: Array[String] = ["reel", "line", "bucket", "extra"]
 ## Teknik seçiminde defterde olmayan bir türün değeri (para cinsinden): kazançtan önce gelir.
 const NEW_SPECIES_WORTH := 100000.0
 ## rate'in boy zarı: balığın ortalama değeri bu kadar eşit aralıklı örnekle hesaplanır.
@@ -147,6 +157,11 @@ var _ad_clock: float = 0.0
 ## Botun elindeki teknik ve her teknikte geçen süre (sn).
 var technique: String = "float"
 var technique_time: Dictionary = {}
+
+## Buz Gölü'ne geçiş rütbesi (madde 16; 0: ana gölde kalır), buzda mı, geçtiği dakika (-1: geçmedi).
+var ice_from_rank: int = 0
+var on_ice: bool = false
+var ice_at: float = -1.0
 ## Botun avlandığı bölge (bölgesiz gölde boş) ve dakika dakika her bölgede geçen süre (sn).
 var zone_id: String = ""
 var zone_time: Dictionary = {}
@@ -200,15 +215,17 @@ func minutes() -> float:
 
 ## Bir atış döngüsü: atış, bekleme, ısırma, çekişme, sonuç; kova dolarsa satış ve alışveriş.
 func cast_once() -> void:
+	_tend_ice()
 	# Kova doluyken atılmaz (oyunda eylem düğmesi SAT olur): satıştan sonra toplanan tuzaklar kovayı
 	# yeniden doldurduysa yine satılır (her turda tuzaklar boşalır; birkaç turda biter).
 	for i in SELL_ROUNDS:
 		if not Bucket.is_full(db, save):
 			break
 		_sell_and_shop()
-	_tend_secret()
-	if _tend_keeper():
-		return
+	if not on_ice:
+		_tend_secret()
+		if _tend_keeper():
+			return
 	if _tend_boss():
 		return
 	var phase := str(conditions()["phase"])
@@ -220,7 +237,8 @@ func cast_once() -> void:
 	casts += 1
 	if technique != "float":
 		_mark("tech:" + technique)
-	_tend_requests()
+	if not on_ice:
+		_tend_requests()
 	# Bugün paneline bakış (saat durur) satış ve yolculuk gibi bölgenin ve vaktin süresine girmez.
 	var before := elapsed
 	var cond := conditions()
@@ -249,6 +267,11 @@ func cast_once() -> void:
 	# Balık takımın düştüğü yerde takılır: menzilin ötesinde olamaz (ölçüm daha uzun kamışla yapılmış
 	# olabilir; yem sepeti menzili kısaltır).
 	var start := minf(_range("start_m", Vector2(4, 8)), gear.range_m)
+	# Buzda çekişme dikey (IceTechnique): uzaklık yemin derinliği (en az fight_min_m), kaçma sınırı uzaklık + pay.
+	if technique == ContentDB.ICE:
+		var ice := IceTechnique.new(rules)
+		start = maxf(start, ice.fight_min_m)
+		max_distance = start + ice.escape_m + gear.escape_extra
 	var model := ReelModel.new(rules, def["fight"], gear.reel_speed, start, max_distance, false, rng.randi(), gear,
 			percentile)
 	var fight := ReelBot.play(model, ReelBot.make(ReelBot.Style.REACT, _num("reaction_s", 0.45)))
@@ -331,6 +354,20 @@ func _sell_and_shop() -> void:
 	elapsed += _num("sell_s", 30.0)
 	# Dükkân açıkken oyun saati durur.
 	_paused_s += _num("sell_s", 30.0)
+	# Buzda satış Dede'nin kızağıyla (madde 16): Nine'nin dükkânı uzaktan açılır; Tekir, akvaryum, altın hamur ve
+	# tuzaklar ana gölde. Ucuz balığı bırakmak buzda sevgi vermez: oyuncu hepsini satar.
+	if on_ice:
+		var ice_sale := Economy.sell_all(db, save)
+		earned += ice_sale
+		sells += 1
+		_mark("sell")
+		if AdRules.sale_worth_offer(ice_sale):
+			_ad_double(AdRules.SELL, ice_sale)
+		shop()
+		_note_outfits()
+		_trips += 1
+		_choose_technique()
+		return
 	# Tekir iskelede: açsa oyuncu gibi kovadaki en ucuz balığı verir (satıştan önce).
 	if not CatRules.feed(db, save).is_empty():
 		cat_meals += 1
@@ -454,7 +491,7 @@ func _release_for_request() -> void:
 func _released(fish_id: String) -> void:
 	released += 1
 	_mark("release")
-	_note_love(WorldState.release(db, save, fish_id))
+	_note_love(WorldState.release(db, save, fish_id, on_ice))
 	_note_rank(_note_request({ "type": "release" }))
 
 
@@ -508,6 +545,9 @@ func _look_at_requests() -> void:
 ## rütbe puanı, göl sevgisi). Döner: { old_rank, new_rank } (isteklerin puanıyla rütbe değişimi).
 func _note_request(event: Dictionary) -> Dictionary:
 	var before := Rank.rank(db, save)
+	# Dede'nin istekleri ana gölün (madde 16): buzdaki av ve bırakma sayılmaz.
+	if on_ice:
+		return { "old_rank": before, "new_rank": before }
 	for r in Requests.note(save, event):
 		var paid := Requests.pay(db, save, r)
 		if paid.is_empty():
@@ -532,6 +572,30 @@ func _note_request(event: Dictionary) -> Dictionary:
 func _note_love(result: Dictionary) -> void:
 	for level in range(int(result.get("old_level", 1)) + 1, int(result.get("new_level", 1)) + 1):
 		_mark("love_%d" % level)
+
+
+## Buz Gölü'ne geçiş (madde 16): ice_from_rank'e (en az gölün rütbesine) gelince Destekçi Paketi alınır, haritanın BUZ
+## GÖLÜ düğmesiyle geçilir (travel_s), dağ gölünün tek bölgesinde buz tekniğiyle oynanır (buz kamışı Dede'nin hediyesi:
+## bedava). Bot buzda kalır.
+func _tend_ice() -> void:
+	if on_ice or ice_from_rank <= 0 or db.spot(IceLake.ID).is_empty():
+		return
+	if Rank.rank(db, save) < maxi(ice_from_rank, IceLake.rank_of(db)):
+		return
+	# Geçişin dakikası yolculuktan önce: ana gölde kalan koşu da tam bu ana kadar aynı (run(ice_at) orada durur).
+	ice_at = minutes()
+	StoreRules.grant(save, StoreRules.SUPPORTER)
+	_travel()
+	spot_id = IceLake.ID
+	save.place = IceLake.ID
+	on_ice = true
+	var start: Dictionary = Zones.at(db, spot_id, db.spot(spot_id)["start"])
+	_spot = start if not start.is_empty() else db.spot(spot_id)
+	_home = str(start.get("id", ""))
+	zone_id = _home
+	_mark("ice")
+	_mark("zone:" + _home)
+	_choose_technique()
 
 
 ## Haritadan geçiş (travel_s): harita açıkken ve ekran kararırken oyun saati durur. Reklam izleyen oyuncuda sırası
@@ -595,7 +659,8 @@ func _ad_rescue(def: Dictionary, model: ReelModel) -> bool:
 
 ## Geçiş reklamı sırası geldiyse (harita geçişinde).
 func _ad_interstitial() -> void:
-	if not ads:
+	# Destekçi Paketi'nde geçiş reklamı yok (AdRules.interstitial_due'nun supporter'ı).
+	if not ads or StoreRules.is_supporter(save):
 		return
 	var st := _ad_state()
 	if not AdRules.interstitial_due(st, save.catches):
@@ -871,7 +936,8 @@ func _boss_target() -> String:
 	var best := ""
 	var best_rank := 1 << 20
 	var rank := Rank.rank(db, save)
-	for id in Bosses.IDS:
+	# Bu gölün canavarları (ana gölde altısı, buzda Ak Sakal): öteki gölün bölgesi bu gölde yok.
+	for id in Bosses.IDS + Bosses.ICE_IDS:
 		if Bosses.caught(save, id):
 			continue
 		var def := db.fish_by_id(id)
@@ -925,8 +991,9 @@ func _tend_boss() -> bool:
 	var id := _boss_target()
 	if id.is_empty() or not _boss_ready(id):
 		return false
-	# Altın isteğin vakti gelmişse önce o (_choose_zone da onu seçer: iki bölge arasında gidip gelinmesin).
-	if _golden_want().has("zone"):
+	# Altın isteğin vakti gelmişse önce o (_choose_zone da onu seçer: iki bölge arasında gidip gelinmesin). Buzda
+	# istekler yok (ana gölün).
+	if not on_ice and _golden_want().has("zone"):
 		return false
 	var def := db.fish_by_id(id)
 	var lair_id := str(def["boss"])
@@ -949,8 +1016,15 @@ func _tend_boss() -> bool:
 	var rules := db.rules
 	var gear := Economy.gear_for(db, save, t)
 	var start := gear.range_m if t == "bottom" else minf(_range("start_m", Vector2(4, 8)), gear.range_m)
+	var max_distance := gear.range_m + rules.escape_extra + gear.escape_extra
+	# Buzda canavar yemi kapınca dibe dalar (IceTechnique.fight_distance): dive_min_m ile dibin üstü arasında, dikey.
+	if t == ContentDB.ICE:
+		var ice := IceTechnique.new(rules)
+		var hi := maxf(ice.dive_min_m, db.lake(spot_id).max_depth - ice.bottom_gap_m)
+		start = rng.randf_range(ice.dive_min_m, hi)
+		max_distance = start + ice.escape_m + gear.escape_extra
 	var model := ReelModel.new(rules, def["fight"], gear.reel_speed, start,
-			gear.range_m + rules.escape_extra + gear.escape_extra, false, rng.randi(), gear, Bosses.PERCENTILE)
+			max_distance, false, rng.randi(), gear, Bosses.PERCENTILE)
 	var fight := ReelBot.play(model, ReelBot.make(ReelBot.Style.REACT, _num("reaction_s", 0.45)))
 	elapsed += float(fight["seconds"])
 	if int(fight["outcome"]) != ReelModel.Outcome.CAUGHT:
@@ -986,6 +1060,23 @@ func _check_final() -> void:
 ## payıyla. Botun teknik seçimi ve test_economy (bölgenin önerdiği teknik orada şamandıradan az
 ## kazandırmaz) kullanır.
 static func rate(db: ContentDB, sim_timing: Dictionary, place: Dictionary, t: String, gear: GearStats) -> float:
+	var worth := _expected(db, place, t, gear, false)
+	var zone := str(place.get("id", ""))
+	return worth * (1.0 - miss_share(sim_timing, zone, t)) * 60.0 / cycle_s(sim_timing, zone, t)
+
+
+## Bir teknikle bu yerde dakikada ortalama rütbe puanı (rate gibi: takılan balığın puanı Rank.catch_xp, yıldızıyla;
+## takımın taşıyamadığı iri balık kaçar; bölgenin değer çarpanı puana girmez). test_economy: Buz Gölü ana gölden az
+## puan verir (docs/gdd.md §10.10).
+static func xp_rate(db: ContentDB, sim_timing: Dictionary, place: Dictionary, t: String, gear: GearStats) -> float:
+	var xp := _expected(db, place, t, gear, true)
+	var zone := str(place.get("id", ""))
+	return xp * (1.0 - miss_share(sim_timing, zone, t)) * 60.0 / cycle_s(sim_timing, zone, t)
+
+
+## Takılan bir balığın ortalaması (para ya da rütbe puanı): oranlar (takımın çekimiyle) × türün ortalaması; boy
+## bölgenin ve yemin tabanıyla, etkili teknikte biraz iri (paranın çarpanı da).
+static func _expected(db: ContentDB, place: Dictionary, t: String, gear: GearStats, xp: bool) -> float:
 	var odds := CatchOdds.species_ppm(db, place, {"attract": gear.attract, "technique": t})
 	var worth := 0.0
 	var size_floor := int(place.get("size_floor", 0))
@@ -998,9 +1089,11 @@ static func rate(db: ContentDB, sim_timing: Dictionary, place: Dictionary, t: St
 		# Bölgenin ve yemin tabanı birleşir (iç içe lift: 1 − (1 − bölge)(1 − yem)).
 		var keep := float(Dice.PPM - size_floor) * float(Dice.PPM - FishTable.bait_floor(gear.attraction(fid))) / Dice.PPM
 		var floor_ppm := Dice.PPM - roundi(keep)
-		worth += float(odds[fid]) / ContentDB.PPM * kept_value(db, fid, gear.carry, floor_ppm) * value_pm / 1000.0
-	var zone := str(place.get("id", ""))
-	return worth * (1.0 - miss_share(sim_timing, zone, t)) * 60.0 / cycle_s(sim_timing, zone, t)
+		if xp:
+			worth += float(odds[fid]) / ContentDB.PPM * kept_xp(db, fid, gear.carry, floor_ppm)
+		else:
+			worth += float(odds[fid]) / ContentDB.PPM * kept_value(db, fid, gear.carry, floor_ppm) * value_pm / 1000.0
+	return worth
 
 
 ## Takılan bir balığın ortalama değeri (para; bölgenin çarpanı olmadan): boy zarının eşit aralıklı RATE_SAMPLES
@@ -1015,6 +1108,19 @@ static func kept_value(db: ContentDB, fish_id: String, carry: int, size_floor: i
 				size_floor)
 		if ReelModel.excess_for(fight, percentile, carry) == 0:
 			total += Economy.fish_value(db, fish_id, FishTable.size_cm(def, percentile))
+	return float(total) / RATE_SAMPLES
+
+
+## Takılan bir balığın ortalama rütbe puanı (kept_value gibi; Rank.catch_xp: nadirlik ve yıldız).
+static func kept_xp(db: ContentDB, fish_id: String, carry: int, size_floor: int = 0) -> float:
+	var def := db.fish_by_id(fish_id)
+	var fight: Dictionary = def["fight"]
+	var total := 0
+	for i in RATE_SAMPLES:
+		var percentile := FishTable.lift(FishTable.percentile_for(int((float(i) + 0.5) / RATE_SAMPLES * Dice.PPM)),
+				size_floor)
+		if ReelModel.excess_for(fight, percentile, carry) == 0:
+			total += Rank.catch_xp(db, int(def["rarity"]), FishTable.stars(percentile))
 	return float(total) / RATE_SAMPLES
 
 
@@ -1068,12 +1174,15 @@ func _count_zone(since: float, cond: Dictionary = {}) -> void:
 ## alınanlar.
 func shop() -> Array[String]:
 	var bought: Array[String] = []
-	var first: Array[Dictionary] = [next_upgrade("boat")]
+	# Buzda sandal ve tuzak ana gölün (madde 16): öncelikli değil.
+	var first: Array[Dictionary] = []
+	if not on_ice:
+		first.append(next_upgrade("boat"))
 	for t: String in db.techniques_in(spot_id):
 		if t != "float" and db.has_technique(t) and not Economy.technique_ready(db, save, t):
 			first.append(next_upgrade("rod:" + t))
 	# İlk kerevit tuzağı da öncelikli (rütbe 3'te Dede haber verir, düğme atar).
-	if TrapSim.owned(db, save) == 0:
+	if TrapSim.owned(db, save) == 0 and not on_ice:
 		first.append(TrapSim.next_trap(db, save))
 	# Sıradaki bölge canavarının istediği takım öncelikli (yapı 5; bölge kartı ve Dede eksikleri söyler; oyuncu onlar
 	# için biriktirir): sende olan ya da aynı yuvada daha iyisi sende olan alınmaz.
@@ -1085,7 +1194,7 @@ func shop() -> Array[String]:
 				first.append(db.gear_item(gid))
 	# Final hazırken Bekçi'nin istediği en iyi dip takımı (fish.json keeper fight.gear) öncelikli: Dede eksikleri
 	# söyler, oyuncu onlar için biriktirir. Rütbesi gelmeyen atlanır (altın makara rütbe 14).
-	if Secret.keeper_night(save):
+	if Secret.keeper_night(save) and not on_ice:
 		var keeper_gear: Array = db.fish_by_id(Secret.KEEPER_ID)["fight"].get("gear", PackedStringArray())
 		for gid: String in keeper_gear:
 			if Economy.buy_block(db, save, gid) != "owned":
@@ -1128,7 +1237,8 @@ func shop() -> Array[String]:
 ## Alışverişin kategorileri: BUY_CATEGORIES, gölün öteki tekniklerinin kamışları ("rod:<teknik>") ve kamışı
 ## alınmış tekniğin küçük takımı (yapay yem, kurşun, sinek; yem alınmaz).
 func _buy_categories() -> Array[String]:
-	var out: Array[String] = BUY_CATEGORIES.duplicate()
+	# Buzda (madde 16) ortak takım (makara, misina, kova, kepçe) ve buz takımı: şamandıranın ve ana gölün takımı alınmaz.
+	var out: Array[String] = ICE_CATEGORIES.duplicate() if on_ice else BUY_CATEGORIES.duplicate()
 	# Yalnızca bu gölde avlanılan tekniklerin takımı (ana gölde buz takımı alınmaz).
 	for t: String in db.techniques_in(spot_id):
 		if t == "float" or not db.has_technique(t):

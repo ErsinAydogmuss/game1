@@ -401,3 +401,49 @@ func test_bot_feeds_the_cat() -> void:
 	# Kedi her cat_meal_every balıkta bir acıkır (tokken yemez): öğün sayısı balık sayısının o kadarda biri kadar.
 	var meals_max := floori(float(sim.save.catches) / db.rules.cat_meal_every)
 	assert_true(sim.cat_meals <= meals_max, "kedi tokken yemez (%d öğün, %d balık)" % [sim.cat_meals, sim.save.catches])
+
+
+## Buz Gölü (B5; docs/gdd.md §10.10): rütbe 5'te Destekçi Paketi'yle buza geçen bot (SessionSim madde 16) oyundaki gibi
+## oynar (buz tekniği, kızakla satış, buz takımı) ve aynı seed'in ana gölde kalan koşusundan az kazanır: geçişten sonraki
+## 60 ve 240 dakikada parası ve rütbe puanı ana gölünkinden az (oyun parası gerçek parayla satılmasın). Buzda Dede'nin
+## istekleri ilerlemez, göl sevgisi değişmez, şans garantisi buzun sayacıyla.
+func test_ice_lake_bot_earns_less() -> void:
+	var db := content()
+	for seed_value: int in [SEEDS[0], SEEDS[2]]:
+		var ice := SessionSim.new(db, db.main_spot, seed_value)
+		ice.ice_from_rank = IceLake.rank_of(db)
+		while not ice.on_ice and ice.minutes() < 120.0:
+			ice.cast_once()
+		assert_true(ice.on_ice, "seed %d: rütbe %d'te buza geçti" % [seed_value, IceLake.rank_of(db)])
+		assert_true(StoreRules.is_supporter(ice.save), "seed %d: paket alındı" % seed_value)
+		assert_eq(ice.save.place, IceLake.ID, "seed %d: kayıtta Buz Gölü" % seed_value)
+		var at := ice.ice_at
+		var main := SessionSim.new(db, db.main_spot, seed_value)
+		main.run(at)
+		assert_eq(main.minutes(), at, "seed %d: ana gölde kalan koşu geçişin dakikasında durur" % seed_value)
+		var coins0 := main.earned
+		var xp0 := main.save.xp
+		var love := ice.save.love
+		var requests := ice.requests_done
+		var main_pity := ice.save.pity.duplicate(true)
+		for window: float in [60.0, 240.0]:
+			main.run(at + window)
+			ice.run(at + window)
+			var ice_coins := ice.earned - coins0
+			var main_coins := main.earned - coins0
+			assert_true(ice_coins < main_coins, "seed %d, %d dk: buzda %d para, ana gölde %d" % [seed_value, int(window),
+					ice_coins, main_coins])
+			assert_true(ice.save.xp - xp0 < main.save.xp - xp0, "seed %d, %d dk: buzda %d puan, ana gölde %d" % [
+					seed_value, int(window), ice.save.xp - xp0, main.save.xp - xp0])
+		assert_eq(ice.technique, ContentDB.ICE, "seed %d: buz tekniği" % seed_value)
+		assert_eq(ice.zone_id, "ice", "seed %d: buzun bölgesinde" % seed_value)
+		for id: String in ["ripus", "arctic_char", "burbot"]:
+			assert_true(ice.save.records.has(id), "seed %d: %s tutuldu" % [seed_value, id])
+		assert_true(ice.milestones.has("buy:jig_balance"), "seed %d: buz takımı alındı" % seed_value)
+		assert_true(not ice.milestones.keys().any(func(k: String) -> bool:
+				return k.begins_with("buy:rod_") and not k.begins_with("buy:rod_ice") and float(ice.milestones[k]) > at),
+				"seed %d: buzda ana gölün kamışı alınmaz" % seed_value)
+		assert_eq(ice.requests_done, requests, "seed %d: buzda istekler ilerlemez" % seed_value)
+		assert_eq(ice.save.love, love, "seed %d: buzda göl sevgisi değişmez" % seed_value)
+		assert_eq(ice.save.pity, main_pity, "seed %d: ana gölün şans garantisi buzda ilerlemez" % seed_value)
+		assert_true(not ice.save.ice_pity.is_empty(), "seed %d: buzun şans garantisi kendi sayacında" % seed_value)

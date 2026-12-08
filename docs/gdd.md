@@ -1365,7 +1365,7 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
   B4'te yapıldı (oranlar ve değerler `docs/balik-katalogu.md` "Buz Gölü"):
   - Türler yalnızca buz tekniğiyle gelir (`affinity` yalnızca `ice`); jig türü çeker: kurşun jig ripusu, balans yemi
     kutup alabalığını, ışıltılı jig gelincik ve göl alasını. Kurşun jigle Nadir+ %17, ışıltılı jigle %32. Değerler
-    küçük (ripus 4–11, göl alası 48–128 para): kazancın dengesi B5'te ölçülür.
+    B5'te ×1,35 (Ersin'in seçimi): ripus 5–14, kutup alabalığı 13–35, gelincik 28–74, göl alası 65–173 para.
   - Biçimleri kodla (`FishMesh.SHAPES`): ripus ince ve gümüş, kutup alabalığı kırmızı karınlı ve açık benekli,
     gelincik koyu ve uzun, çenesinde tek bıyık (`chin`), göl alası iri ve açık benekli, kristal balık buz mavisi ve
     benekli, Ak Sakal uzun, açık gri, ak bıyıklı.
@@ -1389,8 +1389,19 @@ canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
 
 - **Adil kalsın diye** (gelir kuralları 3 ve 7):
   - Kazanç ana gölü geçmez: aynı takım kademesinde Buz Gölü'nün dakikada parası ve rütbe puanı ana gölün o rütbede
-    açık en iyi bölgesinden az (`test_economy` denetler). Buz Gölü yeni bir manzara ve teknik; daha hızlı para yolu
-    değil (yoksa oyun parası gerçek parayla satılmış olurdu).
+    açık en iyi kıyı bölgesinden az (`test_economy` `test_ice_lake_pays_less_than_the_main_lake`: gölün açıldığı
+    rütbeden en yüksek rütbeye, her jigle, üç takım kademesinde). Buz Gölü yeni bir manzara ve teknik; daha hızlı para
+    yolu değil (yoksa oyun parası gerçek parayla satılmış olurdu).
+  - B5'te ölçüldü (Ersin'in seçimi: buz balıkları ×1,35, "paketteki göl cezalı gibi gelmesin"). Dakikada (sim.json
+    süreleriyle; 3★ taşıyan takımla): rütbe 5'te buz 69–83 para (kurşun jig, balans yemi), ana gölün en iyi kıyı
+    bölgesi 91 (kayalık burunda spin; ×1,35'ten önce buz 51–61); en iyi buz takımıyla 115, ana gölün kıyısı rütbe 7'den
+    sonra 167–171 (dere ağzında sinek), derin orta 314. Rütbe puanı buzda dakikada 53–87, ana gölde 65–147. Denge botu
+    (`SessionSim` madde 16, `economy_report.gd -- --ice`, 10 saat × 6 seed): rütbe 5'te (23–30. dakika) buza geçen
+    oyuncu aynı oyunun ana gölde kalanına göre ilk saatte %60–71 para ve %66–71 puan kazanır (×1,35'ten önce %44–51),
+    iki saatte %39–52, on saatte %34–40 (ana gölde yeni bölgeler, sandal ve canavarlar); buzda saatte ~5.700 para, 200
+    av. Buz takımı: balans yemi 31–43. dakikada, usta buz kamışı rütbe 10'da (171–192), ışıltılı jig 184–210, Ak Sakal
+    258–280. dakikada (en iyi buz takımı tamamlanınca). `test_session_sim` `test_ice_lake_bot_earns_less`: geçişten
+    sonra 60 ve 240 dakikada buz ana gölden az para ve puan.
   - Şans garantisi Buz Gölü'nün kendi sayacıyla (kayıt v10): orada tutulan balık ana gölün garantisini ilerletmez.
   - Buzda bırakılan balık göl sevgisini artırmaz (göl sevgisi ana gölün Nadir+ oranını yükseltir: parayla oran olmasın).
   - Dede'nin istekleri ve Gölün Sırrı ana gölde kalır; buz türleri akvaryuma girmez.

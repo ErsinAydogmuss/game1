@@ -344,6 +344,12 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
   oynatma, çekişme, kızakla satış, canavar, dönüş, çizim ≤150, TR ve EN), rehberde Buz Gölü sayfası (sekmeler iki
   satır ya da buzda ayrı rehber), Destekçi panelinin içindekilerine Buz Gölü, mağazanın ürün metni, sürüm 1.2.0
   (iPhone yapı 8, Android 9), telefon denemesi, mağaza görüntüsü (isteğe bağlı), inceleme ajanı.
+  - [x] B5a denge: buz balıkları ×1,35 değerli (Ersin'in seçimi "(Önerilen)"; ripus 9, kutup alabalığı 22, gelincik
+    46, göl alası 108); `test_economy` `test_ice_lake_pays_less_than_the_main_lake` (her rütbede, üç takım
+    kademesinde, her jig: buzun dakikada parası ve rütbe puanı kıyının en iyi bölgesinin altında); denge botu buzda
+    (`SessionSim.ice_from_rank`: paketi alır, buza geçer, kızakla satar, buz takımı alır, Ak Sakal'ı kovalar; istek,
+    sevgi, Tekir, akvaryum, tuzak yok), `test_session_sim` `test_ice_lake_bot_earns_less`, `economy_report --ice`:
+    ilk saatte buz ana gölün parasının %60–71'i, 10 saatte %34–40 (docs/gdd.md §10.10).
 - Ersin'den görseller (Parti 6; gelmezse kodla çizilen yedekler kullanılır): Buz Gölü rozeti, haritadaki kartın
   resmi (karlı dağ gölü), 4 karlı zemin karosu (kar, karlı çim, taşlı kar, buz kenarı), buz tekniğinin ikonu, 3 buz
   kamışı ve 3 jig resmi, el burgusu.

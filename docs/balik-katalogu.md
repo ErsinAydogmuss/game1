@@ -852,19 +852,19 @@ Bir gölgenin o tür olma şansı, kuşanılan jig'e göre:
 
 | Tür | English | Nadirlik | Boy (cm) | Değer (para) | Gölge (m) | İri | Kurşun jig | Balans yemi | Işıltılı jig |
 |---|---|---|---|---|---|---|---|---|---|
-| Ripus | Vendace | Sıradan | 14–28 | 4–11 | 0,5 |  | %60,2 | %41,8 | %45,3 |
-| Kutup Alabalığı | Arctic Char | Güzel | 25–50 | 10–26 | 0,7 |  | %23,1 | %41,8 | %22,6 |
-| Gelincik Balığı | Burbot | Nadir | 30–70 | 20–54 | 0,85 | ✓ | %11,1 | %10 | %23,9 |
-| Göl Alası | Lake Trout | Destansı | 50–95 | 48–128 | 1 | ✓ | %4,6 | %5,4 | %7,2 |
+| Ripus | Vendace | Sıradan | 14–28 | 5–14 | 0,5 |  | %60,2 | %41,8 | %45,3 |
+| Kutup Alabalığı | Arctic Char | Güzel | 25–50 | 13–35 | 0,7 |  | %23,1 | %41,8 | %22,6 |
+| Gelincik Balığı | Burbot | Nadir | 30–70 | 28–74 | 0,85 | ✓ | %11,1 | %10 | %23,9 |
+| Göl Alası | Lake Trout | Destansı | 50–95 | 65–173 | 1 | ✓ | %4,6 | %5,4 | %7,2 |
 | Kristal Balık | Crystal Fish | Efsanevi | 35–55 | satılmaz (bırakılır) | 0,8 | ✓ | %0,93 | %0,84 | %0,91 |
 
 Jig'e göre nadirlik oranları ve balık başına ortalama değer ile rütbe puanı:
 
 | Jig | Fiyat (para) | Sıradan | Güzel | Nadir | Destansı | Efsanevi | Ortalama değer | Ortalama puan |
 |---|---|---|---|---|---|---|---|---|
-| Kurşun jig | başlangıç | %60,2 | %23,1 | %11,1 | %4,6 | %0,93 | 15,19 | 16 |
-| Balans yemi | 400 (rütbe 5) | %41,8 | %41,8 | %10 | %5,4 | %0,84 | 17,74 | 17,71 |
-| Işıltılı jig | 1500 (rütbe 8) | %45,3 | %22,6 | %23,9 | %7,2 | %0,91 | 21,65 | 22,05 |
+| Kurşun jig | başlangıç | %60,2 | %23,1 | %11,1 | %4,6 | %0,93 | 20,29 | 16 |
+| Balans yemi | 400 (rütbe 5) | %41,8 | %41,8 | %10 | %5,4 | %0,84 | 23,96 | 17,71 |
+| Işıltılı jig | 1500 (rütbe 8) | %45,3 | %22,6 | %23,9 | %7,2 | %0,91 | 29,1 | 22,05 |
 
 **Ak Sakal** (White Beard, Efsanevi; 125–140 cm): buzun canavarı. Yalnızca en iyi buz takımıyla (Usta buz kamışı, Işıltılı jig, Usta makarası, Usta florokarbon) gelir: her atışta
 %35 şansla belirir, iki kez dalar (dalarken bırak), kaçarsa 20 sn sonra zarsız döner. Ödülü 2500 para;
