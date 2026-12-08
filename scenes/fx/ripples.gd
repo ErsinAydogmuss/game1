@@ -10,6 +10,10 @@ extends Node3D
 const Y := 0.025
 ## Havuzda bekleyen en çok düğüm (fazlası silinir).
 const POOL_MAX := 24
+## Donmuş gölde halka yalnızca bir deliğin içinde: deliğin bu kadar yakınındaki halka deliğin ortasına
+## taşınır ve en çok HOLE_RING yarıçapa büyür (m); deliksiz yerdeki halka çizilmez (buzun altı).
+const HOLE_SNAP := 0.6
+const HOLE_RING := 0.2
 
 var _shader: Shader
 var _mesh: PlaneMesh
@@ -20,6 +24,9 @@ var _pool: Array[MeshInstance3D] = []
 ## Kıyıda solma: göl ve veri dokusu (set_lake; yoksa solmaz).
 var _lake: LakeShape
 var _lake_texture: Texture2D
+## Donmuş göl (Buz Gölü): açık deliklerin yeri (main verir; IceHoles.points); null değilse halkalar yalnızca
+## deliklerde.
+var holes: Variant = null
 
 
 func _ready() -> void:
@@ -40,6 +47,13 @@ func set_lake(lake: LakeShape, texture: Texture2D) -> void:
 
 ## p noktasında radius (m) yarıçapa büyüyen, duration sn süren bir halka.
 func spawn(p: Vector2, radius: float, duration: float, color: Color = Color(1, 1, 1, 0.85), thickness: float = 0.1) -> void:
+	if holes != null:
+		var hole := _hole_near(p)
+		if not Dice.is_point(hole):
+			return
+		p = hole
+		radius = minf(radius, HOLE_RING)
+		thickness = minf(thickness, 0.08)
 	var node: MeshInstance3D = _pool.pop_back() if not _pool.is_empty() else _make()
 	var material := node.material_override as ShaderMaterial
 	material.set_shader_parameter("color", color)
@@ -49,6 +63,18 @@ func spawn(p: Vector2, radius: float, duration: float, color: Color = Color(1, 1
 	node.scale = Vector3(radius * 2.0, 1.0, radius * 2.0)
 	node.visible = true
 	_live.append({ "node": node, "age": 0.0, "duration": maxf(duration, 0.05) })
+
+
+## p'nin HOLE_SNAP yakınındaki en yakın delik (yoksa Dice.NO_POINT).
+func _hole_near(p: Vector2) -> Vector2:
+	var best := Dice.NO_POINT
+	var best_d := HOLE_SNAP
+	for h: Vector2 in (holes as Array):
+		var d := h.distance_to(p)
+		if d <= best_d:
+			best = h
+			best_d = d
+	return best
 
 
 ## Görünen ya da havuzdaki halka sayısı (test).

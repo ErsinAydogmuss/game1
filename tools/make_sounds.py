@@ -721,6 +721,25 @@ def bell_loop():
     return finish(out, -2.0, 0.0)
 
 
+def drill_loop():
+    """Buz burgusu döngüsü (1 sn, dikişsiz; Buz Gölü): bıçağın buzu kazıyan hırıltısı (saniyede 4 kazıma: burgu saniyede
+    iki tur döner, iki bıçak), alttan boğuk gıcırtı ve kırılan buz kırıntılarının çıtırtısı."""
+    overlap = 0.25
+    n = frames(1.0 + overlap)
+    t = tl(n)
+    grind = unit(band(noise(n, 861), 700, 5000))
+    pulse = 0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 2.0 * t)) ** 2
+    groan = unit(spectral(brown(n, 862), 90.0, 500.0, 1.5, ((240.0, 60.0, 1.5),)))
+    r = rng(864)
+    ticks = np.zeros(n)
+    for _ in range(30):
+        tn = frames(0.03)
+        tick = band(r.standard_normal(tn), 2500, 9000) * env_exp(tn, 0.004)
+        place(ticks, tick * r.uniform(0.3, 1.0), frames(r.uniform(0.0, 1.0 + overlap)))
+    x = 0.6 * grind * pulse + 0.3 * groan * (0.6 + 0.4 * pulse) + 0.35 * unit(ticks)
+    return finish(loop_seam(x, overlap), -2.0, 0.0)
+
+
 def trap_place(seed):
     """Kerevit tuzağı suya bırakılır: iri bir plop, tel kafesin kısa tıkırtıları ve batan kabarcıklar."""
     r = rng(seed)
@@ -1629,6 +1648,7 @@ def registry():
     items.append(("loops", "reel", reel_loop))
     items.append(("loops", "strain", strain_loop))
     items.append(("loops", "bell_run", bell_loop))
+    items.append(("loops", "drill", drill_loop))
     items.append(("ambience", "lake", amb_lake))
     items.append(("ambience", "night", amb_night))
     items.append(("ambience", "rain", amb_rain))

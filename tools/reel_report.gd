@@ -6,12 +6,13 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/reel_report.gd -- --gear=top   (en iyi şamandıra takımı)
 ##   godot --headless --path . -s res://tools/reel_report.gd -- --technique=bottom [--gear=mid|top]
 ##   godot --headless --path . -s res://tools/reel_report.gd -- --fish=keeper [--gear=mid|top]
-## --technique= (spin, bottom, fly): o teknikle gelen türler (fish.json affinity; şamandırada bütün
+## --technique= (spin, bottom, fly, ice): o teknikle gelen türler (fish.json affinity; şamandırada bütün
 ## türler, karşılaştırma için), tekniğin kamışı
 ## (start: ilk kamışı, mid: ikincisi + naylon misina, top: tekniğin en iyi takımı) ve balığın
 ## takıldığı uzaklık oyundan ölçülen aralıkta (data/sim.json techniques.<teknik>.start_m; dipte
 ## uzakta takılır, çekişme uzun sürer). Çekişme her teknikte aynı kurallarla (alabalığın ilk çırpınması
-## fight.first_burst, sıçrayışı yalnızca görünüş).
+## fight.first_burst, sıçrayışı yalnızca görünüş). Buzda (Buz Gölü'nün türleri) çekişme dikey: uzaklık yemin
+## derinliği, balık derinlik + escape_m'yi geçerse kaçar (rules.json techniques.ice).
 ## --fish= yalnızca o tür (virgülle birkaç). Hikâyenin balığı (Gölün Bekçisi; bölgelerin tablosunda yok) yalnızca
 ## böyle bakılır: tekniği dip, takıldığı uzaklık takımın menzili (kurşun menzilin sonuna düşer), dalışları
 ## (fight.stages) ayrı sütunda.
@@ -69,6 +70,11 @@ func _initialize() -> void:
 	elif only.size() == 1 and bool(db.fish_by_id(only[0])["story"]):
 		distances = story_distances(gear)
 	var max_distance: float = gear.range_m + db.rules.escape_extra + gear.escape_extra
+	# Buz: kaçma sınırı her denemede yemin derinliği + pay (FishingSession: tekniğin escape_margin'i).
+	var vertical_margin := -1.0
+	if technique == ContentDB.ICE:
+		vertical_margin = IceTechnique.new(db.rules).escape_m + gear.escape_extra
+		max_distance = distances[-1] + vertical_margin
 	var bots := [
 		["kusursuz", ReelBot.Style.PERFECT, 0.0],
 		["tepki 0,4", ReelBot.Style.REACT, 0.4],
@@ -101,7 +107,8 @@ func _initialize() -> void:
 				var dives := 0
 				for i in RUNS:
 					var start: float = distances[i % distances.size()]
-					var model := ReelModel.new(db.rules, fight, gear.reel_speed, start, max_distance, false,
+					var cap := start + vertical_margin if vertical_margin >= 0.0 else max_distance
+					var model := ReelModel.new(db.rules, fight, gear.reel_speed, start, cap, false,
 							Dice.derive(4242, i), gear, percentile_in(g, i, RUNS))
 					var result := ReelBot.play(model, ReelBot.make(b[1], b[2]))
 					dives += int(result.get("dives", 0))
@@ -131,7 +138,8 @@ func _initialize() -> void:
 			continue
 		var times: Array[float] = []
 		for i in RUNS:
-			var model := ReelModel.new(db.rules, f["fight"], gear.reel_speed, middle, max_distance,
+			var cap := middle + vertical_margin if vertical_margin >= 0.0 else max_distance
+			var model := ReelModel.new(db.rules, f["fight"], gear.reel_speed, middle, cap,
 					false, Dice.derive(777, i), gear, percentile_in(GROUPS[0], i, RUNS))
 			var result := ReelBot.play(model, ReelBot.make(ReelBot.Style.PERFECT))
 			times.append(float(result["seconds"]))
@@ -157,7 +165,7 @@ static func _wanted(db: ContentDB, fish_id: String, technique: String, only: Pac
 
 
 ## Raporda yer alan tür: şamandırada hepsi (çekişme modelinin karşılaştırması; docs/gdd.md §5
-## tabloları), öteki teknikte yalnızca oyunun gölünde o teknikle gelenler (sinek yalnızca dere ağzında:
+## tabloları), öteki teknikte yalnızca göllerde (Buz Gölü dahil) o teknikle gelenler (sinek yalnızca dere ağzında:
 ## yatkınlığı olan ama orada yaşamayan tür sinekle hiç gelmez). Yalnızca belli vakitte gelen tür (Ay
 ## Turnası, Kocabaş) kendi vaktinde bakılır.
 static func _reported(db: ContentDB, fish_id: String, technique: String) -> bool:
@@ -165,9 +173,10 @@ static func _reported(db: ContentDB, fish_id: String, technique: String) -> bool
 		return true
 	var ctx := CatchOdds.own_conditions(db, fish_id)
 	ctx["technique"] = technique
-	for z in db.zones_of(db.main_spot):
-		if CatchOdds.species_ppm(db, z, ctx).has(fish_id):
-			return true
+	for spot in db.spots:
+		for z in db.zones_of(str(spot["id"])):
+			if CatchOdds.species_ppm(db, z, ctx).has(fish_id):
+				return true
 	return false
 
 

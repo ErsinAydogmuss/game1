@@ -3,7 +3,9 @@ extends SceneTree
 ## data/sim.json için önerilen değerleri yazar. Denge botu (SessionSim) zamanı bu dosyadan alır;
 ## kurallar (gölge, fark etme, dürtme) değişince bu araç yeniden çalıştırılır.
 ##   godot --headless --path . -s res://tools/session_timing.gd [-- --casts=600 --seeds=3 --gear=top --zone=reeds
-##       --technique=spin] (sinek: -- --technique=fly --zone=stream_mouth)
+##       --technique=spin] (sinek: -- --technique=fly --zone=stream_mouth; buz: -- --technique=ice --spot=ice_lake)
+## --spot: ölçülen göl (verilmezse oyunun gölü); buz tekniği yalnızca donmuş gölde (Buz Gölü), donmuş gölde
+## yalnızca buz tekniği.
 ## --zone: balıkçı o bölgenin atış noktasında (sandal bölgesinde ilk şamandıranın yanında, sandalda)
 ## durur; gölgeler yalnızca o bölgede doğar (denge botu bölge başına süre kullanır: sim.json "zones").
 ## --technique: o teknikle (tekniğin ilk kamışı; --gear=top en iyi takımı) oynar; öneri sim.json
@@ -25,6 +27,11 @@ extends SceneTree
 ## balığın peşine düşmesi, "dürtme" izlemesi, "ısırma" saldırısıdır.
 ## Dip: en yakın gölgenin yönüne atar (takım menzilin sonuna düşer), BOTTOM_PATIENCE_S bekler;
 ## koklamada (zil tek tük) dokunmaz, koşuda (zil durmadan) REACTION_S sonra VUR.
+## Buz: balıkçı buzun ortasına doğru yürümüş durur. Yanında delik varsa yemi ona indirir; yoksa (ya da
+## ICE_PATIENCE_S boyunca balık gelmediyse) en yakın gölgenin bu yanına (ICE_LEAD_M, şaşarak) yürür ve delik
+## açar (yürüyüş ICE_WALK m/sn, delme oyunun süresi: ikisi de "hazırdan ısırmaya"ya girer); yemi dur-kalk
+## oynatır (basılı ICE_UP_S, bırakık ICE_DOWN_S), dürtmede dokunmaz, ısırmadan REACTION_S sonra VUR;
+## sabrı bitince uzun basışla yemi getirir.
 ## Balıkçı başlangıç yerinde (iskelenin ucu) durur. Bot ısırmayı hiç kaçırmaz; insan hatası
 ## sim.json'da ayrıca (miss_ppm).
 
@@ -43,12 +50,22 @@ const BOTTOM_PATIENCE_S := 30.0
 ## döndüğü için geri sarmaz (sabır en uzun sürüklenmeden uzun); halkada REACTION_S sonra VUR.
 const FLY_UP_M := 2.5
 const FLY_PATIENCE_S := 20.0
+## Buz: oynatmanın evreleri (sn), gelen balık yokken başka deliğe geçme, deliğin gölgeye uzaklığı ve şaşma (m),
+## yürüme hızı (m/sn; Angler.SPEED), gölgenin aranacağı uzaklık (m).
+const ICE_UP_S := Vector2(0.2, 0.35)
+const ICE_DOWN_S := Vector2(0.4, 0.9)
+const ICE_PATIENCE_S := 12.0
+const ICE_LEAD_M := 1.2
+const ICE_NOISE_M := 0.8
+const ICE_WALK := 2.4
+const ICE_SEEK_M := 8.0
 
 var _casts: int = 600
 var _seeds: int = 3
 var _top: bool = false
 var _zone: String = ""
 var _technique: String = "float"
+var _spot: String = ""
 ## Gölün koşulu (boşsa koşulsuz).
 var _conditions: Dictionary = {}
 
@@ -80,6 +97,8 @@ func _initialize() -> void:
 			_zone = arg.substr(7)
 		elif arg.begins_with("--technique="):
 			_technique = arg.substr(12)
+		elif arg.begins_with("--spot="):
+			_spot = arg.substr(7)
 		elif arg.begins_with("--weather="):
 			_conditions["weather"] = arg.substr(10)
 			_conditions["phase"] = _conditions.get("phase", "noon")
@@ -89,6 +108,8 @@ func _initialize() -> void:
 	var db := ContentDB.load_default()
 	for e in db.errors:
 		printerr("İçerik hatası: " + e)
+	if _spot.is_empty():
+		_spot = db.main_spot
 	var problem := _check_args(db)
 	if problem.is_empty() and not _conditions.is_empty():
 		if not str(_conditions["weather"]) in Weather.KINDS or not str(_conditions["phase"]) in DayClock.PHASES:
@@ -102,7 +123,7 @@ func _initialize() -> void:
 	var started := Time.get_ticks_msec()
 	for s in _seeds:
 		_play(db, gear, 5000 + s * 31)
-	print("Oturum süreleri: %s%s, %s, %d seed × %d atış, takım: %s%s (hesap %.1f sn)" % [db.main_spot,
+	print("Oturum süreleri: %s%s, %s, %d seed × %d atış, takım: %s%s (hesap %.1f sn)" % [_spot,
 			"" if _zone.is_empty() else " / " + _zone, _technique, _seeds, _casts, "en iyi" if _top else "başlangıç",
 			"" if _conditions.is_empty() else ", %s, %s" % [_conditions["phase"], _conditions["weather"]],
 			(Time.get_ticks_msec() - started) / 1000.0])
@@ -119,6 +140,8 @@ func _initialize() -> void:
 			_count("scare"), _count("bite")])
 	print("  tutulan %d, koptu %d, kaçtı %d, kaçırılan %d, erken %d" % [_count("catch"), _count("snapped"),
 			_count("escaped"), _count("missed"), _count("early")])
+	if _technique == "ice":
+		print("  delik %d, yem eve geldi %d" % [_count("drill"), _count("home")])
 	if _technique == "spin":
 		print("  yem geldi %d, takıldı %d, vazgeçen %d, kendiliğinden takılan %d" % [_count("home"), _count("snag"),
 				_count("turn_away"), _count("auto")])
@@ -179,9 +202,14 @@ func _initialize() -> void:
 func _check_args(db: ContentDB) -> String:
 	if not _technique in ContentDB.TECHNIQUES or not db.has_technique(_technique):
 		return "Bilinmeyen teknik: %s" % _technique
-	var z: Dictionary = Zones.at(db, db.main_spot, db.spot(db.main_spot)["start"])
+	var spot := db.spot(_spot)
+	if spot.is_empty():
+		return "Bilinmeyen göl: %s" % _spot
+	if IceLake.is_frozen(db, _spot) != (_technique == ContentDB.ICE):
+		return "Buz tekniği yalnızca donmuş gölde, donmuş gölde yalnızca buz tekniği (-- --technique=ice --spot=ice_lake)"
+	var z: Dictionary = Zones.at(db, _spot, spot["start"])
 	if not _zone.is_empty():
-		z = db.zone(db.main_spot, _zone)
+		z = db.zone(_spot, _zone)
 		if z.is_empty():
 			return "Bilinmeyen bölge: %s" % _zone
 	if not z.is_empty() and not CatchOdds.allows(z, _technique):
@@ -204,10 +232,10 @@ func _gear(db: ContentDB) -> GearStats:
 
 
 func _play(db: ContentDB, gear: GearStats, seed_value: int) -> void:
-	var session := FishingSession.new(db, db.main_spot, gear, seed_value, false, -1, PackedStringArray(),
+	var session := FishingSession.new(db, _spot, gear, seed_value, false, -1, PackedStringArray(),
 			_conditions)
 	if not _zone.is_empty():
-		var z := db.zone(db.main_spot, _zone)
+		var z := db.zone(_spot, _zone)
 		var stands: Array[Vector2] = z["stands"]
 		var buoys: Array[Vector2] = z["buoys"]
 		var at: Vector2 = stands[0] if not stands.is_empty() else buoys[0] + LakeScene.BUOY_MOOR
@@ -235,22 +263,71 @@ func _play(db: ContentDB, gear: GearStats, seed_value: int) -> void:
 	var spin := _technique == "spin"
 	var bottom := _technique == "bottom"
 	var fly := _technique == "fly"
+	var ice := session.technique as IceTechnique
+	# Buz: yürüyüp delinecek delik ve balıkçının duracağı yer; true ise sıradaki atış başka deliğe.
+	var hole_plan := Dice.NO_POINT
+	var stand_plan := Dice.NO_POINT
+	var move := false
+	var hauling := false
+	if ice != null:
+		session.relocate(_ice_start(session, ice))
+		session.poll_events()
 	if bottom:
 		patience = FishingRules.to_steps(BOTTOM_PATIENCE_S)
 	if fly:
 		patience = FishingRules.to_steps(FLY_PATIENCE_S)
+	if ice != null:
+		patience = FishingRules.to_steps(ICE_PATIENCE_S)
 	var phase_end := 0
 	while casts < _casts:
 		match session.state:
 			FishingSession.State.IDLE:
+				hauling = false
+				if session.holding:
+					session.release()
 				cooldown -= 1
-				if cooldown <= 0:
+				if cooldown <= 0 and ice != null:
+					if not Dice.is_point(hole_plan):
+						# Nişan bitti: delik seçilir; yeni delikse yürüyüş ve delme kadar sonra atılır.
+						var plan := _ice_plan(session, ice, rng, move)
+						move = false
+						hole_plan = plan[0]
+						stand_plan = plan[1]
+						cooldown = int(plan[2])
+					if cooldown <= 0:
+						if ice.holes.hit(hole_plan) < 0:
+							ice.holes.drill(hole_plan)
+							_add("drill")
+						session.locate(stand_plan)
+						if session.cast(hole_plan):
+							casts += 1
+						hole_plan = Dice.NO_POINT
+						cooldown = aim
+				elif cooldown <= 0:
 					var target := _spin_point(session, rng) if spin else (_fly_point(session, rng) if fly else _aim_point(session, rng))
 					if session.cast(target):
 						casts += 1
 					cooldown = aim
 			FishingSession.State.WAITING:
-				if spin:
+				if ice != null:
+					if hauling:
+						pass
+					elif session.sim.approacher == null and session.steps - landed_at >= patience:
+						# Balık yok: uzun basış yemi getirir, sonra başka delik.
+						hauling = true
+						move = true
+						if not session.holding:
+							session.press()
+						_add("retrieve")
+					elif session.steps >= phase_end:
+						# Dur-kalk.
+						if session.holding:
+							session.release()
+							phase_end = session.steps + FishingRules.to_steps(rng.randf_range(ICE_DOWN_S.x, ICE_DOWN_S.y))
+						else:
+							session.press()
+							phase_end = session.steps + FishingRules.to_steps(rng.randf_range(ICE_UP_S.x, ICE_UP_S.y))
+				elif spin:
 					# Yem hep oynar (basılı): yırtıcı fark etsin, otlu yerde takılmasın.
 					if not session.holding:
 						session.press()
@@ -266,6 +343,10 @@ func _play(db: ContentDB, gear: GearStats, seed_value: int) -> void:
 					else:
 						session.press()
 					phase_end = session.steps + FishingRules.to_steps(rng.randf_range(RHYTHM_S.x, RHYTHM_S.y))
+			FishingSession.State.NIBBLING:
+				# Buzda dürterken el çekilir.
+				if ice != null and session.holding:
+					session.release()
 			FishingSession.State.BITING:
 				if bite_at >= 0 and session.steps - bite_at >= reaction:
 					session.press()
@@ -333,6 +414,59 @@ func _play(db: ContentDB, gear: GearStats, seed_value: int) -> void:
 				_:
 					reel_events.append(kind)
 	_total_s += session.seconds()
+
+
+## Buz: balıkçının ilk durduğu yer: atış noktasından buzun ortasına doğru, delik açılabilen ilk yer.
+func _ice_start(session: FishingSession, ice: IceTechnique) -> Vector2:
+	var from := session.angler
+	var center: Vector2 = session.lake.basins[0]["center"] if not session.lake.basins.is_empty() else Vector2.ZERO
+	for t: float in [0.5, 0.6, 0.4, 0.7, 0.8, 0.3, 0.9]:
+		var p := from.lerp(center, t)
+		if ice.holes.reason(session.lake, p).is_empty():
+			return p
+	return center
+
+
+## Buz: sıradaki deliğin yeri, balıkçının duracağı yer ve oraya varıp delmenin süresi (adım): yanında delik
+## varsa ve yer değiştirmiyorsa o delik; yoksa en yakın dolaşan gölgenin bu yanı (şaşarak), gölge yoksa
+## balıkçının çevresinde rastgele delinebilen bir yer.
+func _ice_plan(session: FishingSession, ice: IceTechnique, rng: RandomNumberGenerator, move: bool) -> Array:
+	var holes := ice.holes
+	var lake := session.lake
+	var near := holes.near(session.angler)
+	if not move and near >= 0:
+		return [holes.points[near], session.angler, 0]
+	var best: FishShadow = null
+	var best_d := ICE_SEEK_M
+	for s in session.sim.shadows:
+		if s.mode != FishShadow.Mode.WANDER and s.mode != FishShadow.Mode.PAUSE:
+			continue
+		var d := session.angler.distance_to(s.pos)
+		if d < best_d:
+			best = s
+			best_d = d
+	var hole := Dice.NO_POINT
+	for i in 16:
+		var p: Vector2
+		if best != null and i < 10:
+			var toward := (session.angler - best.pos).normalized() if best_d > 0.01 else Vector2.UP
+			p = best.pos + toward * ICE_LEAD_M + Dice.in_disc(rng, ICE_NOISE_M)
+		else:
+			p = session.angler + Dice.direction(rng) * rng.randf_range(2.0, 4.0)
+		var k := holes.hit(p)
+		if k >= 0 and (not move or k != near):
+			hole = holes.points[k]
+			break
+		if k < 0 and holes.reason(lake, p).is_empty():
+			hole = p
+			break
+	if not Dice.is_point(hole):
+		hole = holes.points[near] if near >= 0 else _ice_start(session, ice)
+	var stand := IceHoles.stand_for(lake, hole, session.angler, holes.offset_m)
+	var steps := FishingRules.to_steps(session.angler.distance_to(stand) / ICE_WALK)
+	if holes.hit(hole) < 0:
+		steps += holes.drill_steps
+	return [hole, stand, steps]
 
 
 ## Spin: menzildeki en yakın dolaşan gölgenin ötesi (yem gelirken gölgenin önünden geçer); yoksa

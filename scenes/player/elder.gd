@@ -13,6 +13,9 @@ const TIP_COUNT := 8
 ## sırasıyla girer (tips).
 const TECH_TIPS := { "spin": "UI_DEDE_TIP_SPIN", "trap": "UI_DEDE_TIP_TRAP", "bottom": "UI_DEDE_TIP_BOTTOM",
 		"fly": "UI_DEDE_TIP_FLY" }
+## Buz Gölü'nde öğütler (delik, oynatma, dürtme, üç delik, yer değiştirme).
+const ICE_TIP_KEY := "UI_DEDE_ICE_TIP_%d"
+const ICE_TIP_COUNT := 5
 ## Bölgenin önerdiği tekniğin sözü ve söylendiğinin bayrağı (bölge kimliğiyle).
 const SUGGEST_KEY := "UI_DEDE_SUGGEST_%s"
 const SUGGEST_FLAG := "told_suggest_%s"
@@ -35,7 +38,13 @@ var _seat := Vector3.ZERO
 ## Dede'ye dokununca sırayla söylediği öğütler: genel öğütler; aralarında, rütbesi gelmiş tekniklerin
 ## ve tuzağın öğütleri (açıldıkları rütbe sırasıyla, her genel öğütten sonra biri). Hiçbiri açık
 ## değilken yalnızca genel öğütler.
-static func tips(db: ContentDB, save: SaveData) -> PackedStringArray:
+static func tips(db: ContentDB, save: SaveData, on_ice: bool = false) -> PackedStringArray:
+	# Buz Gölü'nde buzun öğütleri.
+	if on_ice:
+		var ice := PackedStringArray()
+		for i in ICE_TIP_COUNT:
+			ice.append(ICE_TIP_KEY % (i + 1))
+		return ice
 	var rank := Rank.rank(db, save)
 	var opened: Array[Array] = []
 	for id: String in TECH_TIPS:

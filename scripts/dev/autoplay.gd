@@ -7994,10 +7994,21 @@ func _play_ice() -> void:
 		_check("buza geçildi", await _adopt_main(first, 15.0) and bool(main.get("on_ice")))
 		await _wait(1.0)
 		var onto := Vector2(2.5, 3.0)
-		await _tap_world(onto)
+		# Buza dokunmak delik açardı (buz tekniği): yürüyüş doğrudan.
+		main.call("_walk_route", onto)
 		await _wait_until(func() -> bool: return _angler().pos2().distance_to(onto) < 0.5, 8.0)
 		await _wait_until(func() -> bool: return not _angler().is_walking(), 2.0)
 		await _ice_looks()
+		_finish_checks()
+		return
+	if _perf_part == "jig":
+		# Yalnızca buz tekniği: paketli, doğrudan buza.
+		StoreRules.grant(save, StoreRules.SUPPORTER)
+		var start := main
+		main.call("_travel_lake", IceLake.ID)
+		_check("buza geçildi", await _adopt_main(start, 15.0) and bool(main.get("on_ice")))
+		await _wait(1.0)
+		await _ice_jig()
 		_finish_checks()
 		return
 	# 1) Paketsiz: haritada Buz Gölü düğmesi; dokununca not ve Destekçi paneli (ısrar yok), göl aynı.
@@ -8060,20 +8071,8 @@ func _play_ice() -> void:
 	print("ÇİZİM buz: %d çizim, %d üçgen" % [m["draws"], m["primitives"]])
 	_check("buzda çizim ≤%d (%d)" % [TOUR_DRAWS, m["draws"]], int(m["draws"]) <= TOUR_DRAWS)
 	await _shot("03_buz")
-	# 4) Buza dokununca oraya yürünür (atış yok); AT'ta Dede "önce delik".
-	var target := Vector2(2.5, 3.0)
-	var lake := _session().lake
-	await _tap_world(target)
-	await _wait_until(func() -> bool: return _angler().pos2().distance_to(target) < 0.5, 8.0)
-	_check("buza dokun → yürür (%.2f m), atış yok" % _angler().pos2().distance_to(target), lake.is_water(target)
-			and _angler().pos2().distance_to(target) < 0.5 and _state() == FishingSession.State.IDLE)
-	await _wait_until(func() -> bool: return not _angler().is_walking(), 2.0)
-	await _tap_control(_hud().action_button)
-	await _wait_frames(4)
-	_check("AT → atılmaz, Dede söyler (%s)" % str(main.get("_hint_shown")), _state() == FishingSession.State.IDLE
-			and str(main.get("_hint_shown")) == "UI_DEDE_ICE_SOON")
-	await _wait(0.5)
-	await _shot("04_buzda_yurudu")
+	# 4) Buz tekniği (B3): delik, oynatma, sonar, dikey çekişme, dördüncü delik.
+	await _ice_jig()
 	await _ice_looks()
 	# 5) Kova dolu → SAT → Dede'nin kızağı: dükkân yerinde (kararmadan) Kova sekmesinde açılır, satış olur.
 	save.bucket.clear()
@@ -8126,6 +8125,175 @@ func _play_ice() -> void:
 	_check("paket silinince ana gölde açılır", moved and str(main.get("spot_id")) == db.main_spot)
 	_finish_checks()
 
+
+## Buz tekniği (B3; docs/gdd.md §10.10): ilk gelişte Dede'nin hediyesi, elindeki teknik buz, DELİK AÇ; sığ buza dokunuş
+## "buz kalın" (delik yok); delinebilen buza dokun → yürür ve deler (burgu, olta elde değil, kol çevirir), yem kendiliğinden
+## deliğe iner; sonar ve OYNAT; basılı tutunca yem çıkar, bırakınca iner; balık oynayan yeme gelir, dürter, ısırır (sonarda
+## kırmızı), VUR; çekişme dikey (balık deliğin altında, uzaklık yemin derinliği); tutulur; uzun basış yemi eve getirir;
+## dördüncü delik en eskisini dondurur.
+func _ice_jig() -> void:
+	var save := GameState.save
+	var session := _session()
+	var lake := session.lake
+	var holes: IceHoles = main.call("_ice_holes")
+	_check("buzda hediye ve elindeki teknik buz (%s)" % session.technique.id, holes != null
+			and session.technique.id == ContentDB.ICE and save.flags.has("ice_gift"))
+	if holes == null:
+		return
+	_check("buzda eylem düğmesi DELİK AÇ (%s)" % str(_hud().get("_action_kind")), str(_hud().get("_action_kind")) == "drill")
+	# Sığ buz (balıkçı kıyıda başlar): delik açılmaz, oraya yürünür.
+	var shallow := Dice.NO_POINT
+	for k in 36:
+		var p := _angler().pos2() + Vector2.from_angle(TAU * k / 36.0) * 2.0
+		if lake.is_water(p) and holes.reason(lake, p) == "shallow" and not _under_hud(p):
+			shallow = p
+			break
+	if Dice.is_point(shallow):
+		await _tap_world(shallow)
+		var told := await _wait_toast(UiKit.upper(tr("UI_ICE_THICK")), 2.0)
+		await _wait_until(func() -> bool: return not _angler().is_walking(), 6.0)
+		_check("sığ buza dokun → buz kalın, delik yok", told and holes.points.is_empty() and float(main.get("_drilling")) <= 0.0)
+	# Gölün ortasına doğru yürür (yürüyüş doğrudan: buza dokunmak delik açardı).
+	var middle: Vector2 = lake.basins[0]["center"] if not lake.basins.is_empty() else Vector2.ZERO
+	main.call("_walk_route", middle.lerp(_angler().pos2(), 0.45))
+	await _wait_until(func() -> bool: return not _angler().is_walking(), 8.0)
+	await _wait(0.5)
+	var spots := _ice_spots(lake, holes, 5)
+	_check("buzda delinebilen yerler (%d)" % spots.size(), spots.size() >= 4)
+	if spots.size() < 4:
+		return
+	await _tap_world(spots[0])
+	var drilled := await _wait_until(func() -> bool: return float(main.get("_drilling")) > 0.0, 8.0)
+	await _wait_frames(8)
+	var drill: IceDrill = main.get("ice_drill")
+	_check("buza dokun → yürür ve deler (burgu dönüyor, olta elde değil, kol çevirir, BEKLE)", drilled and drill.is_drilling()
+			and _angler().rod_hidden and _angler().pose == "reel" and str(_hud().get("_action_kind")) == "wait")
+	await _shot("04_burgu")
+	var landed := await _wait_state(FishingSession.State.WAITING, 5.0)
+	# Oynatma denetimi botun koyduğu balıktan önce: buzun altındaki öteki gölgeler kenara çekilir.
+	_park_shadows()
+	var marks: IceHoleMarkers = main.get("ice_marks")
+	var bobber: Bobber = main.get("bobber")
+	_check("delik açıldı, yem kendiliğinden indi (%d delik, %s)" % [holes.points.size(), bobber.kind], landed
+			and holes.points.size() == 1 and marks.count() == 1 and bobber.kind == "jig" and not _angler().rod_hidden)
+	await _wait_frames(20)
+	var sonar: Control = _hud().sonar
+	_check("sonar görünür; eylem düğmesi OYNAT (%s)" % str(_hud().get("_action_kind")), sonar.visible
+			and str(_hud().get("_action_kind")) == "jig")
+	var ice := session.technique as IceTechnique
+	var finger := Vector2(560, 420)
+	var before := ice.depth
+	_touch(1, finger, true)
+	await _wait(0.35)
+	var up := ice.depth
+	_touch(1, finger, false)
+	await _wait(0.4)
+	_check("basılı tutunca yem çıkar (%.2f → %.2f m), bırakınca iner (%.2f m)" % [before, up, ice.depth],
+			up < before - 0.1 and ice.depth > up + 0.05 and _state() == FishingSession.State.WAITING)
+	var m := await _measure_draws()
+	print("ÇİZİM buz delikte: %d çizim" % m["draws"])
+	_check("buzda yem delikteyken çizim ≤%d (%d)" % [TOUR_DRAWS, m["draws"]], int(m["draws"]) <= TOUR_DRAWS)
+	# Balık: deliğin yanında, deliğe dönük; bot dur-kalk oynatır.
+	_shadow_at(session.bobber + Vector2(1.6, 0.4), Vector2(-1.0, -0.25), "ripus", 400000)
+	var nibbled := false
+	for k in 40:
+		if _state() != FishingSession.State.WAITING:
+			break
+		_touch(1, finger, true)
+		await _wait(0.25)
+		_touch(1, finger, false)
+		await _wait(0.45)
+	nibbled = await _wait_state(FishingSession.State.NIBBLING, 6.0)
+	await _wait_frames(4)
+	await _shot("04_sonar")
+	_check("oynayan yeme balık gelir, dürter (sonarda balık %.2f)" % float(sonar.get("fish")), nibbled
+			and float(sonar.get("fish")) > 0.9)
+	var bit := await _wait_state(FishingSession.State.BITING, 12.0)
+	_check("ısırır: VUR, sonarda kırmızı", bit and str(_hud().get("_action_kind")) == "hook" and bool(sonar.get("biting")))
+	await _tap(finger)
+	await _wait_frames(3)
+	var fighting := _state() == FishingSession.State.FIGHTING
+	var vertical := fighting and session.fight_point() == session.bobber and session.reel.distance <= ice.depth + 0.01
+	_check("VUR → çekişme dikey (balık deliğin altında, %.2f m ≤ yemin derinliği %.2f m)" % [session.reel.distance if fighting
+			else -1.0, ice.depth], vertical and not sonar.visible)
+	await _wait_frames(10)
+	await _shot("04_cekisme")
+	if fighting:
+		await _reel_like_player(6, 30.0, finger)
+	var card: FishCard = main.get("card")
+	await _wait_until(func() -> bool: return _state() == FishingSession.State.IDLE or card.visible, 5.0)
+	_check("buzda balık tutuldu (%s)" % str(session.last_catch.get("fish", "")), str(session.last_catch.get("fish", "")) == "ripus")
+	if card.visible:
+		await _close_card(card)
+	await _wait_state(FishingSession.State.IDLE, 6.0)
+	# Üç delik daha: her biri deler, yem iner; uzun basış yemi eve getirir. Dördüncüsü en eskisini dondurur.
+	var first := holes.points[0]
+	var froze := false
+	for n in 3:
+		await _wait_until(func() -> bool: return not _catch_showing(), 4.0)
+		_park_shadows()
+		var next := _ice_spots(lake, holes, 1)
+		if next.is_empty():
+			break
+		await _tap_world(next[0])
+		await _wait_state(FishingSession.State.WAITING, 12.0)
+		froze = froze or (_hud().get("_toast") as Label).text == UiKit.upper(tr("UI_ICE_FROZE"))
+		_park_shadows()
+		_touch(1, finger, true)
+		await _wait(2.6)
+		_touch(1, finger, false)
+		await _wait_state(FishingSession.State.IDLE, 4.0)
+	_check("dördüncü delik en eskisini dondurur, bildirim (%d delik, ilki %s)" % [holes.points.size(), "yok" if not first in holes.points
+			else "var"], holes.points.size() == 3 and not first in holes.points and marks.count() == 3 and froze)
+	_check("uzun basış yemi eve getirir (olta boşta)", _state() == FishingSession.State.IDLE)
+	await _wait(0.4)
+	await _shot("04_delikler")
+
+
+## Buzun altındaki bütün gölgeler kenara çekilir ve uyur (yeme gelen balık ilgisini kaybeder): oynatma ve delik
+## denetimlerine yabancı balık karışmasın.
+func _park_shadows() -> void:
+	var sim := _session().sim
+	if sim.approacher != null and _state() == FishingSession.State.WAITING:
+		sim.lose_interest(sim.approacher)
+	var i := 0
+	for s in sim.shadows:
+		if s.mode == FishShadow.Mode.FLEE or s.mode == FishShadow.Mode.HOOKED or s == sim.approacher:
+			continue
+		s.pos = _session().angler + Vector2(12.0, 0.0).rotated(TAU * i / 7.0)
+		s.mode = FishShadow.Mode.PAUSE
+		s.timer = 1_000_000
+		i += 1
+
+
+func _catch_showing() -> bool:
+	return (main.get("catch_fx") as CatchFx).is_showing()
+
+
+## Balıkçının çevresinde delinebilen, ekranda ve düğmelerin altında olmayan yerler (birbirinden en az 1,8 m).
+func _ice_spots(lake: LakeShape, holes: IceHoles, count: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var view := get_viewport().get_visible_rect().grow(-120.0)
+	for d: float in [2.5, 3.2, 2.0, 3.8]:
+		for k in 24:
+			var p := _angler().pos2() + Vector2.from_angle(TAU * k / 24.0) * d
+			var screen := _screen(Vector3(p.x, 0.0, p.y))
+			if not holes.reason(lake, p).is_empty() or _under_hud(p) or not view.has_point(screen):
+				continue
+			# Dede'ye ya da balıkçıya dokunmak delik açmaz (konuşur, dolap açılır).
+			var camera: Camera3D = main.get("camera")
+			if (main.get("elder") as Elder).hit(camera, screen) or _angler().hit(camera, screen):
+				continue
+			var free := true
+			for q in holes.points:
+				free = free and q.distance_to(p) >= holes.spacing_m + 0.3
+			for q in out:
+				free = free and q.distance_to(p) >= 1.8
+			if free:
+				out.append(p)
+			if out.size() >= count:
+				return out
+	return out
 
 ## Buz Gölü'nün görünüşleri (B2): açık havada dört vakit, öğle bulutlu, sabah ve gece kar (yağmurlu gün), sabah sis.
 ## Her birinde ekran görüntüsü, ÖLÇÜ satırı (doygunluk, en koyu %5, ortalama, gölgenin buza karşıtlığı) ve çizim. Kar

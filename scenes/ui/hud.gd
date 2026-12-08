@@ -43,6 +43,8 @@ const ACTIONS := {
 	"cast": ["UI_ACT_CAST", "rod"], "retrieve": ["UI_ACT_RETRIEVE", "reel"], "wait": ["UI_ACT_WAIT", "hand"],
 	"hook": ["UI_ACT_HOOK", "hook"], "reel": ["UI_ACT_REEL", "reel"], "sell": ["UI_ACT_SELL", "sell"],
 	"keep": ["UI_ACT_KEEP", "bucket"],
+	# Buz (Buz Gölü): basılı tut, bırak (yem oynar); delik aç; yemi yandaki deliğe indir.
+	"jig": ["UI_ACT_JIG", "up"], "drill": ["UI_ACT_DRILL", "burst"], "drop": ["UI_ACT_DROP", "down"],
 }
 ## Kartsız kısa yakalamada eylem düğmesinin üstündeki GÖLE BIRAK (eylem düğmesinin genişliğinde).
 const RELEASE_SIZE := Vector2(300, 150)
@@ -111,6 +113,8 @@ var action_button: TouchButton
 ## Kartsız kısa yakalamada (balık elde) GÖLE BIRAK: set_catch_choice.
 var release_button: TouchButton
 var tension_bar: TensionBar
+## Buz Gölü: yem delikteyken solda sonar (yemin derinliği, dip, gelen balık; main verir).
+var sonar: IceSonar
 ## Olta sudayken gizlenen düğmeler (eylem ve ayarlar dışındakiler): VUR dokunuşu onlara gitmesin.
 var line_out_hidden: Array[Control] = []
 
@@ -572,6 +576,12 @@ func _build_top() -> void:
 	tension_bar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	tension_bar.visible = false
 	_frame().add_child(tension_bar)
+	sonar = IceSonar.new()
+	sonar.name = "Sonar"
+	sonar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	sonar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sonar.visible = false
+	_frame().add_child(sonar)
 	_build_world_chip()
 
 
@@ -834,6 +844,80 @@ class RankBar extends Control:
 
 ## Gerilim çubuğu: yeşil → sarı → kırmızı dolgu, sınırda çizgi, altında kopma sayacı; balık
 ## çırpınırken "!" ve sarsıntı, kırmızıdayken "BIRAK!" yazısı.
+## Buz Gölü'nün sonarı (buzda balıkçıların "flaşörü"): delikten dibe su sütunu; yem turuncu bir nokta (misinası
+## buzdan iner), gelen balık yeşil bir leke (yaklaştıkça dipten yeme yükselir; ısırınca kırmızı, titrer), altta
+## yemin derinliği. Balığın derinliği yalnızca görünüş (gölgeler düzlemde). Her kare yeniden çizilir: yalnızca
+## dikdörtgen, doku ve dokulu kutu (UiKit.soft_box, UiKit.disc; ekran kartında her kare nesne kurulmaz).
+class IceSonar extends Control:
+	const SIZE := Vector2(150, 520)
+	const TOP := 64.0
+	const BOTTOM := 450.0
+	const COLUMN := Rect2(28, 0, 94, 0)
+	const ICE := Color("#d6eef8")
+	const WATER := Color(0.12, 0.36, 0.46, 0.6)
+	const FLOOR := Color("#6b5236")
+	const JIG := Color("#ffb02e")
+	const FISH := Color("#7ee081")
+	const BITE := Color("#ff6b5a")
+
+	## Yemin derinliği ve deliğin altındaki dip (m); gelen balığın yakınlığı (0: yok, 1: yemde); ısırıyor mu.
+	var depth: float = 0.0
+	var bottom: float = 3.0
+	var fish: float = 0.0
+	var biting: bool = false
+	var _clock: float = 0.0
+	var _label: Label
+	var _shown_cm: int = -1
+	var _back := UiKit.soft_box(Color(0.05, 0.06, 0.1, 0.72), 24)
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = SIZE
+		_label = UiKit.title("", 34, UiKit.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 10)
+		_label.position = Vector2(0, BOTTOM + 14)
+		_label.size = Vector2(SIZE.x, 50)
+		add_child(_label)
+
+	func _process(delta: float) -> void:
+		if not visible:
+			return
+		_clock += delta
+		queue_redraw()
+		var cm := roundi(depth * 10.0)
+		if cm != _shown_cm:
+			_shown_cm = cm
+			_label.text = tr("UI_ICE_DEPTH") % UiKit.format_float(cm / 10.0)
+
+	## Derinliğin sütundaki yüksekliği (dip sütunun altında; sütun en az 3 m).
+	func _y(d: float) -> float:
+		var span := maxf(3.0, ceilf(bottom))
+		return TOP + (BOTTOM - TOP) * clampf(d / span, 0.0, 1.0)
+
+	func _draw() -> void:
+		draw_style_box(_back, Rect2(Vector2.ZERO, SIZE))
+		var x := COLUMN.position.x
+		var w := COLUMN.size.x
+		var floor_y := _y(bottom)
+		draw_rect(Rect2(x, TOP, w, floor_y - TOP), WATER)
+		draw_rect(Rect2(x, TOP - 22, w, 22), ICE)
+		draw_rect(Rect2(x, floor_y, w, BOTTOM - floor_y + 10), FLOOR)
+		# Metre çizgileri.
+		var span := maxf(3.0, ceilf(bottom))
+		for m in range(1, int(span)):
+			if m < bottom:
+				draw_rect(Rect2(x, _y(m) - 1, 14, 3), Color(1, 1, 1, 0.35))
+		var cx := x + w * 0.5
+		var jig_y := _y(depth)
+		# Misina buzdan yeme.
+		draw_rect(Rect2(cx - 1.5, TOP, 3, jig_y - TOP), Color(1, 1, 1, 0.55))
+		if fish > 0.02:
+			var shake := Vector2(sin(_clock * 41.0), cos(_clock * 37.0)) * 4.0 if biting else Vector2.ZERO
+			var fy := lerpf(maxf(depth, bottom - 0.3), depth, fish)
+			var color := BITE if biting else Color(FISH, clampf(fish * 1.4, 0.0, 1.0))
+			draw_texture_rect(UiKit.disc(), Rect2(Vector2(x + 6, _y(fy) - 14) + shake, Vector2(w - 12, 28)), false, color)
+		draw_texture_rect(UiKit.disc(), Rect2(cx - 13, jig_y - 13, 26, 26), false, JIG)
+
+
 class TensionBar extends Control:
 	const BAR := Vector2(720, 54)
 	## Çubuğun gösterdiği en yüksek gerilim (patlamada 1'in üstüne çıkar).

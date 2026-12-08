@@ -131,8 +131,8 @@ func _pointer(index: int, pos: Vector2, pressed: bool) -> void:
 	var p: Vector2 = ground_point.call(pos)
 	if not Dice.is_point(p):
 		return
-	# Donmuş gölde (Buz Gölü) buzun üstü yer: dokunulan yere yürünür (delik ve atış buz tekniğinin işi).
-	if lake.is_water(p) and not lake.on_dock(p) and not lake.frozen:
+	# Donmuş gölde (Buz Gölü) buza dokunuş da atış isteği: main deliğe yem indirir, delik açar ya da yürür (_ice_tap).
+	if lake.is_water(p) and not lake.on_dock(p):
 		cast_requested.emit(p)
 	else:
 		walk_requested.emit(p)

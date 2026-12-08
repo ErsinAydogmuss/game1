@@ -43,7 +43,8 @@ const BANK := {
 	"meow": [-9.0, 0.06, 1], "purr": [-6.0, 0.03, 1], "cat_eat": [-8.0, 0.04, 1],
 }
 ## Döngüler: ad -> ses (dB).
-const LOOPS := { "reel": -12.0, "strain": -14.0, "bell_run": -9.0 }
+## drill: buz burgusu (Buz Gölü).
+const LOOPS := { "reel": -12.0, "strain": -14.0, "bell_run": -9.0, "drill": -10.0 }
 ## Müzik parçaları (Dalga 4): dört vaktin sakin döngüleri, Nine'nin dükkânının valsi, Gölün Bekçisi'nin parçası
 ## (karşılaşma ve çekişme) ve bitişin parçası (bitiş filmi, jenerik) (music/<ad>.ogg).
 const MUSIC := ["morning", "noon", "evening", "night", "shop", "keeper", "ending"]

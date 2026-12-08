@@ -11,15 +11,15 @@ extends Technique
 ## zarından (aynı girdilerle aynı sonuç).
 
 ## Yemin basılıyken çıkış, bırakınca iniş hızı (m/sn).
-var up_speed: float = 1.2
-var down_speed: float = 0.6
+var up_speed: float = 1.5
+var down_speed: float = 1.5
 ## Duran yemi balıklar bu kadar adım daha fark eder.
 var grace_steps: int = 48
 ## Yem bu derinliğe (deliğin ağzı) kesintisiz home_hold_steps basılı tutulunca gelirse atış biter (m; kısa dokunuş
 ## yemi ağızda tutar, atışı bitirmez). Deliğe düşen yem drop_m derine kendiliğinden iner.
 var top_m: float = 0.3
 var home_hold_steps: int = 36
-var drop_m: float = 0.9
+var drop_m: float = 0.3
 ## Yem dibin bu kadar üstüne iner, en az rest_min_m derine (m).
 var bottom_gap_m: float = 0.4
 var rest_min_m: float = 0.8
@@ -146,6 +146,11 @@ func fight_distance(_s: FishingSession) -> float:
 
 func escape_margin(s: FishingSession) -> float:
 	return escape_m + s.gear.escape_extra
+
+
+## Yem bu adımda kımıldadı mı (çekiliyor ya da süzülüyor; sunum: delikte parıltı).
+func moving() -> bool:
+	return _since_move == 0
 
 
 ## Yem bir adım oynar: basılıysa çıkar (kesintisiz uzun basışla deliğin ağzına gelince atış biter), değilse dibin

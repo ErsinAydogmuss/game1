@@ -37,6 +37,13 @@ const LINE_TIME := 4.0
 ## silinmez, biraz daha uzun kalır.
 const TOO_BIG_PREFIX := "UI_DEDE_TOO_BIG_"
 const ADVICE_TIME := 6.0
+## Buz: balıkçı bir yerin bu kadar yakınındaysa (offset_m'nin ötesi) yürümeden deler (m); burgunun titreşim aralığı
+## (sn); sonarın gelen balığı göstermeye başladığı uzaklık (m).
+const DRILL_REACH := 0.35
+## Buz Gölü'ne ilk gelişte Dede'nin hediyesi (el burgusu ve buz kamışı) verildi.
+const ICE_GIFT_FLAG := "ice_gift"
+const DRILL_TICK := 0.22
+const SONAR_RANGE := 3.5
 ## Dede'nin dolu kovayı söyleyen sözleri: kova boşalınca (bırakma, satış) biter.
 const BUCKET_LINES: Array[String] = ["UI_DEDE_BUCKET", "UI_DEDE_BUCKET_CAST"]
 const STEP_SOUND_EVERY := 0.36
@@ -341,6 +348,15 @@ var _dawn_done: bool = false
 ## tuzak, şişe ve Bekçi ana gölde kalır; Dede ters bir kovanın üstünde oturur; satış Dede'nin kızağıyla (dükkân
 ## buradan açılır, satış da yapılır). Göl değişince sahne baştan kurulur (_travel_lake).
 var on_ice: bool = false
+## Buz tekniği (Buz Gölü, B3): deliklerin görünüşü ve burgu (yalnızca buzda kurulur); yürüyüş bitince açılacak
+## delik ve yemin indirileceği delik; süren delmenin kalan süresi (sn) ve yeri; burgunun titreşim saati.
+var ice_marks: IceHoleMarkers
+var ice_drill: IceDrill
+var _drill_target := Dice.NO_POINT
+var _drop_target := Dice.NO_POINT
+var _drilling: float = 0.0
+var _drill_hole := Dice.NO_POINT
+var _drill_tick: float = 0.0
 
 
 func _ready() -> void:
@@ -400,6 +416,12 @@ func _ready() -> void:
 		_cat_zone = str(Zones.at(GameState.db, spot_id, _cat_home()).get("id", ""))
 	bobber = Bobber.new()
 	add_child(bobber)
+	if on_ice:
+		ice_marks = IceHoleMarkers.new()
+		add_child(ice_marks)
+		ice_drill = IceDrill.new()
+		add_child(ice_drill)
+		ripples.holes = [] as Array[Vector2]
 	stand = RodStand.new()
 	add_child(stand)
 	traps = TrapMarkers.new()
@@ -556,6 +578,18 @@ func _start_session() -> void:
 	elif save.keeper > 0 and not save.flags.has(Story.ENDING_FLAG) and not on_ice:
 		# Bekçi göle döndü ama bitiş filmi görülmedi (kart açıkken uygulama kapandı): film şimdi.
 		_play_ending()
+	# Buz Gölü'ne ilk geliş: Dede'nin hediyesi el burgusu ve buz kamışı (kamış bedava; bir kez). Nasıl oynanacağını
+	# Dede buz tekniğine ilk geçişte söyler (_sync_technique: UI_DEDE_TECH_FIRST_ice).
+	if on_ice and not save.flags.has(ICE_GIFT_FLAG):
+		save.flags[ICE_GIFT_FLAG] = true
+		hud.toast_later(tr("UI_ICE_GIFT"), UiKit.ACCENT, "buy", "gift", "ice_gift")
+	if on_ice:
+		ice_marks.sync([] as Array[Vector2])
+		ripples.holes = [] as Array[Vector2]
+		_drilling = 0.0
+		_drill_target = Dice.NO_POINT
+		_drop_target = Dice.NO_POINT
+		ice_drill.stop()
 
 
 ## Açılış filmi (docs/gdd.md §10.5; yeni oyunda bir kez): göl arkada yaşar, kamerayı film sürer.
@@ -805,6 +839,7 @@ func _stop_loops() -> void:
 	Sounds.set_loop("reel", false)
 	Sounds.set_loop("strain", false)
 	Sounds.set_loop("bell_run", false)
+	Sounds.set_loop("drill", false)
 
 
 func _notification(what: int) -> void:
@@ -863,6 +898,9 @@ func _process(delta: float) -> void:
 	_check_pending_cast()
 	_check_pending_trap()
 	_check_pending_bottle()
+	if on_ice:
+		_tend_drill(delta)
+		_check_pending_ice()
 	# Oyun saati: filmde ve kararmada da durur (panel ve odak kaybı yukarıda). Gölün Bekçisi de (sisli gece, X).
 	if _film == null and not fade.busy():
 		world_clock.tick(delta, GameState.save)
@@ -923,7 +961,8 @@ func _build_input() -> void:
 			return not on_ice and (nine.hit(camera, screen) or shop.hit(camera, screen))],
 		["boat", func(screen: Vector2) -> bool: return not in_boat and not on_ice and scene.boat_hit(camera, screen)],
 	]
-	input.targets_active = func() -> bool: return session.state == FishingSession.State.IDLE and not _card_up()
+	input.targets_active = func() -> bool: return session.state == FishingSession.State.IDLE and not _card_up() \
+			and _drilling <= 0.0
 	add_child(input)
 	input.target_tapped.connect(_on_target)
 	input.walk_requested.connect(_on_walk_requested)
@@ -985,6 +1024,10 @@ func _on_cast_requested(target: Vector2) -> void:
 		_refuse_cast()
 		return
 	_forget_pickups()
+	# Buz Gölü: buza dokunuş delik açar ya da yemi deliğe indirir (_ice_tap).
+	if on_ice:
+		_ice_tap(target)
+		return
 	# Sandalda yürünmez: dokunulan yöne atılır (şamandıra menzilin içine düşer).
 	if in_boat or angler.pos2().distance_to(target) <= session.range_m() - 0.3:
 		angler.stop()
@@ -1072,11 +1115,22 @@ func _try_cast(target: Vector2) -> void:
 	if _bucket_full():
 		_refuse_cast()
 		return
-	# Buz Gölü: buza olta atılmaz (buz tekniği, delik açmak: B3).
+	# Buz Gölü: yem yalnızca balıkçının yanındaki deliğe iner; yanında delik yoksa önce önüne bir delik açılır
+	# (delik açılınca yem kendiliğinden iner).
 	if on_ice:
-		Sounds.play("error")
-		_say("UI_DEDE_ICE_SOON")
-		return
+		var holes := _ice_holes()
+		if holes == null or _drilling > 0.0:
+			return
+		session.angler = angler.pos2()
+		var hole := session.technique.landing_point(session, target)
+		if not Dice.is_point(hole):
+			var spot := holes.spot_ahead(lake, angler.pos2(), angler.facing)
+			if Dice.is_point(spot):
+				_start_drill(spot)
+			else:
+				_refuse_ice()
+			return
+		target = hole
 	# Balıkçının yeri ve avlandığı bölge hemen (yürüyüş bu karede bittiyse): teknik bölgeye uyar
 	# (sinek dere ağzı dışında atılmasın), kamış ve takımın görünüşü de.
 	session.locate(angler.pos2())
@@ -1097,6 +1151,9 @@ func _try_cast(target: Vector2) -> void:
 	if dir != Vector2.ZERO and session.cast(angler.pos2() + dir * FORWARD_CAST):
 		angler.face(dir)
 		return
+	if on_ice:
+		_refuse_ice()
+		return
 	Sounds.play("error")
 	Sounds.haptic(30)
 	hud.toast(tr("UI_NO_WATER"), UiKit.MUTED)
@@ -1113,8 +1170,11 @@ func _on_action_down() -> void:
 		# SAT (kova dolu): Nine'ye.
 		_go_sell()
 		return
+	if session.state == FishingSession.State.IDLE and _drilling > 0.0:
+		return
 	if session.state == FishingSession.State.IDLE:
-		# Space / AT: balıkçının önüne; önü kara ise suyun olduğu en yakın yöne.
+		# Space / AT: balıkçının önüne; önü kara ise suyun olduğu en yakın yöne (buzda: yanındaki deliğe, yoksa
+		# önüne delik açılır).
 		var dir := _cast_dir()
 		_try_cast(angler.pos2() + (dir if dir != Vector2.ZERO else angler.facing) * FORWARD_CAST)
 		return
@@ -1173,6 +1233,12 @@ func _action_kind() -> String:
 		return "sell"
 	if _quick_catch_up() and _quick_choice:
 		return "keep"
+	# Buzda boşken: delerken BEKLE, yanında delik varsa İNDİR, yoksa DELİK AÇ.
+	if on_ice and session.state == FishingSession.State.IDLE:
+		if _drilling > 0.0:
+			return "wait"
+		var holes := _ice_holes()
+		return "drop" if holes != null and holes.near(angler.pos2()) >= 0 else "drill"
 	return session.action_kind()
 
 
@@ -1229,12 +1295,14 @@ func _on_event(e: Dictionary) -> void:
 			if not _line.begins_with(TOO_BIG_PREFIX):
 				_line_time = 0.0
 			catch_fx.clear()
-			angler.play_cast()
+			# Buzda yem deliğe bırakılır: savuruş yok.
+			if not on_ice:
+				angler.play_cast()
 			var to: Vector2 = e["to"]
 			var from: Vector2 = e["from"]
 			var seconds := float(int(e["steps"])) / FishingRules.HZ
 			bobber.fly(angler.rod_tip(), Vector3(to.x, 0.0, to.y), seconds, from.distance_to(to) * session.rules.arc)
-			Sounds.play("cast")
+			Sounds.play("cast", -8.0 if on_ice else 0.0, 1.3 if on_ice else 1.0)
 			Sounds.haptic(8)
 		"land":
 			var p: Vector2 = e["pos"]
@@ -1251,6 +1319,10 @@ func _on_event(e: Dictionary) -> void:
 					# Sinek tüy gibi konar: küçük halka, kısık tıkırtı.
 					ripples.spawn(p, 0.3, 0.6, Color(1, 1, 1, 0.6), 0.1)
 					Sounds.play("lure", -8.0, 1.4)
+				"jig":
+					# Jig deliğin suyuna süzülür: küçük halka, ince şıpırtı.
+					ripples.spawn(p, 0.2, 0.5, Color(1, 1, 1, 0.7), 0.08)
+					Sounds.play("plop", -6.0, 1.5)
 				_:
 					ripples.spawn(p, 0.7, 0.9)
 					Sounds.play("plop")
@@ -2217,8 +2289,11 @@ func _present(delta: float) -> void:
 	if fighting:
 		var fp := session.fight_point()
 		bobber.fight_point = Vector3(fp.x, 0.0, fp.y)
-	var lure_reeling := _present_lure(delta)
+	# Buzda jig yukarı çekilirken yem gibi: misina gergin, makara tıkırdar, balıkçı kamışı kaldırır.
+	var lure_reeling := _present_lure(delta) or _present_jig(delta)
 	_present_fly(delta)
+	if on_ice:
+		_present_ice()
 	var on_stand := _present_bottom()
 	var show_line := session.line_out() or bobber.look == Bobber.Look.RETURNING
 	line.visible = show_line and bobber.visible
@@ -2236,6 +2311,8 @@ func _present(delta: float) -> void:
 					line.sag = 0.1
 				elif bobber.kind == "fly":
 					line.sag = 0.22
+				elif bobber.kind == "jig":
+					line.sag = 0.03
 				else:
 					line.sag = 0.25 if bobber.kind == "lure" else 0.35
 		line.shake = 0.0
@@ -2282,7 +2359,10 @@ func _present(delta: float) -> void:
 			# Dipte kamış sehpada: balıkçının eli boş.
 			angler.pose = "free" if on_stand else ("reel" if lure_reeling else "hold")
 		_:
-			angler.pose = "free"
+			# Buzda delerken burgunun kolunu çevirir (olta elde değil).
+			angler.pose = "reel" if _drilling > 0.0 else "free"
+	if on_ice:
+		angler.rod_hidden = _drilling > 0.0
 	if lure_reeling:
 		# Yem çekilirken makaranın tıkırtısı (çekişmedekinden kısık ve pes).
 		Sounds.set_loop("reel", true, -4.0, 0.8)
@@ -2291,6 +2371,8 @@ func _present(delta: float) -> void:
 		Sounds.set_loop("reel", true, -6.0, 1.7)
 	else:
 		Sounds.set_loop("reel", fighting and reel.holding, 0.0, 0.9 + 0.3 * tension)
+	# Burgu buzu oyar: kazıma hırıltısı ve kırıntının çıtırtısı (titreşim tıkırtısı _tend_drill'de).
+	Sounds.set_loop("drill", _drilling > 0.0)
 	Sounds.set_loop("strain", fighting and reel.in_red)
 	# Arayüz.
 	hud.set_action(_action_kind())
@@ -2312,7 +2394,8 @@ func _present(delta: float) -> void:
 	if _film == null:
 		_update_hint()
 		_first_cue(delta)
-	input.walking_allowed = session.state == FishingSession.State.IDLE and not _card_up() and not in_boat
+	input.walking_allowed = session.state == FishingSession.State.IDLE and not _card_up() and not in_boat \
+			and _drilling <= 0.0
 	# Yürünemezken (kart, yakalama, geri sarma) halka soluk: görünür kalır, düğmeler zıplamasın.
 	hud.joystick.dimmed = not input.walking_allowed
 	# Yürürken adım sesi.
@@ -2370,6 +2453,144 @@ func _present_lure(delta: float) -> bool:
 	return moving
 
 
+# --- Buz tekniği (Buz Gölü, B3) -------------------------------------------------------
+
+## Oturumun açık delikleri (elindeki teknik buz değilse null).
+func _ice_holes() -> IceHoles:
+	var ice := session.technique as IceTechnique
+	return ice.holes if ice != null else null
+
+
+## Buza dokunuş. Bir deliğe dokunulduysa yem o deliğe iner (uzaktaysa önce yanına yürünür); delik açılabilen
+## yerse balıkçı yanına yürür ve burguyla deler (sonra yem kendiliğinden iner); sığ suda ya da kıyıya yakın (buz
+## orada kalın) yalnızca oraya yürünür.
+func _ice_tap(p: Vector2) -> void:
+	var holes := _ice_holes()
+	if holes == null or _drilling > 0.0:
+		return
+	var k := holes.hit(p)
+	if k >= 0:
+		var hole := holes.points[k]
+		if angler.pos2().distance_to(hole) <= holes.reach_m:
+			_try_cast(hole)
+		else:
+			_drop_target = hole
+			_walk_route(IceHoles.stand_for(lake, hole, angler.pos2(), holes.offset_m))
+		return
+	if holes.reason(lake, p).is_empty():
+		if angler.pos2().distance_to(p) <= holes.offset_m + DRILL_REACH:
+			_start_drill(p)
+		else:
+			_drill_target = p
+			_walk_route(IceHoles.stand_for(lake, p, angler.pos2(), holes.offset_m))
+		return
+	if lake.is_water(p):
+		hud.toast(tr("UI_ICE_THICK"), UiKit.MUTED)
+	_walk_route(p)
+
+
+## Yürüyüş bitti: bekleyen delik açılır ya da yem bekleyen deliğe iner (balıkçı oraya varamadıysa unutulur).
+func _check_pending_ice() -> void:
+	if session.state != FishingSession.State.IDLE or angler.is_walking() or _drilling > 0.0:
+		return
+	var holes := _ice_holes()
+	if Dice.is_point(_drill_target):
+		var p := _drill_target
+		_drill_target = Dice.NO_POINT
+		_start_drill(p)
+	elif Dice.is_point(_drop_target):
+		var hole := _drop_target
+		_drop_target = Dice.NO_POINT
+		if holes != null and angler.pos2().distance_to(hole) <= holes.reach_m:
+			_try_cast(hole)
+
+
+## Burgu p'de delmeye başlar (balıkçı yanındaysa ve orası delinebiliyorsa): balıkçı deliğe döner, olta elden
+## kalkar, burgu döner ve buza gömülür, kırıntı saçılır (IceHoles.drill_steps).
+func _start_drill(p: Vector2) -> void:
+	var holes := _ice_holes()
+	if holes == null or angler.pos2().distance_to(p) > holes.offset_m + DRILL_REACH or not holes.reason(lake, p).is_empty():
+		return
+	angler.stop()
+	angler.face(p - angler.pos2())
+	_drill_hole = p
+	_drilling = float(holes.drill_steps) / FishingRules.HZ
+	_drill_tick = 0.0
+	ice_drill.start(Vector3(p.x, 0.0, p.y), _drilling)
+	Sounds.play("snag", -6.0, 0.6)
+	Sounds.haptic(20)
+
+
+## Delme sürer (oyun saatiyle; panel açıkken durur): titreşim tıkırtısı; bitince delik açılır (dördüncüsü en eskisini
+## dondurur), deliğin suyunda halka, yem kendiliğinden iner.
+func _tend_drill(delta: float) -> void:
+	if _drilling <= 0.0:
+		return
+	_drilling -= delta
+	_drill_tick += delta
+	if _drill_tick >= DRILL_TICK:
+		_drill_tick = 0.0
+		Sounds.haptic(6)
+	if _drilling > 0.0:
+		return
+	_drilling = 0.0
+	var holes := _ice_holes()
+	if holes == null:
+		return
+	var frozen := holes.drill(_drill_hole)
+	ice_marks.sync(holes.points)
+	ripples.holes = holes.points
+	ripples.spawn(_drill_hole, 0.2, 0.6)
+	Sounds.play("plop", -2.0, 1.25)
+	Sounds.haptic(25)
+	if Dice.is_point(frozen):
+		hud.toast(tr("UI_ICE_FROZE"), UiKit.MUTED)
+	_try_cast(_drill_hole)
+
+
+## Buzda yem inemiyor, delik de açılamıyor (önü sığ ya da kıyı): hata sesi ve neden.
+func _refuse_ice() -> void:
+	Sounds.play("error")
+	Sounds.haptic(30)
+	hud.toast(tr("UI_ICE_THICK"), UiKit.MUTED)
+
+
+## Jig delikte: oynarken (çekilirken ya da süzülürken) deliğin suyunda parıltı çakar, durunca söner. Jig yukarı
+## çekiliyorsa true (misina gergin, makara tıkırdar, balıkçı kamışı kaldırır).
+func _present_jig(delta: float) -> bool:
+	if bobber.kind != "jig" or bobber.look != Bobber.Look.FLOATING:
+		return false
+	var ice := session.technique as IceTechnique
+	if ice == null:
+		return false
+	var moving := session.state == FishingSession.State.WAITING and ice.moving()
+	bobber.sink = move_toward(bobber.sink, 0.0 if moving else 1.0, delta * (6.0 if moving else 2.0))
+	return moving and session.holding
+
+
+## Buzun her karesi: deliklerin görünüşü ve halkaların delikleri kayda (oturumun teknik nesnesi) uyar; yem delikteyken
+## sonar yemin derinliğini, dibi ve gelen balığı gösterir.
+func _present_ice() -> void:
+	var holes := _ice_holes()
+	var points: Array[Vector2] = holes.points if holes != null else ([] as Array[Vector2])
+	ice_marks.sync(points)
+	ripples.holes = points
+	var ice := session.technique as IceTechnique
+	var on := ice != null and bobber.kind == "jig" and bobber.look in [Bobber.Look.FLOATING, Bobber.Look.UNDER] \
+			and session.state in [FishingSession.State.WAITING, FishingSession.State.NIBBLING, FishingSession.State.BITING]
+	hud.sonar.visible = on
+	if not on:
+		return
+	hud.sonar.bottom = lake.depth_at(session.bobber)
+	hud.sonar.depth = ice.depth
+	var near := 1.0
+	if session.state == FishingSession.State.WAITING:
+		var fish := session.sim.approacher
+		near = 0.0 if fish == null else clampf(1.0 - fish.pos.distance_to(session.bobber) / SONAR_RANGE, 0.0, 1.0)
+	hud.sonar.fish = near
+	hud.sonar.biting = session.state == FishingSession.State.BITING
+
+
 ## Sinek suda: oturumun yerinde (akıntıyla sürüklenir), arkasında seyrek, küçük iz halkaları.
 func _present_fly(delta: float) -> void:
 	if bobber.kind != "fly" or bobber.look != Bobber.Look.FLOATING:
@@ -2385,7 +2606,8 @@ func _present_fly(delta: float) -> void:
 ## orası su değilse (dar dere) suya düşen en yakın yöne, hiçbiri değilse yerinde. Sıçradıysa true.
 func _jump_if_trout() -> bool:
 	var fish := session.hooked
-	if fish == null or session.state != FishingSession.State.FIGHTING or fish_jump.is_jumping():
+	# Buzun altındaki balık sıçrayamaz.
+	if on_ice or fish == null or session.state != FishingSession.State.FIGHTING or fish_jump.is_jumping():
 		return false
 	var def := GameState.db.fish_by_id(fish.fish_id)
 	if not bool((def["fight"] as Dictionary).get("jumps", false)):
@@ -3589,6 +3811,8 @@ func _move_trap() -> void:
 func _forget_pickups() -> void:
 	_pending_trap = -1
 	_pending_bottle = false
+	_drill_target = Dice.NO_POINT
+	_drop_target = Dice.NO_POINT
 
 
 # --- Gölün Sırrı: şişe ve mektup ----------------------------------------------------
@@ -3768,7 +3992,7 @@ func _on_talk() -> void:
 	if _tell_story():
 		Sounds.haptic(10)
 		return
-	var tips := Elder.tips(GameState.db, GameState.save)
+	var tips := Elder.tips(GameState.db, GameState.save, on_ice)
 	_tip_index = _tip_index % tips.size() + 1
 	_say(tips[_tip_index - 1], "dede", Elder.tip_args(GameState.db, tips[_tip_index - 1]))
 	Sounds.haptic(10)

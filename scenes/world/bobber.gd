@@ -11,6 +11,8 @@ extends Node3D
 ## - Sinek: koyu gövdeli kuru sinek; yukarıdan bakan kamerada suyun üstünde beyaz bir nokta olarak
 ##   seçilsin diye beyaz dik tüylü (paraşüt sineği) ve gerçeğinden çok iri. Suyun yüzünde hafifçe
 ##   sallanarak akıntıyla sürüklenir (drag_to), halkada suya çekilir (go_under).
+## - Jig (buz): turuncu kurşun başlı, beyaz tüylü küçük yem; yalnızca uçarken ve dönerken görünür. Delikte
+##   buzun altındadır: oynarken (sink 0) deliğin suyunda arada bir parıltı çakar.
 ## Kare başı konum _process'te hesaplanır (Tween yok).
 
 enum Look { HIDDEN, FLYING, FLOATING, UNDER, FIGHT, RETURNING }
@@ -24,6 +26,8 @@ const LURE_LENGTH := 0.24
 const LURE_SINK := 0.045
 ## Sineğin boyu (m; gerçeğinden çok iri: şamandıra 0,3, yem 0,24).
 const FLY_LENGTH := 0.22
+## Jig'in boyu (m; gerçeğinden iri).
+const JIG_LENGTH := 0.13
 
 var look: Look = Look.HIDDEN
 ## Çekişmede balığın yeri (FIGHT).
@@ -45,6 +49,7 @@ var _float_part: Node3D
 var _lure_part: Node3D
 var _sinker_part: Node3D
 var _fly_part: Node3D
+var _jig_part: Node3D
 var _glint: MeshInstance3D
 var _heading: float = 0.0
 
@@ -87,10 +92,19 @@ func _ready() -> void:
 	Props.cylinder(_fly_part, 0.008, 0.005, FLY_LENGTH * 0.7, Vector3(0, 0.0, FLY_LENGTH * 0.75), Color("#e63946"), 4,
 			Vector3(deg_to_rad(90.0), 0, 0))
 	MeshBatch.merge(_fly_part)
+	# Jig: turuncu kurşun baş, gözü, beyaz tüy kuyruk (tek ağ).
+	_jig_part = Node3D.new()
+	_jig_part.name = "Jig"
+	add_child(_jig_part)
+	Props.sphere(_jig_part, JIG_LENGTH * 0.28, Vector3.ZERO, Color("#f07d24"), 10, 5)
+	Props.sphere(_jig_part, JIG_LENGTH * 0.1, Vector3(0, JIG_LENGTH * 0.12, -JIG_LENGTH * 0.18), Color("#1d1d1d"), 6, 3)
+	Props.sphere(_jig_part, JIG_LENGTH * 0.2, Vector3(0, 0, JIG_LENGTH * 0.45), Color("#fffaf0"), 8, 4,
+			Vector3(0.7, 0.7, 2.0))
+	MeshBatch.merge(_jig_part)
 	_glint = Props.sphere(self, 0.05, Vector3(0, 0.05, 0), Color("#ffffff"), 8, 4)
 	_glint.material_override = Props.material(Color("#ffffff"), 0.2, 2.5)
 	_glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for part: Node3D in [_lure_part, _sinker_part, _fly_part]:
+	for part: Node3D in [_lure_part, _sinker_part, _fly_part, _jig_part]:
 		for mesh in part.find_children("*", "GeometryInstance3D", true, false):
 			(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_kind("float")
@@ -106,12 +120,14 @@ static func kind_for(technique: String) -> String:
 			return "sinker"
 		"fly":
 			return "fly"
+		"ice":
+			return "jig"
 	return "float"
 
 
 ## Misinanın bağlandığı yer: şamandıranın tepesi, yemin ve sineğin burnu ya da (dipte) suya girdiği yer.
 func line_point() -> Vector3:
-	if kind == "lure" or kind == "sinker" or kind == "fly":
+	if kind == "lure" or kind == "sinker" or kind == "fly" or kind == "jig":
 		return global_position + Vector3(0, 0.01, 0)
 	return global_position + Vector3(0, RADIUS * 1.4, 0)
 
@@ -124,6 +140,7 @@ func set_kind(value: String) -> void:
 	_lure_part.visible = kind == "lure"
 	_fly_part.visible = kind == "fly"
 	_sinker_part.visible = false
+	_jig_part.visible = false
 	_glint.visible = false
 	sink = 0.0
 	rotation = Vector3.ZERO
@@ -193,6 +210,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_glint.visible = false
 	_sinker_part.visible = kind == "sinker" and (look == Look.FLYING or look == Look.RETURNING)
+	_jig_part.visible = kind == "jig" and (look == Look.FLYING or look == Look.RETURNING)
 	match look:
 		Look.FLYING, Look.RETURNING:
 			_t = minf(1.0, _t + delta / _duration)
@@ -211,6 +229,9 @@ func _process(delta: float) -> void:
 				return
 			if kind == "fly":
 				_fly_float()
+				return
+			if kind == "jig":
+				_jig_float()
 				return
 			_dip = move_toward(_dip, 0.0, delta * 3.5)
 			var bob := sin(_clock * 2.3) * 0.015
@@ -233,6 +254,16 @@ func _lure_float() -> void:
 	var flash := maxf(0.0, sin(_clock * 7.0)) * live
 	_glint.visible = flash > 0.55
 	_glint.scale = Vector3.ONE * (0.6 + flash)
+
+
+## Jig delikte, buzun altında: oynarken deliğin suyunda arada bir parıltı çakar (balık ışıltıya gelir).
+func _jig_float() -> void:
+	position = _rest
+	rotation = Vector3.ZERO
+	var live := 1.0 - clampf(sink, 0.0, 1.0)
+	var flash := maxf(0.0, sin(_clock * 9.0)) * live
+	_glint.visible = flash > 0.5
+	_glint.scale = Vector3.ONE * (0.4 + 0.6 * flash)
 
 
 ## Sinek suyun yüzünde: akıntının yönüne dönük, hafifçe sallanır.
