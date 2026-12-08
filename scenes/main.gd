@@ -214,6 +214,7 @@ var guide_panel: GuidePanel
 var ad_offer: AdOfferPanel
 var ad_notice: AdNoticePanel
 var license_panel: LicensePanel
+var supporter_panel: SupporterPanel
 ## Bu oturumda "Reklamlar hakkında" kartı açıldı mı (bir kez).
 var _ad_notice_shown: bool = false
 ## Teklif bekleyen Dede isteklerinin parası (ödendikçe toplanır; olta boşa dönünce teklif kartı) ve açık kartın
@@ -433,7 +434,8 @@ func _ready() -> void:
 	_check_lantern()
 	_world_line_due = true
 	GameState.changed.connect(_on_state_changed)
-	Purchases.changed.connect(_sync_supporter)
+	# Paket verilince ya da (geliştirme düğmesiyle) silinince süsler ve giyilen kıyafet (paketin kıyafeti varsayılana döner).
+	Purchases.changed.connect(_sync_outfit)
 	GameState.focus_lost.connect(_on_focus_lost)
 	GameState.focus_gained.connect(_on_focus_gained)
 	get_viewport().size_changed.connect(_apply_graphics)
@@ -3070,6 +3072,18 @@ func _sync_outfit() -> void:
 	_sync_supporter()
 
 
+## Bir ürün verildi (Purchases.purchased: satın alma, GERİ YÜKLE ya da açılıştaki sessiz yükleme): süsler hemen,
+## teşekkür bildirimi; oyuncu kendisi satın aldıysa Dede de teşekkür eder. Yeni kıyafetler her saniyeki denetimle
+## duyurulur (_check_outfits: "Dolapta 3 yeni kıyafet!").
+func _on_purchased(product: String) -> void:
+	if product != StoreRules.SUPPORTER:
+		return
+	_sync_supporter()
+	hud.toast_later(tr("UI_SUPPORTER_THANKS"), UiKit.SUCCESS, "coins", "love", "supporter")
+	if Purchases.job == "buy":
+		_say("UI_DEDE_SUPPORTER")
+
+
 ## Destekçi Paketi'nin dünyadaki süsleri (StoreRules; oturumun başında ve satın alma, geri yükleme ya da seçenek
 ## değişince): Tekir'in fuları, sandalın boyası. İkisi de çizim eklemez (gölgelendirici ve malzeme).
 func _sync_supporter() -> void:
@@ -4036,6 +4050,12 @@ func _build_ui() -> void:
 	license_panel = LicensePanel.new()
 	layer.add_child(license_panel)
 	ad_notice.licenses_requested.connect(license_panel.open)
+	# Destekçi Paketi: dükkânın Ekstra sekmesindeki karttan (dükkânın üstünde).
+	supporter_panel = SupporterPanel.new()
+	layer.add_child(supporter_panel)
+	shop_panel.supporter_requested.connect(supporter_panel.open_supporter)
+	supporter_panel.options_changed.connect(_sync_supporter)
+	Purchases.purchased.connect(_on_purchased)
 	settings_panel.privacy_requested.connect(ad_notice.open_info)
 	aquarium_panel.ad_rewarded.connect(_on_aquarium_ad)
 	# Tanktaki balığın şeridinde DEFTER: akvaryum kapanır, defter o türün sayfasında; defter kapanınca akvaryum döner.

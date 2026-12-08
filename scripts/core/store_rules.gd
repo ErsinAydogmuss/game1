@@ -90,6 +90,17 @@ static func grant(save: SaveData, product: String) -> bool:
 	return true
 
 
+## Yalnızca geliştirme sürümünün DESTEKÇİ düğmesi ve testler: ürünü kayıttan siler (oyun hiçbir zaman silmez).
+static func debug_revoke(save: SaveData, product: String) -> void:
+	var list := owned(save)
+	if not list.has(product):
+		return
+	list.erase(product)
+	var d: Dictionary = (save.settings[SETTINGS_KEY] as Dictionary).duplicate()
+	d["owned"] = list
+	save.settings[SETTINGS_KEY] = d
+
+
 ## Kayıt sıfırlanınca satın alınanlar yeni kayda geçer (GameState.reset_save).
 static func carry(old: SaveData, fresh: SaveData) -> void:
 	for p: String in owned(old):

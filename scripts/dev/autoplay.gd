@@ -135,6 +135,12 @@ extends Node
 ##     polaroid ve eski kâğıt çerçeve; deklanşör → user://photos'ta PNG, boyu görüntünün boyu, düğmeler fotoğrafa girmez; çıkışta
 ##     kamera eski açısında, arayüz geri; balık kartının kamera düğmesi → kart gizli, balık elde; çıkınca kart geri;
 ##     telefon oranında, --safe-inset=130, TR ve EN.
+##   supporter: Destekçi Paketi (D3; sahte mağaza; telefon oranında ve --safe-inset=130 ile): paketsiz dolapta kaptan
+##     şapkası kilitli, fotoğrafta altın çerçeve yok, geçiş reklamının sırası gelmiş; Nine'nin Ekstra sekmesinde
+##     paketin kartı (fiyatıyla) → Destekçi paneli (içindekiler, SATIN AL · fiyat, GERİ YÜKLE; sığar); vazgeçme, ödeme
+##     bekliyor, hata, mağaza yok (YİNE DENE), boşa GERİ YÜKLE; SATIN AL → paket, fular, boya, Dede, geçiş reklamı yok;
+##     süslerin düğmeleri; dükkân kapanınca teşekkür ve üç kıyafetin duyurusu; iskelede çizim (fular ve boya çizim
+##     eklemez); dolapta paketin kıyafetleri giyilir; altın çerçeve; geliştirme düğmesiyle paket silinince eski hâl.
 ##   ads: reklamlar (A2; sahte sağlayıcı "reward", sonra "fail"). Isınmadan önce kart yok; 3. balıktan sonra
 ##     "Reklamlar hakkında" kartı (küçülmeden sığar, politika ve ANLADIM), ANLADIM → reklamlar başlar; satıştan sonra
 ##     Kova sekmesinde "Reklam izle: 2 katı" (reklam açıkken oyun durur, ses kısılır; para bir kez daha, Nine söyler;
@@ -392,6 +398,8 @@ func _ready() -> void:
 			_play_photo.call_deferred()
 		"ads":
 			_play_ads.call_deferred()
+		"supporter":
+			_play_supporter.call_deferred()
 		"store":
 			_play_store.call_deferred()
 		"perf":
@@ -7959,6 +7967,248 @@ func _play_photo() -> void:
 	_quit()
 
 
+## Destekçi Paketi (D3): bkz. dosyanın başı.
+func _play_supporter() -> void:
+	_use_save(5)
+	var db := GameState.db
+	var save := GameState.save
+	var shop: ShopPanel = main.get("shop_panel")
+	var panel: SupporterPanel = main.get("supporter_panel")
+	var wardrobe: WardrobePanel = main.get("wardrobe_panel")
+	var settings: SettingsPanel = main.get("settings_panel")
+	var photo: PhotoMode = main.get("photo")
+	var scene: LakeScene = main.get("scene")
+	var cat: Cat = main.get("cat")
+	var angler := _angler()
+	var hud := _hud()
+	var toast: Label = hud.get("_toast")
+	var price := Purchases.price_text(StoreRules.SUPPORTER)
+	Purchases.fake_mode = "buy"
+	# Geçiş reklamının kuralı: sahte reklamlar, kart görülmüş, ısınmış ve 20 dakikadan uzun oynanmış oyuncu.
+	Ads.use_fake("reward")
+	var st := AdRules.state(save.settings)
+	AdRules.mark_notice_seen(st)
+	save.catches = maxi(save.catches, AdRules.WARMUP_CATCHES)
+	AdRules.add_play(st, AdRules.INTERSTITIAL_GRACE + AdRules.INTERSTITIAL_GAP + 60.0)
+	await _wait_until(func() -> bool: return Ads.started, 4.0)
+	await _wait(1.0)
+	_check("paketsiz: geçiş reklamı sırası gelmiş (%s)" % str(Ads.interstitial_due()), Ads.started
+			and Ads.interstitial_due())
+	_check("paketsiz: Tekir fularsız, sandal boyasız", not cat.has_scarf() and not scene.boat_painted())
+	# 1) Paketsiz: dolapta kaptan şapkası kilitli ("Destekçi Paketi'nde"), fotoğraf modunda altın çerçeve yok.
+	await _tap(_screen(angler.global_position + Vector3(0.0, 0.8, 0.0)))
+	await _wait_frames(3)
+	wardrobe.select_tab("hat")
+	await _wait_frames(2)
+	await _tap_control(wardrobe.find_child("Item_hat_captain", true, false) as Control)
+	await _wait_frames(2)
+	var status := wardrobe.find_child("Status", true, false) as Label
+	_check("paketsiz: kaptan şapkası kilitli (%s), giyilmez" % status.text, wardrobe.visible
+			and tr("UI_OUTFIT_SUPPORTER") in status.text and Outfits.equipped(db, save, "hat") != "hat_captain")
+	await _shot("01_dolap_kilitli")
+	await _tap(wardrobe.close_button.get_global_rect().get_center())
+	await _wait(0.6)
+	await _tap_control(hud.settings_button)
+	await _wait_frames(3)
+	await _tap_control(settings.find_child("Photo", true, false) as Control)
+	await _wait(0.6)
+	var gold := photo.find_child("Frame_gold", true, false) as Control
+	_check("paketsiz: fotoğraf modunda altın çerçeve yok", photo.visible and gold != null and not gold.visible
+			and photo.frame_kind() != "gold")
+	await _tap_control(photo.find_child("Close", true, false) as Control)
+	await _wait(0.6)
+	# 2) Nine'nin dükkânı, Ekstra sekmesinin sonunda paketin kartı: mağazanın fiyatı.
+	await _tap(_screen(_nine().head_point()))
+	await _wait_frames(4)
+	shop.select_tab(ShopPanel.SUPPORTER_TAB)
+	await _wait_frames(3)
+	var card := shop.find_child("Card_supporter", true, false) as Control
+	var card_button := shop.find_child("Supporter", true, false) as Button
+	_check("Ekstra sekmesinde Destekçi Paketi kartı, düğmede fiyat (%s)" % (card_button.text if card_button else "-"),
+			shop.visible and card != null and card_button != null and card_button.text == UiKit.upper(price)
+			and not price.is_empty())
+	_check("kart dükkânın kartı kadar (%s ≤ %s)" % [str(card.size) if card else "-", str(ShopPanel.CARD)],
+			card != null and card.size.x <= ShopPanel.CARD.x + 1.0 and card.size.y <= ShopPanel.CARD.y + 1.0)
+	_check("dükkân Ekstra sekmesinde küçülmeden sığar (ölçek %.3f)" % shop.fit_scale(), shop.fit_scale() > 0.999
+			and _panel_inside(shop))
+	_check_panel_buttons(shop, "dükkânın düğmeleri (Ekstra)")
+	await _shot("02_dukkan_kart")
+	# 3) Kartın düğmesi: Destekçi paneli (içindekiler, SATIN AL · fiyat, GERİ YÜKLE); satın almaz.
+	await _tap_control(card_button)
+	await _wait(0.5)
+	_check("kart → Destekçi paneli (satın almaz)", panel.visible and not Purchases.is_supporter()
+			and Purchases.fake_purchases == 0)
+	_check("panel küçülmeden sığar (ölçek %.3f)" % panel.fit_scale(), panel.fit_scale() > 0.999 and _panel_inside(panel))
+	_check_panel_buttons(panel, "Destekçi panelinin düğmeleri")
+	var texts := _texts_in(panel)
+	var listed := true
+	for c: Array in SupporterPanel.CONTENTS:
+		listed = listed and tr(str(c[1])) in texts
+	_check("panelde içindekiler, not, SATIN AL · %s, GERİ YÜKLE; süs düğmeleri yok" % price, listed
+			and panel.owned_text().is_empty()
+			and tr("UI_SUPPORTER_INTRO") in texts and tr("UI_SUPPORTER_NOTE") in texts
+			and panel.buy_button.text == UiKit.upper(tr("UI_SUPPORTER_BUY") % price) and not panel.buy_button.disabled
+			and panel.restore_button.visible and not panel.scarf_button.is_visible_in_tree())
+	await _shot("03_panel")
+	# 4) Mağazanın cevapları: vazgeçildi, ödeme bekliyor, hata, mağaza yok (fiyatsız düğme yok).
+	for mode: Array in [["cancel", "UI_SUPPORTER_CANCELLED"], ["pending", "UI_SUPPORTER_PENDING"],
+			["fail", "UI_SUPPORTER_ERROR"]]:
+		Purchases.fake_mode = str(mode[0])
+		await _tap_control(panel.buy_button)
+		await _wait_frames(2)
+		var waiting := panel.buy_button.disabled and panel.buy_button.text == UiKit.upper(tr("UI_SUPPORTER_WAIT"))
+		await _wait_until(func() -> bool: return not Purchases.busy, 3.0)
+		await _wait_frames(2)
+		_check("%s → beklerken düğme pasif, sonra \"%s\", paket yok" % [mode[0], panel.status_text()], waiting
+				and panel.status_text() == tr(str(mode[1])) and not Purchases.is_supporter() and not panel.buy_button.disabled)
+	Purchases.fake_mode = "none"
+	panel.refresh()
+	await _wait_frames(2)
+	var retry := panel.buy_button.text == UiKit.upper(tr("UI_SUPPORTER_RETRY")) and not price in panel.buy_button.text
+	await _tap_control(panel.buy_button)
+	await _wait_frames(3)
+	_check("mağaza yok → YİNE DENE (fiyatsız satın alma yok), basınca \"%s\"" % panel.status_text(), retry
+			and panel.status_text() == tr("UI_SUPPORTER_NO_STORE") and Purchases.fake_purchases == 0)
+	await _tap_control(panel.restore_button)
+	await _wait_frames(3)
+	_check("mağaza yokken GERİ YÜKLE → \"%s\"" % panel.status_text(), panel.status_text() == tr("UI_SUPPORTER_NO_STORE"))
+	await _shot("04_magaza_yok")
+	Purchases.fake_mode = "buy"
+	await _tap_control(panel.restore_button)
+	await _wait_until(func() -> bool: return not Purchases.busy, 3.0)
+	await _wait_frames(2)
+	_check("paket yokken GERİ YÜKLE → \"%s\"" % panel.status_text(), panel.status_text() == tr("UI_SUPPORTER_NOTHING")
+			and not Purchases.is_supporter())
+	# 5) Satın al: paket, fular, boya; panel teşekkür eder; Dede teşekkür eder.
+	await _tap_control(panel.buy_button)
+	var bought := await _wait_until(func() -> bool: return Purchases.is_supporter() and not Purchases.busy, 3.0)
+	await _wait_frames(3)
+	_check("SATIN AL → paket senin (bir satın alma), panelde teşekkür ve SENDE", bought and Purchases.fake_purchases == 1
+			and tr("UI_SUPPORTER_THANKS_INTRO") in _texts_in(panel)
+			and panel.owned_text() == UiKit.upper(tr("UI_SUPPORTER_OWNED")) and not panel.buy_button.visible)
+	_check("paketle Tekir'e fular, sandal boyalı, Dede teşekkür eder", cat.has_scarf() and scene.boat_painted()
+			and str(main.get("_line")) == "UI_DEDE_SUPPORTER")
+	_check("paketle geçiş reklamı yok", not Ads.interstitial_due())
+	_check("panel paketle küçülmeden sığar (ölçek %.3f)" % panel.fit_scale(), panel.fit_scale() > 0.999 and _panel_inside(panel))
+	_check_panel_buttons(panel, "Destekçi panelinin düğmeleri (paketle)")
+	await _shot("05_tesekkur")
+	# 6) Süslerin düğmeleri: fular ve boya kapanıp açılır (kayıtta).
+	await _tap_control(panel.scarf_button)
+	await _wait_frames(2)
+	await _tap_control(panel.paint_button)
+	await _wait_frames(2)
+	var off := (not cat.has_scarf() and not scene.boat_painted() and not StoreRules.cat_scarf(save)
+			and panel.scarf_button.text == UiKit.upper(tr("UI_SUPPORTER_SCARF_TOGGLE") % tr("UI_SUPPORTER_OFF")))
+	await _shot("06_susler_kapali")
+	await _tap_control(panel.scarf_button)
+	await _wait_frames(2)
+	await _tap_control(panel.paint_button)
+	await _wait_frames(2)
+	_check("fular ve boya düğmeleri kapatır ve açar (kayıtta)", off and cat.has_scarf() and scene.boat_painted()
+			and StoreRules.boat_paint(save))
+	await _tap_control(panel.restore_button)
+	await _wait_until(func() -> bool: return not Purchases.busy, 3.0)
+	await _wait_frames(2)
+	_check("paket varken GERİ YÜKLE → \"%s\"" % panel.status_text(), panel.status_text() == tr("UI_SUPPORTER_RESTORED")
+			and Purchases.fake_restores == 2)
+	# 7) Kapat: dükkânın kartı SENDE; dükkân kapanınca teşekkür ve yeni kıyafetler duyurulur.
+	await _tap(panel.close_button.get_global_rect().get_center())
+	await _wait_frames(3)
+	card_button = shop.find_child("Supporter", true, false) as Button
+	_check("dükkânın kartında SENDE", card_button != null and card_button.text == UiKit.upper(tr("UI_SHOP_OWNED")))
+	await _tap(shop.close_button.get_global_rect().get_center())
+	var thanks := UiKit.upper(tr("UI_SUPPORTER_THANKS"))
+	var thanked := await _wait_until(func() -> bool: return toast.visible and toast.text == thanks, 6.0)
+	_check("teşekkür bildirimi (%s)" % toast.text, thanked)
+	await _shot("07_bildirim")
+	var many := UiKit.upper(tr("UI_OUTFIT_NEW_MANY") % 3)
+	var announced := await _wait_until(func() -> bool: return toast.visible and toast.text == many, 10.0)
+	_check("paketin üç kıyafeti duyurulur (%s)" % toast.text, announced and Outfits.is_new(save, "hat_captain")
+			and Outfits.is_new(save, "vest_gold") and Outfits.is_new(save, "rod_gold"))
+	await _wait_until(func() -> bool: return not toast.visible, 8.0)
+	await _wait(1.0)
+	# 8) İskelede çizim: fular ve boya çizim eklemez (aynı anda süssüz de ölçülür).
+	var draws := await _measure_draws()
+	StoreRules.set_option(save, StoreRules.SCARF, false)
+	StoreRules.set_option(save, StoreRules.PAINT, false)
+	main.call("_sync_supporter")
+	var plain := await _measure_draws()
+	StoreRules.set_option(save, StoreRules.SCARF, true)
+	StoreRules.set_option(save, StoreRules.PAINT, true)
+	main.call("_sync_supporter")
+	print("ÇİZİM iskelede paketle: %d çizim (süssüz %d)" % [int(draws["draws"]), int(plain["draws"])])
+	_check("ÇİZİM iskelede fular ve boyayla: %d (süssüz %d; ≤%d)" % [int(draws["draws"]), int(plain["draws"]), TOUR_DRAWS],
+			int(draws["draws"]) <= TOUR_DRAWS and int(draws["draws"]) == int(plain["draws"]))
+	main.set("bot_camera", true)
+	_frame_on(cat.global_position + Vector3(0.0, 0.3, 0.0), 0.22)
+	await _wait(0.6)
+	await _shot("08_tekir_fular")
+	_frame_on(scene.boat_point(), 0.4)
+	await _wait(0.6)
+	await _shot("09_sandal_boyali")
+	main.set("bot_camera", false)
+	await _wait(0.8)
+	# 9) Dolap: kaptan şapkası, altın yelek ve altın olta açık; giyilir.
+	await _tap(_screen(angler.global_position + Vector3(0.0, 0.8, 0.0)))
+	await _wait_frames(3)
+	_check("dolap yeni kıyafetin sekmesinde (Şapka; kaptan şapkasında Yeni!)", wardrobe.visible
+			and wardrobe.current_tab() == "hat"
+			and (wardrobe.find_child("Item_hat_captain", true, false) as Control).find_child("New", false, false) != null)
+	await _tap_control(wardrobe.find_child("Item_hat_captain", true, false) as Control)
+	await _wait_frames(2)
+	await _tap_control(wardrobe.find_child("Tab_vest", true, false) as Control)
+	await _wait_frames(2)
+	await _tap_control(wardrobe.find_child("Item_vest_gold", true, false) as Control)
+	await _wait_frames(2)
+	await _tap_control(wardrobe.find_child("Tab_rod", true, false) as Control)
+	await _wait_frames(2)
+	await _tap_control(wardrobe.find_child("Item_rod_gold", true, false) as Control)
+	await _wait_frames(3)
+	var body := angler.get("_body") as AnglerBody
+	_check("paketin kıyafetleri giyilir (kaptan şapkası, altın yelek, altın olta)",
+			Outfits.equipped(db, save, "hat") == "hat_captain" and Outfits.equipped(db, save, "vest") == "vest_gold"
+			and Outfits.equipped(db, save, "rod") == "rod_gold" and body != null
+			and str(body.hat_look.get("id", "")) == "hat_captain")
+	await _shot("10_dolap_altin")
+	await _tap(wardrobe.close_button.get_global_rect().get_center())
+	await _wait(1.0)
+	main.set("bot_camera", true)
+	_frame_on(angler.global_position + Vector3(0.0, 0.7, 0.0), 0.3)
+	await _wait(0.6)
+	await _shot("11_kaptan")
+	main.set("bot_camera", false)
+	await _wait(0.8)
+	# 10) Fotoğraf modunda altın çerçeve.
+	await _tap_control(hud.settings_button)
+	await _wait_frames(3)
+	await _tap_control(settings.find_child("Photo", true, false) as Control)
+	await _wait(0.6)
+	gold = photo.find_child("Frame_gold", true, false) as Control
+	_check("paketle fotoğraf modunda altın çerçeve", gold != null and gold.visible)
+	_check_panel_buttons(photo, "fotoğraf modunun düğmeleri (altın çerçeveyle)")
+	if gold != null:
+		await _tap_control(gold)
+	await _wait(0.6)
+	_check("altın çerçeve seçilir", photo.frame_kind() == "gold")
+	await _shot("12_altin_cerceve")
+	await _tap_control(photo.find_child("Close", true, false) as Control)
+	await _wait(0.6)
+	# 11) Kayıt gidiş-dönüş; geliştirme düğmesiyle paket silinince her şey eski hâline (kıyafetler varsayılana).
+	var back := SaveData.from_dict(save.to_dict())
+	_check("paket ve süsler kayıtla döner", StoreRules.is_supporter(back) and StoreRules.cat_scarf(back)
+			and Outfits.equipped(db, back, "hat") == "hat_captain")
+	Purchases.debug_toggle()
+	await _wait_frames(3)
+	_check("paket silinince: fular ve boya yok, şapka varsayılan, geçiş reklamı yine",
+			not Purchases.is_supporter() and not cat.has_scarf() and not scene.boat_painted()
+			and Outfits.equipped(db, save, "hat") != "hat_captain" and Ads.interstitial_due())
+	Ads.use_fake("none")
+	_check_buttons()
+	for line in _results:
+		print("KONTROL ", line)
+	_quit()
+
+
 ## Kıyafetler (Dalga 5): bkz. dosyanın başı.
 func _play_outfits() -> void:
 	_use_save(5)
@@ -8733,6 +8983,9 @@ func _use_save(catches: int) -> void:
 	# bildirimi ve Dede'nin dolap sözü eski denetimlerin bildirimlerini, sözlerini ve çizimini şaşırtmasın).
 	if _scenario != "outfits":
 		for e in GameState.db.outfits.items:
+			# supporter senaryosunda paketin kıyafetleri satın alınınca duyurulur.
+			if _scenario == "supporter" and str(e["unlock"]) == "supporter":
+				continue
 			save.flags[Outfits.FLAG % str(e["id"])] = Outfits.SEEN
 		save.flags["told_outfit"] = true
 	# Dede'nin istekleri yalnızca requests senaryosunda: ötekilerde yuvalar hiç dolmaz, Dede'nin istek sözü yok

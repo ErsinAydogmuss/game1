@@ -892,3 +892,33 @@ UI_LICENSES_TAP,Tap a license to read its full text.,Tam metni okumak için lisa
 UI_LICENSES_LICENSE,License: %s,Lisans: %s
 UI_NINE_AD_SOLD,Double it is! Here's %s more coins.,"İki katı oldu! Al bakalım, %s para daha."
 UI_NINE_AD_MISSED,"The ad stopped early, so no reward this time.","Reklam yarıda kaldı, bu sefer ödül yok."
+UI_SUPPORTER_TITLE,Supporter Pack,Destekçi Paketi
+UI_SUPPORTER_INTRO,"If you enjoy Olta, you can support the game. Everything in the game unlocks by playing: the pack only adds looks and removes the in-between ads.","Olta'yı sevdiysen oyunu destekleyebilirsin. Oyundaki her şey oynayarak açılır: paket yalnızca görünüş verir ve geçiş reklamlarını kaldırır."
+UI_SUPPORTER_THANKS_INTRO,Thank you for supporting Olta! Everything in the pack is yours.,Olta'yı desteklediğin için teşekkürler! Paketteki her şey senin.
+UI_SUPPORTER_NO_ADS,No in-between ads,Geçiş reklamı yok
+UI_SUPPORTER_OUTFIT,"Captain's hat, golden vest and rod","Kaptan şapkası, altın yelek ve olta"
+UI_SUPPORTER_SCARF,A scarf for Tekir,Tekir'e fular
+UI_SUPPORTER_PAINT,Boat paint,Sandal boyası
+UI_SUPPORTER_FRAME,Golden photo frame,Altın fotoğraf çerçevesi
+UI_SUPPORTER_NOTE,One-time purchase. Rewarded ads stay optional. RESTORE brings the pack back on another device or after reinstalling.,"Tek seferlik satın alma. Ödüllü reklamlar yine isteğe bağlı. GERİ YÜKLE, paketi başka cihazda ya da oyunu yeniden kurunca açar."
+UI_SUPPORTER_BUY,Buy · %s,Satın al · %s
+UI_SUPPORTER_RESTORE,Restore,Geri yükle
+UI_SUPPORTER_OWNED,Yours · Thank you!,Sende · Teşekkürler!
+UI_SUPPORTER_WAIT,Please wait...,Bekle...
+UI_SUPPORTER_RETRY,Try again,Yine dene
+UI_SUPPORTER_NO_STORE,Couldn't reach the store. Check your connection and try again.,Mağazaya bağlanılamadı. İnternetini kontrol edip yine dene.
+UI_SUPPORTER_CANCELLED,No purchase was made.,Satın alma yapılmadı.
+UI_SUPPORTER_PENDING,Payment is pending. The pack opens by itself once it's approved.,Ödeme onay bekliyor. Onaylanınca paket kendiliğinden açılır.
+UI_SUPPORTER_ERROR,The purchase didn't go through. Please try again later.,Satın alma tamamlanmadı. Sonra yine dene.
+UI_SUPPORTER_RESTORED,Pack restored!,Paket geri yüklendi!
+UI_SUPPORTER_NOTHING,No purchases to restore.,Geri yüklenecek satın alma bulunamadı.
+UI_SUPPORTER_THANKS,Thank you! The Supporter Pack is yours.,Teşekkürler! Destekçi Paketi senin.
+UI_SUPPORTER_SCARF_TOGGLE,Scarf: %s,Fular: %s
+UI_SUPPORTER_PAINT_TOGGLE,Paint: %s,Boya: %s
+UI_SUPPORTER_ON,On,Açık
+UI_SUPPORTER_OFF,Off,Kapalı
+UI_SHOP_SUPPORTER_DESC,No in-between ads and new looks. Support the game!,Geçiş reklamı yok ve yeni süsler. Oyunu destekle!
+UI_SHOP_SUPPORTER_LOOK,Look,Bak
+UI_DEDE_SUPPORTER,Thank you! Your new hat is in the wardrobe.,Sağ ol evlat! Yeni şapkan dolapta.
+UI_DEBUG_SUPPORTER_ON,Supporter,Destekçi
+UI_DEBUG_SUPPORTER_OFF,No pack,Paketsiz

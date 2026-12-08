@@ -34,6 +34,9 @@ const BUSY_TIMEOUT := 120.0
 var fake_mode: String = "buy"
 ## Satın alma ya da geri yükleme sürüyor (düğmeler pasif).
 var busy: bool = false
+## Süren iş: "buy" (oyuncu SATIN AL'a bastı), "restore" (GERİ YÜKLE) ya da "" (açılıştaki sessiz yükleme). purchased
+## bu iş sürerken gelir: main teşekkür eder ya da "paketin geri geldi" der.
+var job: String = ""
 ## Sahte sağlayıcının sayaçları (bot denetler).
 var fake_purchases: int = 0
 var fake_restores: int = 0
@@ -68,6 +71,7 @@ func _process(delta: float) -> void:
 		_busy_left -= delta
 		if _busy_left <= 0.0 and _fake_left < 0.0:
 			busy = false
+			job = ""
 			changed.emit()
 	if _fake_left >= 0.0:
 		_fake_left -= delta
@@ -119,6 +123,7 @@ func buy(product: String) -> void:
 	if not can_buy(product) or not _ids.has(product):
 		return
 	_set_busy()
+	job = "buy"
 	if _platform.is_empty():
 		_fake_start("buy", product)
 		return
@@ -134,13 +139,30 @@ func restore() -> void:
 			restored.emit(-1)
 			return
 		_set_busy()
+		job = "restore"
 		_fake_start("restore", "")
 		return
 	if _native == null:
 		restored.emit(-1)
 		return
 	_set_busy()
+	job = "restore"
 	_native.call("restore")
+
+
+## Geliştirme sürümünün DESTEKÇİ düğmesi: paketi verir (teşekkürüyle) ya da kayıttan siler (telefonda paketi denemek
+## için; mağazaya gitmez).
+func debug_toggle() -> void:
+	if GameState.save == null:
+		return
+	if is_supporter():
+		StoreRules.debug_revoke(GameState.save, StoreRules.SUPPORTER)
+		GameState.save_game()
+		changed.emit()
+		return
+	job = "buy"
+	_granted(StoreRules.SUPPORTER)
+	job = ""
 
 
 # --- Sağlayıcıdan gelenler (purchases_native.gd ve sahte sağlayıcı) ------------------
@@ -158,6 +180,7 @@ func _granted(product: String) -> void:
 ## Oyuncunun başlattığı satın alma bitti (verildiyse _granted ondan önce çağrıldı).
 func _bought(product: String) -> void:
 	busy = false
+	job = ""
 	changed.emit()
 	if not owns(product):
 		failed.emit(product, "error")
@@ -165,12 +188,14 @@ func _bought(product: String) -> void:
 
 func _failed(product: String, reason: String) -> void:
 	busy = false
+	job = ""
 	changed.emit()
 	failed.emit(product, reason if REASONS.has(reason) else "error")
 
 
 func _restored(count: int) -> void:
 	busy = false
+	job = ""
 	changed.emit()
 	restored.emit(count)
 

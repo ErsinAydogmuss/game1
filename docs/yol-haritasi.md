@@ -274,8 +274,14 @@ Adımlar (her biri ayrı commit; sonunda inceleme ajanı):
   sandalın boyası (lacivert gövde, krem iç; paletin boyalı kopyası): ikisi de çizim eklemez, destekçi açıp kapatabilir
   (seçenekler D3'te Destekçi sekmesinde). Altın fotoğraf çerçevesi yalnızca destekçide. Destekçiye geçiş reklamı yok
   (yüklenmez de); ödüllü reklamlar isteğe bağlı kalır.
-- [ ] D3 Nine'nin dükkânında Destekçi sekmesi: içindekiler, mağazanın gerçek fiyatı, SATIN AL, GERİ YÜKLE, teşekkür;
-  dolapta kilitli destekçi karoları; `supporter` botu. Dede ve Nine ısrar etmez, geri sayım yok.
+- [x] D3 Nine'nin dükkânında Destekçi Paketi: dükkânda yeni sekmeye yer yok, Ekstra sekmesinin sonunda paketin kartı
+  (mağazanın fiyatı; alındıysa SENDE) → Destekçi paneli: içindekiler (ikonlarıyla; Buz Gölü B'de eklenir: henüz
+  olmayan bir şey vaat edilmez), not, SATIN AL · fiyat (fiyat gelmediyse YİNE DENE: fiyatsız satın alma düğmesi yok),
+  GERİ YÜKLE, durum satırı (vazgeçildi, ödeme bekliyor, tamamlanmadı, mağazaya bağlanılamadı, geri yüklendi, bulunamadı);
+  paket alındıysa teşekkür ve süslerin düğmeleri (fular, boya). Satın alınca bildirim "Teşekkürler!", Dede'nin sözü
+  (yalnızca oyuncu kendisi satın aldıysa) ve "Dolapta 3 yeni kıyafet!". Dolapta paketsizin karosu kilitli ("Destekçi
+  Paketi'nde"). Ayarlar'ın geliştirme düğmesi DESTEKÇİ / PAKETSİZ. Dede ve Nine ısrar etmez, geri sayım yok.
+  `supporter` botu ✅
 - [ ] D4 Mağaza: Ersin'in işleri (App Store Connect: Ücretli Uygulamalar Sözleşmesi, banka ve vergi bilgisi, ürün;
   Google Play: ödeme profili, ürün), beyanlar ("uygulama içi satın alma var"), gizlilik sayfası, Mac görevi, sürüm
   notları, yeni yapı; inceleme ajanı.

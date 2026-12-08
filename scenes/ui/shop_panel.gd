@@ -16,7 +16,9 @@ extends Dialog
 ## - Kova: tür başına bir satır (sayı, değer), altta toplam ve HEPSİNİ SAT. Satıştan sonra (reklamlar, AdRules.SELL)
 ##   boş kovanın altında "Reklam izle: 2 katı": izlenirse satışın parası bir kez daha (Ads.reward_coins).
 ## - Başlığın sonunda "?": rehber açık sekmenin sayfasında açılır (GuidePages.page_for_shop_tab).
-## Para yalnızca oynayarak kazanılır; satın alma oyun parasıyla (gelir kuralları, CLAUDE.md).
+## - Ekstra sekmesinin sonunda Destekçi Paketi'nin kartı (gerçek parayla tek ürün): fiyatı mağazanın yazdığı gibi;
+##   düğmesi satın almaz, Destekçi panelini açar (supporter_requested: içindekiler, SATIN AL, GERİ YÜKLE).
+## Para yalnızca oynayarak kazanılır; takım oyun parasıyla alınır (gelir kuralları, CLAUDE.md).
 ## Düğmeler normal Button (TouchButton değil): paneller tek parmakla kullanılır.
 
 ## Takım değişti (satın alma, kuşanma; tekniğin ilk kamışı alınınca elindeki teknik de): main
@@ -24,6 +26,8 @@ extends Dialog
 signal gear_changed
 ## Kova satıldı: kazanılan para (main: HUD, Nine'nin sevinci).
 signal sold(coins: int)
+## Destekçi Paketi'nin kartı: main Destekçi panelini açar.
+signal supporter_requested
 
 ## [kimlik, ikon, başlık anahtarı, kategoriler]
 const TABS: Array[Array] = [
@@ -67,6 +71,8 @@ const STATS := {
 	"extra": [["catch_m", "UI_STAT_REACH", ""]],
 	"bucket": [["capacity", "UI_STAT_CAPACITY", "#"]],
 }
+## Destekçi Paketi'nin kartının sekmesi (sekmenin takımından sonra; CARDS'a sayılır: test_shop_panel).
+const SUPPORTER_TAB := "extra"
 ## Panelin genişliği: 3 kart ve aralarındaki boşluklar, panel görselinin kenar paylarıyla.
 const WIDTH := 1880.0
 const COLUMNS := 3
@@ -173,6 +179,10 @@ func _build() -> void:
 		var b := _tab_button(str(t[0]), str(t[1]))
 		tabs.add_child(b)
 		_tab_buttons[str(t[0])] = b
+	# Destekçi Paketi'nin kartı mağazanın cevabıyla (fiyat, sahiplik) yenilenir.
+	Purchases.changed.connect(func() -> void:
+		if visible:
+			refresh())
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 16)
 	_content.custom_minimum_size = Vector2(0, CARD.y * 2 + ROW_GAP)
@@ -306,6 +316,58 @@ func _build_gear() -> void:
 	_content.add_child(grid)
 	for item in items_for(GameState.db, _tab, GameState.save, technique):
 		grid.add_child(_gear_card(item))
+	if _tab == SUPPORTER_TAB:
+		grid.add_child(_supporter_card())
+
+
+## Destekçi Paketi'nin kartı (Ekstra sekmesinin sonunda): kalp, ad, kısa açıklama; düğme alınmamışsa mağazanın
+## fiyatı (bilinmiyorsa BAK), alındıysa SENDE (yeşil kenar). Düğme Destekçi panelini açar, satın almaz.
+func _supporter_card() -> Control:
+	var owned := Purchases.is_supporter()
+	var panel := PanelContainer.new()
+	panel.name = "Card_supporter"
+	panel.custom_minimum_size = CARD
+	var style := UiKit.framed("card", UiKit.card_style(BETTER if owned else UiKit.ACCENT, 28, UiKit.CREAM_CARD,
+			6 if owned else 5), UiKit.CARD_CORNER)
+	panel.add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	column.add_child(top)
+	top.add_child(GameIcon.make("love", 104))
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 0)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(info)
+	var name_label := UiKit.ink(UiKit.upper(tr("UI_SUPPORTER_TITLE")), 32)
+	name_label.add_theme_font_override("font", UiKit.display_font())
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	info.add_child(name_label)
+	var desc := UiKit.ink(tr("UI_SHOP_SUPPORTER_DESC"), 26, UiKit.INK_SOFT)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.max_lines_visible = 2
+	desc.custom_minimum_size = Vector2(378, 0)
+	info.add_child(desc)
+	var bottom := HBoxContainer.new()
+	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bottom.alignment = BoxContainer.ALIGNMENT_END
+	column.add_child(bottom)
+	var price := Purchases.price_text(StoreRules.SUPPORTER)
+	var text := tr("UI_SHOP_OWNED") if owned else (price if not price.is_empty() else tr("UI_SHOP_SUPPORTER_LOOK"))
+	var b := _button(UiKit.upper(text), BETTER if owned else UiKit.SUCCESS, func() -> void:
+		Sounds.play("ui_tap")
+		supporter_requested.emit(), ACTION)
+	b.name = "Supporter"
+	b.size_flags_vertical = Control.SIZE_SHRINK_END
+	bottom.add_child(b)
+	if owned and style is StyleBoxTexture:
+		var ring := PanelContainer.new()
+		ring.add_theme_stylebox_override("panel", UiKit.ring_style(BETTER))
+		ring.add_child(panel)
+		return ring
+	return panel
 
 
 func _gear_card(item: Dictionary) -> Control:

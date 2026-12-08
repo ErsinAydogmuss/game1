@@ -1,5 +1,6 @@
 extends BaseTest
-## Dükkân paneli: her teknikte her sekmede en çok 6 kart (kaydırma yok, parmakla aranmaz) ve
+## Dükkân paneli: her teknikte her sekmede en çok 6 kart (kaydırma yok, parmakla aranmaz; Ekstra'da Destekçi
+## Paketi'nin kartı da) ve
 ## satılan her takım bir teknikte bir sekmede (Kamış ve tekniğe özel sekme bakılan tekniğin;
 ## ötekiler her teknikte aynı). Kovalar tek kartta: sırası gelen (sahip olunanın bir üstü).
 
@@ -17,8 +18,10 @@ func test_every_tab_fits_one_page() -> void:
 	for look in _techniques():
 		for t: Array in ShopPanel.TABS:
 			var items := ShopPanel.items_for(content(), str(t[0]), null, look)
-			assert_true(items.size() <= ShopPanel.CARDS, "%s: %s sekmesinde %d kart (en çok %d)" % [look, t[0],
-					items.size(), ShopPanel.CARDS])
+			# Ekstra sekmesinin sonunda Destekçi Paketi'nin kartı (ShopPanel.SUPPORTER_TAB).
+			var cards := items.size() + (1 if str(t[0]) == ShopPanel.SUPPORTER_TAB else 0)
+			assert_true(cards <= ShopPanel.CARDS, "%s: %s sekmesinde %d kart (en çok %d)" % [look, t[0],
+					cards, ShopPanel.CARDS])
 
 
 func test_every_gear_item_has_a_tab() -> void:

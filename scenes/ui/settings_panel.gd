@@ -226,7 +226,7 @@ func _on_version_input(event: InputEvent) -> void:
 
 
 ## Geliştirme sürümünün deneme düğmeleri, tek satırda: hepsini aç, para ekle, bir rütbe atla (en
-## yüksek rütbede pasif). Satır sayısı ölçüm açıkken de aynı kalsın diye etiketsiz.
+## yüksek rütbede pasif), Destekçi Paketi'ni ver ya da sil. Satır sayısı ölçüm açıkken de aynı kalsın diye etiketsiz.
 func _debug_row() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -240,6 +240,13 @@ func _debug_row() -> void:
 	rank.pressed.connect(func() -> void:
 		Sounds.play("ui_tap")
 		rank_up_requested.emit())
+	# Destekçi Paketi: verir ya da kayıttan siler (mağazasız deneme; Purchases.debug_toggle).
+	var supporter := _debug_button(row, "DebugSupporter", tr("UI_DEBUG_SUPPORTER_OFF") if Purchases.is_supporter()
+			else tr("UI_DEBUG_SUPPORTER_ON"))
+	supporter.pressed.connect(func() -> void:
+		Sounds.play("ui_tap")
+		Purchases.debug_toggle()
+		refresh())
 
 
 ## Geliştirme sürümünün canlı dünya satırı (Dalga 4; telefonda vakit, hava, sevgi, istekler ve sırrı denemek

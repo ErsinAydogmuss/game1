@@ -1317,7 +1317,10 @@ Ayrıntı: [`saha-arastirmasi.md`](saha-arastirmasi.md) §7–8 ve [`CLAUDE.md`]
   mağazanın yazdığı gibi (oyuncunun para birimiyle). Satın alma sunucusuz doğrulanır (iPhone'da cihazın kendisi,
   Android'de Play); ödenen paket hiç geri alınmaz, kayıt sıfırlanınca da kalır, yeniden kurulan oyunda kendiliğinden
   döner. iPhone'da en düşük iOS 17 (satın alma eklentisi; iPhone 8 ve X bugünkü sürümde kalır). Ebeveyn onayını
-  (7578 sayılı Kanun) mağazalar yapar (Apple'ın "Satın Almak İçin Sor"u, Google Aile).
+  (7578 sayılı Kanun) mağazalar yapar (Apple'ın "Satın Almak İçin Sor"u, Google Aile). Paket yalnızca oyuncu bakmak
+  isteyince görünür: Nine'nin dükkânında Ekstra sekmesinin sonunda kartı, kartın düğmesi Destekçi panelini açar
+  (içindekiler, fiyat, SATIN AL, GERİ YÜKLE). Açılır pencere, geri sayım, "son fırsat", Dede'nin ya da Nine'nin ısrarı
+  yok; satın alınca teşekkür.
 - **Reklamlar** (Ersin'in kararları, 4 Kasım 2026; Kazı'nın yaklaşımı: Poing Studios'un AdMob eklentisi, kurallar `AdRules`,
   katman `Ads`). Hedef kitle 13 yaş ve üstü; reklam istekleri çocuğa yönelik işaretlenmez, içerik en çok PG.
   - **Ödüllü reklam** isteğe bağlı, ödülü sabit (zar yok), her teklif aynı renkte ve solunda oynat işaretli ekran ikonuyla
