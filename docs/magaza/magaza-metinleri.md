@@ -230,6 +230,21 @@ Play tr: Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve ol
 Play en: Removes interstitial ads; adds a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase. Gives no luck and no coins.
 ```
 
+## Sürüm notları (1.2.1, iPhone yapı 9, Android yapı 10)
+
+İki mağaza. 1.2.0 yayında ya da onaylandıysa bu kısa not (TR 159, EN 153). 1.2.0 hiç gönderilmediyse 1.2.1 onun
+yerine çıkar: o zaman aşağıdaki 1.2.0 notunu kullan, sondaki "Küçük düzeltmeler." yerine "Buz Gölü'nün kendi
+görselleriyle." / "With its own Ice Lake artwork." yaz.
+
+```
+<tr-TR>
+Buz Gölü'ne yeni görseller: buz kamışları ve jig'ler dükkânda kendi resimleriyle, burgu, jig ve indirme düğmeleri, Dede'nin kızağı haritada. Küçük düzeltmeler.
+</tr-TR>
+<en-US>
+New Ice Lake artwork: ice rods and jigs have their own pictures in the shop, new drill, jig and drop buttons, and Grandpa's sled on the map. Small fixes.
+</en-US>
+```
+
 ## Sürüm notları (1.2.0, iPhone yapı 8, Android yapı 9)
 
 İki mağaza. En çok 500 karakter (TR 407, EN 420). 1.1.0 (iPhone 7, Android 8) gönderilmediyse onun maddesi de

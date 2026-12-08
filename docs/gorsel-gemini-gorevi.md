@@ -1,5 +1,8 @@
 # Mac'teki Claude için görev: Buz Gölü görsellerini Gemini'de ürettir (Parti 6)
 
+> **Durum (8 Aralık 2026): bitti.** İki sayfa geldi (`bea1a45`), bulut oturumu kesip oyuna bağladı: sürüm 1.2.1.
+> Sıradaki iş `docs/magaza/mac-yayin-gorevi.md` "Şimdiki durum" (1.2.1). Bu görevi yeniden yapma.
+
 Ersin bu dosyayı sana verdiyse, Chrome'la (Claude in Chrome) Gemini'de iki görsel ürettir ve oyunun deposuna yükle.
 Görsellerin promptları ve kesilen adları `docs/gorsel-istekleri.md` "Parti 6 — Buz Gölü" bölümünde. Görselleri oyuna
 bulut oturumu bağlar; sen yalnızca üretip yüklersin.

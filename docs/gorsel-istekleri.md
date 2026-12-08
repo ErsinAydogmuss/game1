@@ -22,7 +22,7 @@ Görseller partiler hâlinde geliyor; her parti bir dalgadan önce. **Hepsini bi
 | 4. Teknikler | ✅ geldi, oyunda (v0.4) | 4 | yapay yemler, sinekler ve dip takımı, teknik ikonları, takım çantası, kerevit (çöp ve hikâye eşyaları Dalga 4'te) |
 | 5a. Hikâye ve canlı dünya | ✅ geldi, oyunda (v0.6 sonrası) | 6 + 2 isteğe bağlı | vakit ve hava ikonları, çay, göl sevgisi, istekler, altın hamur, mektup kâğıdı, sırrın haritası, Gölün Bekçisi |
 | 5b. Yuva | ✅ geldi, oyunda (v0.6 sonrası) | 3 + 2 isteğe bağlı | dolap, fotoğraf makinesi, Tekir, hediye, bağış kutusu, fotoğraf çerçeveleri, akvaryumun arka planı |
-| 6. Buz Gölü | ⏳ isteğe bağlı (1.2.0 görselsiz çıkar; gelirse 1.2.1) | 2 | buz kamışları ve jig'ler, buz tekniğinin ikonu, DELİK AÇ / OYNAT / İNDİR düğmeleri, Buz Gölü rozeti, Dede'nin kızağı |
+| 6. Buz Gölü | ✅ oyunda (1.2.1; Mac'teki Claude Gemini'de üretti) | 2 | buz kamışları ve jig'ler, buz tekniğinin ikonu, DELİK AÇ / OYNAT / İNDİR düğmeleri, Buz Gölü rozeti, Dede'nin kızağı |
 
 5a ve 5b'nin promptları aşağıda; ikisi de geldi ve oyunda (nerede kullanıldıkları: "Parti 5a–5b oyunda"). Kıyafetlerin (şapka, yelek, kamış kaplaması) ve akvaryumdaki balıkların ikonları oyunun kendi 3D modellerinden çekiliyor, görsel istemiyor.
 
@@ -840,8 +840,8 @@ of the image is calm sky with nothing in it, room for the game logo. No text.
 
 ## Parti 6 — Buz Gölü (Gemini ile)
 
-İsteğe bağlı. Buz Gölü (1.2.0) bugün kodla çizilen ikonlarla çalışıyor; bu iki sayfa onları senin çizimlerinle
-değiştirir. Gelirse 1.2.1 olarak çıkar.
+✅ Geldi (Mac'teki Claude Gemini'de üretti, `docs/gorsel-gemini-gorevi.md`), kesildi ve oyuna bağlandı: 1.2.1.
+Buz Gölü 1.2.0'da kodla çizilen ikonlarla çıkmıştı. Nerede kullanıldıkları aşağıdaki tablolarda.
 
 **Gemini için notlar:**
 
@@ -885,6 +885,9 @@ sparkles
 | `jig_balance` | Balans yemi |
 | `jig_glow` | Işıltılı jig (ışıltısı macentaya karışabilir: kesimde `glow` temizliği) |
 
+Oyunda: dükkânın Kamış ve JİG sekmelerinin kartları, Takım paneli, JİG sekmesinin ikonu ve rehberin jig karosu
+(`jig_balance`; `GameIcon.GEAR_ART`).
+
 **2. `ice_icons.png`: buzun ikonları**
 
 Teknik düğmesi ve takım çantası, eylem düğmesi (DELİK AÇ, OYNAT, İNDİR), haritada ve Destekçi panelinde Buz Gölü'nün
@@ -908,14 +911,18 @@ and snowy pine trees on the shore; an old wooden sled with curved runners carryi
 wooden crate with a few fish and a little lantern
 ```
 
-| Kesilen ad | Nerede |
+| Kesilen ad (oyundaki dosya) | Nerede |
 |---|---|
-| `tech_ice` | teknik düğmesi, Takım Çantası, dükkânın başlığındaki teknik düğmesi |
-| `drill` | eylem düğmesi: DELİK AÇ (bugün yıldız patlaması) |
-| `jig` | eylem düğmesi: OYNAT (bugün yukarı ok) |
-| `drop` | eylem düğmesi: İNDİR (bugün aşağı ok) |
-| `zone_ice` | haritada Buz Gölü'nün rozeti, Destekçi panelinin ve rehberin Buz Gölü karosu |
-| `sled` | buzun haritasında Dede'nin kampının çıkartması |
+| `tech_ice` (`assets/icons/ui/tech_ice`) | teknik düğmesi, Takım Çantası, dükkânın başlığındaki teknik düğmesi, rehberin teknikleri |
+| `drill` (`ui/ice_drill`) | eylem düğmesi: DELİK AÇ (önce kodla yıldız patlaması), rehberin delik karosu |
+| `jig` (`ui/ice_jig`) | eylem düğmesi: OYNAT (önce yukarı ok) |
+| `drop` (`ui/ice_drop`) | eylem düğmesi: İNDİR (önce aşağı ok) |
+| `zone_ice` (`assets/icons/zones/zone_ice`) | haritada Buz Gölü'nün rozeti, Destekçi panelinin ve rehberin Buz Gölü karosu |
+| `sled` (`assets/ui/map/map_sled`) | buzun haritasında Dede'nin kızağı (`MapView.ZONE_STICKERS`), rehberin kızak karosu |
+
+Kesim: bir sayfanın parçaları üç klasöre gider; `data/art_sheets.json`'da "res://" ile başlayan ad tam yoldur
+(`tools/process_images.gd` `target_path`). Burgunun kıymıkları ve jig'in hareket çizgileri macentaya karışmıştı:
+`glow` temizliği (öteki ikisi yeşil ve mor kenar bırakıyordu).
 
 ---
 

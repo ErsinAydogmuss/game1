@@ -43,8 +43,9 @@ const ACTIONS := {
 	"cast": ["UI_ACT_CAST", "rod"], "retrieve": ["UI_ACT_RETRIEVE", "reel"], "wait": ["UI_ACT_WAIT", "hand"],
 	"hook": ["UI_ACT_HOOK", "hook"], "reel": ["UI_ACT_REEL", "reel"], "sell": ["UI_ACT_SELL", "sell"],
 	"keep": ["UI_ACT_KEEP", "bucket"],
-	# Buz (Buz Gölü): basılı tut, bırak (yem oynar); delik aç; yemi yandaki deliğe indir.
-	"jig": ["UI_ACT_JIG", "up"], "drill": ["UI_ACT_DRILL", "burst"], "drop": ["UI_ACT_DROP", "down"],
+	# Buz (Buz Gölü): basılı tut, bırak (yem oynar); delik aç; yemi yandaki deliğe indir. Ersin'in görselleri
+	# (Parti 6); yoksa kodla yukarı, patlama, aşağı (GameIcon.FALLBACK).
+	"jig": ["UI_ACT_JIG", "ice_jig"], "drill": ["UI_ACT_DRILL", "ice_drill"], "drop": ["UI_ACT_DROP", "ice_drop"],
 }
 ## Kartsız kısa yakalamada eylem düğmesinin üstündeki GÖLE BIRAK (eylem düğmesinin genişliğinde).
 const RELEASE_SIZE := Vector2(300, 150)

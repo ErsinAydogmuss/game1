@@ -8,6 +8,8 @@ extends SceneTree
 ## despill: "all" (varsayılan), "edge" (mor nesneli sayfalar: içi solmasın), "glow" (macentaya karışan ışıltı
 ## saydam ve kendi renginde kalır), "none" (ArtSheet).
 ## key: false: arka plan silinmez, görsel saydamlık kanalsız kaydedilir (uygulama ikonu).
+## names: "res://" ile başlayan ad tam yoldur (uzantısız; "out" klasörü yerine): bir sayfanın parçaları ayrı
+## klasörlere gider (Parti 6'nın buz ikonları: arayüz ikonu, bölge rozeti, harita çıkartması).
 ## --keep: işlenen orijinali silme (varsayılan: silinir, depo şişmesin).
 ## --preview=KLASÖR: kesilen ikonları dama desenli bir önizleme sayfasına da çizer.
 ## Sonra yeni PNG'ler için: godot --headless --path . --import
@@ -115,11 +117,11 @@ func _process_file(path: String, def: Dictionary, margin: float, outputs: Array[
 	if not bool(def.get("key", true)):
 		for piece in pieces:
 			piece.convert(Image.FORMAT_RGB8)
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	var errors := PackedStringArray()
 	var jpg := str(def.get("format", "png")) == "jpg"
 	for k in pieces.size():
-		var target := out.path_join(str(names[k]) + (".jpg" if jpg else ".png"))
+		var target := target_path(out, str(names[k])) + (".jpg" if jpg else ".png")
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
 		var err := OK
 		if jpg:
 			pieces[k].convert(Image.FORMAT_RGB8)
@@ -132,6 +134,11 @@ func _process_file(path: String, def: Dictionary, margin: float, outputs: Array[
 			outputs.append(target)
 			_write_import_defaults(target)
 	return errors
+
+
+## Parçanın uzantısız yolu: ad "res://" ile başlıyorsa kendisi, yoksa sayfanın "out" klasöründe.
+static func target_path(out: String, name: String) -> String:
+	return name if name.begins_with("res://") else out.path_join(name)
 
 
 ## İlk içe aktarmada mipmap üretilsin diye .import dosyası yoksa ayarlarıyla yazar
@@ -178,7 +185,7 @@ func _report_missing(config: Dictionary) -> void:
 			continue
 		var extension := "." + str(def.get("format", "png"))
 		for name: Variant in def.get("names", []):
-			if not FileAccess.file_exists(str(def["out"]).path_join(str(name) + extension)):
+			if not FileAccess.file_exists(target_path(str(def["out"]), str(name)) + extension):
 				waiting.append(str(def["file"]))
 				break
 	if waiting.is_empty():

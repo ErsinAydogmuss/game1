@@ -26,7 +26,31 @@
 
 ---
 
-## Şimdiki durum (8 Aralık 2026, sürüm 1.2.0): önce bunu oku
+## Şimdiki durum (8 Aralık 2026, sürüm 1.2.1): önce bunu oku
+
+- **Bu tur: Buz Gölü'nün görselleri, sürüm 1.2.1** (iPhone yapı **9**, Android sürüm kodu **10**). Senin Gemini'de
+  ürettiğin Parti 6 görselleri oyunda: buz kamışları ve jig'ler dükkânda, buz tekniğinin ikonu, eylem düğmesinin
+  DELİK AÇ / OYNAT / İNDİR ikonları, Buz Gölü'nün rozeti, haritada Dede'nin kızağı. Oyunun kuralı, verisi, kaydı,
+  izinleri ve SDK'ları değişmedi: gizlilik sayfası, beyanlar, ürünün metni ve inceleme görüntüsü aynı kalır.
+  - Denetle: `grep -n '^ice_lake=' project.godot` → `ice_lake=true` (Buz Gölü yayında açık; yoksa dur, Ersin'e söyle).
+- **1.2.0 ne durumda?** `~/olta-yayin/durum.md`'ye ve iki mağazaya bak:
+  - **1.2.0 hiç gönderilmediyse** (yapı 8 ve AAB 9 yüklenmiş olabilir): 1.2.0'ı gönderme, aşağıdaki "Önceki tur
+    (1.2.0)" bölümünün her işini bu turun numaralarıyla yap (yapı 9, AAB 10, görünen sürüm 1.2.1). App Store
+    Connect'teki 1.2.0 sürümünü 1.2.1 diye yeniden adlandır (sürüm sayfasında sürüm numarası), yapı 9'u seç. Play'de
+    hazırlanan sürümde AAB 9'u kaldırıp AAB 10'u ekle. Sürüm notu: `magaza-metinleri.md` → "Sürüm notları (1.2.1…)"
+    bölümünün tarif ettiği gibi 1.2.0'ın notu.
+  - **1.2.0 incelemedeyse:** Apple incelemedeki sürüme yeni yapı bağlatmaz; sonucu bekle. Onaylanınca (Ersin
+    yayınlasın ya da yayına alsın) 1.2.1'i ayrı bir küçük güncelleme olarak gönder. Play'de 1.2.0 incelemedeyse yine
+    bekle; sonra aynı kanala AAB 10.
+  - **1.2.0 yayında ya da onaylandıysa:** 1.2.1 küçük bir güncelleme: iki mağazada yeni sürüm, yalnızca yapı ve sürüm
+    notu (`magaza-metinleri.md` → "Sürüm notları (1.2.1, iPhone yapı 9, Android yapı 10)", kısa not).
+- **Numaralar hazır:** `config/version="1.2.1"`, iPhone `application/version="9"`, Android `version/code=10`.
+- **Akış:** 0 (hazırlık; numaralar 9 ve 10, `ice_lake=true`) → 5 (iPhone yapı 9) → 6 (AAB 10; `check_aab.py`) → Play:
+  AAB 10 ve sürüm notu → App Store Connect: 1.2.1 sürümü (yapı 9, sürüm notu) → Ersin TestFlight'ta 5 dakika oynar
+  (telefon denemesi 95–97) → Ersin'in onayıyla iki mağazada gönder → 9 (rapor: durum.md'ye 1.2.1, yapı 9 ve 10).
+- **Kendi reklamına dokunma** (aşağıda).
+
+## Önceki tur (8 Aralık 2026, sürüm 1.2.0; gönderilmediyse 1.2.1 olarak)
 
 - **Bu tur: Buz Gölü, sürüm 1.2.0** (iPhone yapı **8**, Android sürüm kodu **9**). Destekçi Paketi'ne dahil ikinci bir
   göl: rütbe 5'ten sonra haritadaki BUZ GÖLÜ düğmesiyle gidilen donmuş dağ gölü; buzda delik açıp jig'le avlanma,
@@ -41,7 +65,8 @@
     gizlilik sayfası) bu turun numaralarıyla yap; ürünü 1.2.0'ın metniyle oluştur. Ayrıca 1.1.0 gönderme.
   - 1.1.0 incelemedeyse: Apple yeni sürüm açtırmaz; sonucu bekle ya da Ersin'e sor (incelemeden geri çekip yapı 8'i
     1.1.0'a bağlamak bir yol; o zaman sürüm notu 1.2.0'ınki ve görünen sürüm 1.2.0 olmaz: Ersin'le karar ver).
-- **Numaralar hazır:** `config/version="1.2.0"`, iPhone `application/version="8"`, Android `version/code=9`.
+- **Numaralar** (1.2.0 turunda): `config/version="1.2.0"`, iPhone `application/version="8"`, Android `version/code=9`;
+  depoda artık 1.2.1, yapı 9 ve 10 (yukarıda).
 - **Ürünün metni değişti** (kimlik, tür ve fiyat aynı): `magaza-metinleri.md` → "Destekçi Paketi" (1.2.0).
   - App Store Connect: ürün → yerelleştirmeler (TR, EN) açıklama; **inceleme görüntüsü** yeni
     `docs/magaza/iap/destekci_paneli_en.jpg` (Buz Gölü karosuyla); inceleme notu `yayin.md` → "Destekçi Paketi" →

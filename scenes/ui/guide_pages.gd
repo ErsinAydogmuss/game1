@@ -133,10 +133,10 @@ const PAGES: Array[Dictionary] = [
 	{ "id": "ice", "icon": "zone:ice", "title": "SPOT_ice_lake", "lead": "UI_GUIDE_ICE_LEAD", "layout": "row4",
 		"needs": "ice", "tiles": [
 			{ "id": "ice_lake", "icon": "zone:ice", "title": "SPOT_ice_lake", "text": "UI_GUIDE_ICE_LAKE_TEXT", "lock": "ice" },
-			{ "id": "drill", "icon": "tech_ice", "title": "UI_GUIDE_ICE_DRILL", "text": "UI_GUIDE_ICE_DRILL_TEXT",
+			{ "id": "drill", "icon": "ice_drill", "title": "UI_GUIDE_ICE_DRILL", "text": "UI_GUIDE_ICE_DRILL_TEXT",
 				"lock": "ice" },
 			{ "id": "jig", "category": "jig", "title": "UI_GUIDE_ICE_JIG", "text": "UI_GUIDE_ICE_JIG_TEXT", "lock": "ice" },
-			{ "id": "sled", "portrait": "dede_smile", "title": "UI_GUIDE_ICE_SLED", "text": "UI_GUIDE_ICE_SLED_TEXT",
+			{ "id": "sled", "icon": "sled", "title": "UI_GUIDE_ICE_SLED", "text": "UI_GUIDE_ICE_SLED_TEXT",
 				"lock": "ice" },
 		] },
 ]

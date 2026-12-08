@@ -457,6 +457,16 @@ Oyun açılınca kullanıcıdan şunlara bakmasını iste (v0.3: büyük göl; v
     küçülmeden)? Haritada KÖY GÖLÜ → iskele, Nine, Tekir yerinde mi? Uygulamayı buzdayken kapatıp aç: buzda açılıyor
     mu? PAKETSİZ'e basınca ana gölde açılıyor mu?
 
+95. **Buz Gölü'nün görselleri (1.2.1): dükkân.** Buzda SAT ya da takım çantasının NİNE'DE'si: Kamış sekmesinde üç buz
+    kamışı kendi resmiyle (mavi, beyaz-kırmızı, siyah-altın), JİG sekmesinin ikonu balans yemi, üç jig'in resmi
+    (kurşun kafa, yeşil balans, ışıltılı jig). Takım Çantası'nda buz karosunun ikonu buz deliğinin başındaki kamış mı?
+96. **Buz Gölü'nün görselleri: düğmeler.** Eylem düğmesi DELİK AÇ'ta burgu, yem delikteyken OYNAT'ta dönen jig, yem
+    eldeyken İNDİR'de deliğe inen jig ikonu var mı? Sol alttaki teknik düğmesi buzun ikonu mu? İkonlar düğmeye
+    sığıyor, kenarlarında mor leke yok mu?
+97. **Buz Gölü'nün görselleri: harita ve rehber.** Haritada buzun rozeti (karlı göl, buz deliği) ve Dede'nin kızağı
+    (balık kasası ve fener) var mı, rozete binmiyor mu? Destekçi panelinin ilk karosu da bu rozetle mi? Rehberin
+    Buz Gölü sayfasında burgu ve kızak resimleri.
+
 Gözlemleri kısa bir liste hâlinde yaz. Kullanıcı bu listeyi kodu yazan Claude oturumuna iletecek.
 
 ### 12. Telefonda hız ölçümü

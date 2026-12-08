@@ -40,16 +40,18 @@ const ART_NAMES := {
 	"tea": "tea", "love": "love", "requests": "requests", "lantern": "lantern_lit",
 	# Dalga 5 (Parti 5b): akvaryumun bağış kutusu (görseli yoksa kodla).
 	"donation_box": "donation_box", "wardrobe": "wardrobe", "camera": "camera", "cat": "cat_tekir", "gift": "gift",
+	# Buz Gölü (Parti 6): eylem düğmesinin DELİK AÇ, OYNAT ve İNDİR'i (görseli yoksa kodla patlama, yukarı, aşağı).
+	"ice_drill": "ice_drill", "ice_jig": "ice_jig", "ice_drop": "ice_drop",
 }
 ## Arayüz görseli olmayan kod adları -> takım resmi (assets/icons/gear/<ad>.png): dükkânın
 ## Misina, Yem, Ekstra ve tekniğe özel sekmeleri (yapay yem, kurşun, sinek).
 const GEAR_ART := {"line": "line_braid", "bait": "bait_worm", "net": "net", "boat": "boat", "lure": "lure_spoon",
-		"rig": "sinker", "fly": "fly_dry", "trap": "trap"}
+		"rig": "sinker", "fly": "fly_dry", "trap": "trap", "jig": "jig_balance"}
 ## Yalnızca görselle çizilen adların görseli yokken kodla çizilen yedeği (teknik düğmeleri,
 ## takım çantası, tekniğe özel sekmeler).
 const FALLBACK := {"lure": "bait", "rig": "bait", "fly": "bait", "tech_float": "bobber", "tech_spin": "rod",
 		"tech_bottom": "rod", "tech_fly": "rod", "tech_trap": "net", "tackle_bag": "bucket", "gift": "wardrobe",
-		"jig": "bait", "tech_ice": "rod"}
+		"jig": "bait", "tech_ice": "rod", "ice_drill": "burst", "ice_jig": "up", "ice_drop": "down", "sled": "boat"}
 
 ## Nadirlik şekli (rarities.json "shape") → arayüz kitindeki rozet görseli (assets/icons/ui).
 ## Görsel varsa renk tint'ten değil görselden gelir; test_art_sheet her nadirliği denetler.
@@ -107,6 +109,9 @@ static func texture_for(icon_kind: String) -> Texture2D:
 		return ItemArt.item(icon_kind.substr(5))
 	if icon_kind == "bottle":
 		return ItemArt.item("message_bottle")
+	if icon_kind == "sled":
+		# Buz Gölü'nde Dede'nin kızağı (Parti 6; haritanın çıkartması, rehberde de).
+		return ItemArt.map_art("map_sled")
 	var art: Texture2D = ItemArt.ui(str(ART_NAMES[icon_kind])) if ART_NAMES.has(icon_kind) else null
 	# Eşya sayfasından kesilen ikon (Parti 5a: yanan fener story_items'ta, assets/icons/items).
 	if art == null and ART_NAMES.has(icon_kind):

@@ -207,7 +207,8 @@ func test_art_sheets_are_consistent() -> void:
 			var grid: Array = def["grid"]
 			assert_eq(names.size(), int(grid[0]) * int(grid[1]), "%s: ad sayısı ızgarayla aynı" % file)
 		for n: Variant in names:
-			var key := str(def["out"]) + "/" + str(n)
+			# "res://" ile başlayan ad tam yoldur (tools/process_images.gd target_path).
+			var key := str(n) if str(n).begins_with("res://") else str(def["out"]) + "/" + str(n)
 			assert_true(not seen.has(key), "çıktı adı tekrar: " + key)
 			seen[key] = true
 	for needed: String in ["style_sheet", "ui_1", "ui_2", "ui_frames", "ui_buttons", "rarity_frames",

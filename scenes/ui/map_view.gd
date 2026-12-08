@@ -34,6 +34,8 @@ const ZONE_STICKERS := {
 	"reeds": ["map_reeds", Vector2(-6.8, 0.5)],
 	"lily_cove": ["map_lilies", Vector2(6.5, 4.5)],
 	"rocky_point": ["map_rocks", Vector2(7.5, 1.5)],
+	# Buz Gölü: Dede'nin kızağı (Parti 6).
+	"ice": ["map_sled", Vector2(5.5, 3.5)],
 }
 ## Ormana konan ağaç öbeği (yer yoksa daha az): kıyıdan en az FOREST_SHORE metre, birbirinden en az
 ## TREE_GAP metre uzakta.

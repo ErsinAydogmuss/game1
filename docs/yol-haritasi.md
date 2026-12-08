@@ -361,9 +361,12 @@ satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı co
     Apple'ın ürün inceleme görüntüsü (Buz Gölü karosuyla), inceleme notu, Mac görevi "Şimdiki durum", telefon denemesi
     86–94, inceleme ajanı. Mağazanın ekran görüntülerine Buz Gölü eklenmedi (isteğe bağlıydı; Ersin isterse `store`
     botuna bir buz çekimi).
-- Ersin'den görseller (Parti 6; gelmezse kodla çizilen yedekler kullanılır): Buz Gölü rozeti, haritadaki kartın
-  resmi (karlı dağ gölü), 4 karlı zemin karosu (kar, karlı çim, taşlı kar, buz kenarı), buz tekniğinin ikonu, 3 buz
-  kamışı ve 3 jig resmi, el burgusu.
+- [x] **1.2.1: Parti 6 görselleri** (8 Aralık 2026; Ersin Mac'teki Claude'a Gemini'de ürettirdi,
+  `docs/gorsel-gemini-gorevi.md`). İki sayfa: buz kamışları ve jig'ler (`gear_ice`: dükkânın kartları, Takım paneli,
+  JİG sekmesinin ikonu), buzun ikonları (`ice_icons`: teknik ikonu, eylem düğmesinin DELİK AÇ / OYNAT / İNDİR'i,
+  Buz Gölü'nün rozeti, haritada Dede'nin kızağı, rehberin karoları). Kesim aracında tam yollu ad (bir sayfa üç
+  klasöre). Sürüm 1.2.1, iPhone yapı 9, Android 10; sürüm notu; Mac görevi "Şimdiki durum"; telefon denemesi 95–97.
+  Karlı zemin karoları ve haritadaki kartın resmi istenmedi (kodla çizilen kar ve buz yeterli görüldü).
 
 ## Faz 3: Ücretsiz oyun katmanı
 
