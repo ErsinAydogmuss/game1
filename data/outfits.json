@@ -19,6 +19,9 @@
     { "id": "rod_red", "slot": "rod", "unlock": "rank", "value": 4, "color": "#c8443a", "band": "#f4ecdc" },
     { "id": "rod_flower", "slot": "rod", "unlock": "cat", "value": 3, "color": "#f2a7c3", "band": "#ffffff" },
     { "id": "rod_night", "slot": "rod", "unlock": "love", "value": 8, "color": "#1f2f5c", "band": "#e0b030" },
-    { "id": "rod_keeper", "slot": "rod", "unlock": "keeper", "color": "#3fbfb0", "band": "#e8f6f0" }
+    { "id": "rod_keeper", "slot": "rod", "unlock": "keeper", "color": "#3fbfb0", "band": "#e8f6f0" },
+    { "id": "hat_captain", "slot": "hat", "unlock": "supporter", "shape": "captain", "color": "#f4f1e8", "band": "#1f2f5c" },
+    { "id": "vest_gold", "slot": "vest", "unlock": "supporter", "color": "#b8730c", "shine": true },
+    { "id": "rod_gold", "slot": "rod", "unlock": "supporter", "color": "#e3b23c", "band": "#1f2f5c" }
   ]
 }

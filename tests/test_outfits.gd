@@ -85,6 +85,29 @@ func test_unlocks_follow_the_save() -> void:
 	assert_true(not Outfits.unlocked(db, save, db.outfits.cat_gift(3)), "3. hediye henüz yok")
 
 
+## Destekçi Paketi'nin kıyafetleri (kaptan şapkası, altın yelek, altın kaplama): yalnızca paketle açılır, nedeni
+## yazar, satın alınınca bir kez duyurulur; kayıt sıfırlanınca da açık kalır (StoreRules.carry).
+func test_supporter_outfits_open_with_the_pack() -> void:
+	var db := content()
+	var save := _save()
+	var ids: Array[String] = ["hat_captain", "vest_gold", "rod_gold"]
+	for id in ids:
+		assert_eq(str(db.outfits.item(id).get("unlock", "")), "supporter", "%s paketin" % id)
+		assert_true(not Outfits.unlocked(db, save, id), "%s paketsiz kilitli" % id)
+		assert_eq(Outfits.reason(db, id), ["UI_OUTFIT_SUPPORTER", []], "%s: nedeni paket" % id)
+		assert_true(not Outfits.equip(db, save, id), "%s paketsiz giyilmez" % id)
+	assert_true(bool(db.outfits.item("vest_gold").get("shine", false)), "altın yelek parlak")
+	assert_true(Outfits.fresh(db, save).is_empty(), "yeni oyunda duyurulacak yok")
+	StoreRules.grant(save, StoreRules.SUPPORTER)
+	for id in ids:
+		assert_true(Outfits.unlocked(db, save, id), "%s paketle açık" % id)
+	assert_eq(Outfits.fresh(db, save), ids, "üçü bir kez duyurulur")
+	assert_true(Outfits.equip(db, save, "hat_captain"), "kaptan şapkası giyilir")
+	var fresh := SaveData.create_new(2000)
+	StoreRules.carry(save, fresh)
+	assert_true(Outfits.unlocked(db, fresh, "vest_gold"), "sıfırlanan kayıtta da açık")
+
+
 ## Tekir'in beslenmesi sıradaki hediyenin kıyafetini verir (beşinci beslemede).
 func test_feeding_brings_the_gift_outfit() -> void:
 	var db := content()
@@ -150,3 +173,12 @@ func test_fresh_outfits_are_announced_once() -> void:
 	# Kilitli kıyafet görülmüş sayılmaz.
 	Outfits.mark_seen(db, save, "hat_keeper")
 	assert_true(not save.flags.has(Outfits.FLAG % "hat_keeper"), "kilitli görülmez")
+
+
+## Her şapka biçimi kurulur (kaptan şapkası dahil) ve tek ağdır.
+func test_every_hat_shape_builds() -> void:
+	for shape: String in OutfitRules.HAT_SHAPES:
+		var b := HatModel.build(shape, Color.WHITE, Color.BLACK)
+		assert_true(b.triangle_count() > 20, "%s şapkası kuruldu (%d üçgen)" % [shape, b.triangle_count()])
+	assert_true(HatModel.build("captain", Color.WHITE, Color.BLACK).triangle_count()
+			!= HatModel.build("bucket", Color.WHITE, Color.BLACK).triangle_count(), "kaptan şapkası kova değil")

@@ -142,7 +142,7 @@ func offer_ok(place: String) -> bool:
 func interstitial_due() -> bool:
 	if not interstitial_ready() or GameState.save == null:
 		return false
-	return AdRules.interstitial_due(_state(), GameState.save.catches)
+	return AdRules.interstitial_due(_state(), GameState.save.catches, StoreRules.is_supporter(GameState.save))
 
 
 func privacy_options_required() -> bool:
@@ -172,7 +172,8 @@ func start() -> void:
 		await _provider.call("initialize")
 		_provider.connect("changed", _on_provider_changed)
 		_provider.call("load_rewarded")
-		_provider.call("load_interstitial")
+		if _wants_interstitial():
+			_provider.call("load_interstitial")
 	ready_changed.emit()
 
 
@@ -306,7 +307,13 @@ func _reload() -> void:
 	if _provider == null:
 		return
 	_provider.call("load_rewarded")
-	_provider.call("load_interstitial")
+	if _wants_interstitial():
+		_provider.call("load_interstitial")
+
+
+## Geçiş reklamı yüklensin mi: destekçiye (Destekçi Paketi) hiç gösterilmez, boşuna indirilmez.
+func _wants_interstitial() -> bool:
+	return GameState.save == null or not StoreRules.is_supporter(GameState.save)
 
 
 func _on_provider_changed() -> void:
@@ -328,7 +335,7 @@ func _retry(delta: float) -> void:
 			_provider.call("load_rewarded")
 	if _retry_interstitial > 0.0:
 		_retry_interstitial -= delta
-		if _retry_interstitial <= 0.0:
+		if _retry_interstitial <= 0.0 and _wants_interstitial():
 			_provider.call("load_interstitial")
 
 

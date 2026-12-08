@@ -140,9 +140,10 @@ static func record_reward(st: Dictionary, place: String, today: int) -> void:
 			st["aquarium_at"] = play_time(st)
 
 
-## Geçişten sonra geçiş reklamı çıkmalı mı.
-static func interstitial_due(st: Dictionary, catches: int) -> bool:
-	if not warmed_up(catches):
+## Geçişten sonra geçiş reklamı çıkmalı mı. Destekçiye (Destekçi Paketi: StoreRules.is_supporter) hiç çıkmaz;
+## ödüllü reklamlar ona da isteğe bağlı kalır (ödülleri oyun parası: gerçek parayla satılmaz).
+static func interstitial_due(st: Dictionary, catches: int, supporter: bool = false) -> bool:
+	if supporter or not warmed_up(catches):
 		return false
 	if play_time(st) < INTERSTITIAL_GRACE:
 		return false

@@ -7986,8 +7986,10 @@ func _play_outfits() -> void:
 	var red_hat := panel.find_child("Item_hat_red", true, false) as Control
 	var vest_badge := (panel.find_child("Tab_vest", true, false) as Control).find_child("Badge", false, false) as Label
 	var hat_badge := (panel.find_child("Tab_hat", true, false) as Control).find_child("Badge", false, false) as Label
-	_check("dolap Şapka sekmesinde açılır: 8 şapka, kırmızıda Yeni!, Yelek'te rozet, Şapka'da yok", panel.visible
-			and not panel.is_first() and panel.current_tab() == "hat" and tiles.get_child_count() == 8 and red_hat != null
+	var hats := db.outfits.of_slot("hat").size()
+	_check("dolap Şapka sekmesinde açılır: %d şapka (destekçininki kilitli), kırmızıda Yeni!, Yelek'te rozet, Şapka'da yok"
+			% hats, panel.visible and not panel.is_first() and panel.current_tab() == "hat"
+			and tiles.get_child_count() == hats and red_hat != null
 			and red_hat.find_child("New", false, false) != null and vest_badge.visible and vest_badge.text == "1"
 			and not hat_badge.visible)
 	_check("dolap küçülmeden sığar (ölçek %.3f)" % panel.fit_scale(), panel.fit_scale() > 0.999 and _panel_inside(panel))
@@ -8015,7 +8017,8 @@ func _play_outfits() -> void:
 	await _tap_control(panel.find_child("Tab_vest", true, false) as Control)
 	await _wait_frames(2)
 	heights["vest"] = panel.panel_rect().size.y
-	_check("Yelek sekmesi açılınca rozet söner, 7 yelek", not vest_badge.visible and tiles.get_child_count() == 7)
+	_check("Yelek sekmesi açılınca rozet söner, %d yelek" % db.outfits.of_slot("vest").size(), not vest_badge.visible
+			and tiles.get_child_count() == db.outfits.of_slot("vest").size())
 	await _tap_control(panel.find_child("Item_vest_red", true, false) as Control)
 	await _wait_frames(3)
 	var material := body.get("_material") as ShaderMaterial
@@ -8026,11 +8029,12 @@ func _play_outfits() -> void:
 			and (worn as Color).is_equal_approx(red))
 	await _wait(0.4)
 	await _shot("04_yelek")
-	# 6) Olta sekmesi: 5 kaplama, doğal giyili; Balıkçı sekmesi; panelin boyu sekmelerde aynı.
+	# 6) Olta sekmesi: kaplamalar, doğal giyili; Balıkçı sekmesi; panelin boyu sekmelerde aynı.
 	await _tap_control(panel.find_child("Tab_rod", true, false) as Control)
 	await _wait_frames(2)
 	heights["rod"] = panel.panel_rect().size.y
-	_check("Olta sekmesinde 5 kaplama, doğal giyili", tiles.get_child_count() == 5
+	_check("Olta sekmesinde %d kaplama, doğal giyili" % db.outfits.of_slot("rod").size(),
+			tiles.get_child_count() == db.outfits.of_slot("rod").size()
 			and status.text == WardrobePanel.status_text(db, save, "rod_plain"))
 	await _shot("05_olta")
 	await _tap_control(panel.find_child("Tab_angler", true, false) as Control)

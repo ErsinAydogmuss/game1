@@ -102,6 +102,8 @@ func test_interstitial_grace_gap_and_warm_up() -> void:
 	assert_true(not AdRules.interstitial_due(st, WARM), "ödüllü reklam izleyene 8 dakika geçiş yok")
 	AdRules.add_play(st, AdRules.INTERSTITIAL_GAP)
 	assert_true(AdRules.interstitial_due(st, WARM), "ödüllüden 8 dakika sonra yine")
+	assert_true(not AdRules.interstitial_due(st, WARM, true), "destekçiye geçiş reklamı hiç yok")
+	assert_true(AdRules.can_offer(st, AdRules.REQUEST, DAY, WARM), "destekçiye de ödüllü teklif kurallarla aynı")
 
 
 func test_day_key() -> void:

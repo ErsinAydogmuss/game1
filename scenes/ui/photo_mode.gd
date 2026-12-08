@@ -200,8 +200,11 @@ func close_photo() -> void:
 ## Yazılar o anki dilde; seçili çerçevenin düğmesi işaretli.
 func refresh() -> void:
 	_hint.text = UiKit.upper(tr("UI_PHOTO_HINT"))
+	if not usable(_frame.kind):
+		_frame.kind = "none"
 	for frame: String in _frame_buttons:
 		var b: Button = _frame_buttons[frame]
+		b.visible = usable(frame)
 		var picked := frame == _frame.kind
 		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			b.add_theme_stylebox_override(state, UiKit.card_style(UiKit.SUCCESS if picked else UiKit.CREAM_EDGE, 24,
@@ -209,8 +212,16 @@ func refresh() -> void:
 		b.tooltip_text = tr("UI_PHOTO_FRAME_" + frame.to_upper())
 
 
-func select_frame(frame: String) -> void:
+## Çerçeve seçilebilir mi: destekçinin çerçevesi (altın) yalnızca destekçide görünür.
+static func usable(frame: String) -> bool:
 	if not frame in PhotoFrame.KINDS:
+		return false
+	return not frame in PhotoFrame.SUPPORTER_KINDS \
+			or (GameState.save != null and StoreRules.is_supporter(GameState.save))
+
+
+func select_frame(frame: String) -> void:
+	if not usable(frame):
 		return
 	Sounds.play("ui_tap")
 	_frame.kind = frame
@@ -343,7 +354,8 @@ func _layout() -> void:
 	for frame: String in PhotoFrame.KINDS:
 		var b: Button = _frame_buttons[frame]
 		b.position = Vector2(x, bottom - BUTTON.y)
-		x += BUTTON.x + 14.0
+		if b.visible:
+			x += BUTTON.x + 14.0
 	_hint.position = Vector2(view.x * 0.5 - 600.0, top + 30.0)
 	_hint.size = Vector2(1200.0, 50.0)
 	_note.position = Vector2(view.x * 0.5 - 600.0, bottom - SHUTTER - 80.0)

@@ -7,11 +7,15 @@ const FUR := Color("#aaa69e")
 const STRIPE := Color("#45413c")
 const CREAM := Color("#f4ecdc")
 const PINK := Color("#e99aa0")
+const SCARF := Color("#c8292e")
 const HEAD := Vector3(0.24, 0.3, 0.0)
 const HOP_TIME := 0.35
 const HOP_HEIGHT := 0.08
 
 var _root: Node3D
+var _mesh: MeshInstance3D
+## Fular takılı mı (Destekçi Paketi).
+var scarf: bool = false
 var _walk: float = 0.0
 var _speed: float = 0.0
 var _hop: float = -1.0
@@ -20,6 +24,21 @@ var _hop: float = -1.0
 func _ready() -> void:
 	_root = Node3D.new()
 	add_child(_root)
+	_build()
+
+
+## Destekçi Paketi: Tekir'in fuları (yedek gövdede boynunda kırmızı bant ve göğüste üçgen; aynı ağda).
+func set_scarf(on: bool) -> void:
+	if on == scarf:
+		return
+	scarf = on
+	if _root != null:
+		_build()
+
+
+func _build() -> void:
+	if _mesh != null:
+		_mesh.free()
 	var batch := MeshBatch.new()
 	batch.sphere(0.1, Vector3(0.0, 0.17, 0.0), FUR, Vector3(1.9, 0.9, 0.95))
 	for x: float in [-0.08, 0.0, 0.08]:
@@ -34,8 +53,11 @@ func _ready() -> void:
 			batch.sphere(0.02, Vector3(x, 0.01, side * 0.05), CREAM)
 	batch.sphere(0.011, Vector3(0.285, 0.255, 0.0), PINK)
 	batch.cylinder(0.015, 0.02, 0.22, Vector3(-0.2, 0.28, 0.0), FUR, 6, Vector3(0.0, 0.0, 0.5))
-	var node := batch.build(_root, "ToyCatMesh")
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if scarf:
+		batch.cylinder(0.062, 0.062, 0.03, Vector3(0.17, 0.23, 0.0), SCARF, 10, Vector3(0.0, 0.0, -0.6))
+		batch.cylinder(0.04, 0.0, 0.07, Vector3(0.21, 0.17, 0.0), SCARF, 3, Vector3(0.0, 0.0, PI))
+	_mesh = batch.build(_root, "ToyCatMesh")
+	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func head_point() -> Vector3:

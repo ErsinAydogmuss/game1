@@ -2,7 +2,8 @@ class_name Outfits
 extends RefCounted
 ## Kıyafetlerin kuralları (Dalga 5, docs/gdd.md §7; saf). Verisi OutfitRules'ta (data/outfits.json).
 ## - Açılma kayıttan türer: rütbe, defterdeki tür, biten istek, göl sevgisi, Gölün Bekçisi, Tekir'in hediyeleri
-##   (beslemeden türer: CatRules.gifts). Ayrı bir "sahip olunanlar" listesi yok: geriye dönük de açılır.
+##   (beslemeden türer: CatRules.gifts), Destekçi Paketi (StoreRules: kaydın ayarlarında). Ayrı bir "sahip
+##   olunanlar" listesi yok: geriye dönük de açılır.
 ## - Giyilen kıyafet kayıtta (SaveData.outfit: yuva → kimlik); eksik, bilinmeyen, başka yuvanın ya da kilitli
 ##   kimlik varsayılana döner (equipped).
 ## - Yeni açılan kıyafet bir kez duyurulur: bayrak FLAG ("new": dolapta rozet; dolapta görülünce "seen").
@@ -41,6 +42,8 @@ static func progress(db: ContentDB, save: SaveData, id: String) -> Vector2i:
 			return Vector2i(LakeLove.level(db.rules, save.love), value)
 		"keeper":
 			return Vector2i(1 if save.keeper > 0 else 0, 1)
+		"supporter":
+			return Vector2i(1 if StoreRules.is_supporter(save) else 0, 1)
 		"cat":
 			# Beslemeyle sayılır (dolapta "7/10": kaç besleme kaldığı görünsün); açılma hediyeyle aynı an.
 			return Vector2i(save.cat_fed, value * db.rules.cat_gift_every)
@@ -55,6 +58,8 @@ static func reason(db: ContentDB, id: String) -> Array:
 	var kind := str(e["unlock"])
 	if kind == "keeper":
 		return ["UI_OUTFIT_KEEPER", []]
+	if kind == "supporter":
+		return ["UI_OUTFIT_SUPPORTER", []]
 	if kind == "cat":
 		return ["UI_OUTFIT_CAT", [int(e["value"]) * db.rules.cat_gift_every]]
 	return ["UI_OUTFIT_" + kind.to_upper(), [int(e["value"])]]

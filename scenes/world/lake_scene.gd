@@ -103,6 +103,13 @@ const BOAT_HALF := 1.1
 ## Sandalda duran balıkçının ayaklarının sandalın ortasına göre yüksekliği ve şamandıraya göre
 ## sandalın yeri (şamandıra balıkçının önünde, kameranın karşı yanında görünsün).
 const BOAT_FLOOR := 0.1
+## Destekçi Paketi'nin sandal boyası: Kenney paletinin boyu, sandalın kullandığı ahşap sütunları (sol x, yeni renk;
+## açık ahşap içi ve oturakları, koyu ahşap dış gövdesi), sütunun eni, boyanan satırlar ve tonun dayanak satırı.
+const PAINT_PALETTE := 512
+const PAINT_COLUMNS: Array[Array] = [[352, Color("#f3ead6")], [416, Color("#2b4a8a")]]
+const PAINT_WIDTH := 32
+const PAINT_ROWS := Vector2i(384, 512)
+const PAINT_REF_Y := 448
 const BUOY_MOOR := Vector2(0.7, 2.2)
 const SCENERY_SEED := 7
 ## Bölgenin süs takımı: küme ve kopya sayıları, sazların ve nilüferlerin kıyı bandı (m; suda +),
@@ -177,6 +184,10 @@ var _gates: Dictionary = {}
 var _buoys: Array[Node3D] = []
 var _buoy_base: Array[Vector3] = []
 var _boat: Node3D
+var _boat_mesh: MeshInstance3D
+var _boat_plain: Material
+var _boat_painted: Material
+var _boat_paint: bool = false
 var _boat_base := Vector3.ZERO
 ## Sandal iskeleden ayrıldı mı (balıkçı içinde, bir şamandıranın yanında)?
 var _boat_away: bool = false
@@ -1042,6 +1053,50 @@ func _build_boat() -> void:
 	add_child(_boat)
 	for node in ModelLibrary.merge(_boat, "BoatMesh", [["boat", Transform3D(Basis(Vector3.UP, BOAT_YAW), Vector3.ZERO)]]):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_boat_mesh = node
+		_boat_plain = node.material_override
+	set_boat_paint(_boat_paint)
+
+
+## Destekçi Paketi: sandalın boyası (StoreRules.boat_paint; main verir). Aynı ağ, yalnızca malzeme değişir: çizim
+## aynı. Boyalı malzeme ilk gerektiğinde bir kez kurulur.
+func set_boat_paint(on: bool) -> void:
+	_boat_paint = on
+	if _boat_mesh == null:
+		return
+	if on and _boat_painted == null:
+		_boat_painted = painted_boat(_boat_plain)
+	_boat_mesh.material_override = _boat_painted if on and _boat_painted != null else _boat_plain
+
+
+func boat_painted() -> bool:
+	return _boat_mesh != null and _boat_painted != null and _boat_mesh.material_override == _boat_painted
+
+
+## Sandalın malzemesinin boyalı kopyası: Kenney paletinin (512 px) sandalın kullandığı iki ahşap sütunu
+## (PAINT_COLUMNS: açık ve koyu ahşap, ışık tonlarıyla) boyanır, öteki renkler aynı. Palet beklenen boyda değilse null.
+static func painted_boat(base: Material) -> Material:
+	var plain := base as StandardMaterial3D
+	if plain == null or plain.albedo_texture == null:
+		return null
+	var image := plain.albedo_texture.get_image()
+	if image == null or image.get_width() != PAINT_PALETTE or image.get_height() != PAINT_PALETTE:
+		return null
+	image = image.duplicate() as Image
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	for column: Array in PAINT_COLUMNS:
+		var x0 := int(column[0])
+		var color: Color = column[1]
+		var ref := image.get_pixel(x0 + (PAINT_WIDTH >> 1), PAINT_REF_Y).get_luminance()
+		for x in range(x0, x0 + PAINT_WIDTH):
+			for y in range(PAINT_ROWS.x, PAINT_ROWS.y):
+				var shade := image.get_pixel(x, y).get_luminance() / maxf(ref, 0.001)
+				image.set_pixel(x, y, Color(color.r * shade, color.g * shade, color.b * shade).clamp())
+	var painted := plain.duplicate() as StandardMaterial3D
+	painted.albedo_texture = ImageTexture.create_from_image(image)
+	return painted
 
 
 ## Sandal bir şamandıranın yanına gider (balıkçı biner): sandalın ortası (dünya xz) döner. Sandal

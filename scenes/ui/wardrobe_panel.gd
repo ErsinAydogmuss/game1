@@ -22,9 +22,10 @@ const PREVIEW := Vector2(420, 380)
 const BUTTON := Vector2(300, 122)
 const TAB := Vector2(150, 122)
 const TAB_ICON := 58.0
-const TILE := Vector2(190, 190)
-const TILE_ICON := 104.0
-const COLUMNS := 4
+## Beş sütun: Destekçi Paketi'nin kaptan şapkasıyla şapkalar 9 (iki sıra; dört sütunda üç sıra panelin boyunu aşardı).
+const TILE := Vector2(176, 176)
+const TILE_ICON := 96.0
+const COLUMNS := 5
 ## Kıyafet sekmelerinin önizlemesi ve içeriğin boyu (balıkçı kartlarıyla kıyafet sekmeleri aynı boyda: sekme
 ## değişince panel oynamaz; kartların doğal boyu ~609).
 const OUTFIT_PREVIEW := Vector2(360, 540)
@@ -341,14 +342,14 @@ func _tile(e: Dictionary) -> Button:
 		b.add_theme_stylebox_override(state, UiKit.card_style(UiKit.SUCCESS if worn else UiKit.CREAM_EDGE, 24, fill,
 				7 if worn else 3))
 	var icon := OutfitIcon.make(str(e["slot"]), e, TILE_ICON)
-	icon.position = Vector2((TILE.x - TILE_ICON) * 0.5, 12)
+	icon.position = Vector2((TILE.x - TILE_ICON) * 0.5, 10)
 	if not open:
 		icon.modulate = Color(1, 1, 1, 0.35)
 	b.add_child(icon)
 	var label := UiKit.ink(tr("OUTFIT_" + id), 21, UiKit.INK if open else UiKit.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.position = Vector2(6, 118)
-	label.size = Vector2(TILE.x - 12, 66)
+	label.position = Vector2(6, TILE_ICON + 12.0)
+	label.size = Vector2(TILE.x - 12, TILE.y - TILE_ICON - 16.0)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(label)
 	if not open:

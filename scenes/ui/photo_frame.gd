@@ -3,12 +3,15 @@ extends Control
 ## Fotoğraf modunun çerçevesi (Dalga 5): ekranın kenarlarına kodla çizilir ve fotoğrafa girer (deklanşörde
 ## görüntüyle birlikte alınır). Çeşitler (KINDS): yok, ahşap (kalın kahverengi kenar, iç çizgi, köşe çivileri),
 ## polaroid (krem kenar, altta geniş şerit; şeritte oyunun adı), çiçek (pastel pembe kenar, renkli çiçekler),
-## eski kâğıt (Gölün Sırrı'nın haritası gibi: sarımsı kâğıt, yırtık iç kenar, sol üst köşede pusula).
+## eski kâğıt (Gölün Sırrı'nın haritası gibi: sarımsı kâğıt, yırtık iç kenar, sol üst köşede pusula), altın
+## (Destekçi Paketi: yalnızca destekçide; parlak altın kenar, iç ve dış ince çizgi, köşelerde yıldızlı rozet).
 ## Ersin'in çerçeve görselleri (Parti 5b: photo_wood, photo_polaroid, photo_lotus, photo_paper) varsa onlarla:
 ## 9 dilimli tek çizim, köşe süsleri gerilmez (ART, UiKit.FRAME_SLICES). Seçim düğmelerinde küçük önizleme de aynı
 ## işlevle çizilir (draw_frame).
 
-const KINDS: Array[String] = ["none", "wood", "polaroid", "flower", "paper"]
+const KINDS: Array[String] = ["none", "wood", "polaroid", "flower", "paper", "gold"]
+## Yalnızca destekçinin çerçeveleri (StoreRules.is_supporter; ötekine fotoğraf modunda görünmez).
+const SUPPORTER_KINDS: Array[String] = ["gold"]
 ## Çerçevelerin görselleri: art (assets/ui/frames), fit (görselin kısa kenarının kutunun yüksekliğine oranı;
 ## polaroid'de strip: alttaki şerit strip_height'a oturur, şeridin görselin kısa kenarına oranı), logo (logonun
 ## sağ alt köşesinin kutunun sağ alt köşesinden uzaklığı, köşe süsünün dışında; görselin kısa kenarının payı).
@@ -29,6 +32,9 @@ const INK := Color("#4a2a12")
 const PARCHMENT := Color("#ead9ac")
 const PARCHMENT_EDGE := Color("#a8814a")
 const COMPASS := Color("#c0392b")
+const GOLD := Color("#e3b23c")
+const GOLD_LIGHT := Color("#fbe29a")
+const GOLD_DARK := Color("#9a6a12")
 
 var kind: String = "none":
 	set(value):
@@ -62,6 +68,8 @@ static func border(rect: Rect2, frame: String) -> float:
 			return short * 0.05
 		"paper":
 			return short * 0.045
+		"gold":
+			return short * 0.05
 	return 0.0
 
 
@@ -169,7 +177,38 @@ static func _draw_coded(canvas: CanvasItem, rect: Rect2, frame: String, b: float
 			_torn_band(t, rect, b)
 			t.outline(rect, maxf(1.0, b * 0.16), PARCHMENT_EDGE)
 			_compass(t, rect.position + Vector2(b * 1.15, b * 1.15), b * 0.85)
+		"gold":
+			_gold(t, rect, b)
 	t.flush(canvas)
+
+
+## Altın çerçeve: üç tonlu kenar (dışta koyu, ortada altın, içe doğru açık şerit: kabartma gibi), iç ve dış ince
+## çizgi, köşelerde koyu altın halkalı açık yıldız, kenarların ortasında küçük boncuklar.
+static func _gold(t: Tris, rect: Rect2, b: float) -> void:
+	_band(t, rect, b, b, GOLD)
+	_band(t, rect.grow(-b * 0.62), b * 0.22, b * 0.22, GOLD_LIGHT)
+	_band(t, rect, b * 0.16, b * 0.16, GOLD_DARK)
+	t.outline(rect.grow(-b), maxf(1.0, b * 0.1), GOLD_DARK)
+	for corner: Vector2 in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
+			Vector2(rect.position.x, rect.end.y)]:
+		var at := corner + (rect.get_center() - corner).sign() * b * 0.5
+		t.circle(at, b * 0.62, GOLD_DARK, 16)
+		t.circle(at, b * 0.5, GOLD, 16)
+		_star(t, at, b * 0.42, GOLD_LIGHT)
+	for mid: Vector2 in [Vector2(rect.get_center().x, rect.position.y + b * 0.5),
+			Vector2(rect.get_center().x, rect.end.y - b * 0.5), Vector2(rect.position.x + b * 0.5, rect.get_center().y),
+			Vector2(rect.end.x - b * 0.5, rect.get_center().y)]:
+		t.circle(mid, b * 0.22, GOLD_LIGHT, 10)
+
+
+## Beş köşeli yıldız (tek renk).
+static func _star(t: Tris, at: Vector2, radius: float, color: Color) -> void:
+	var points: Array[Vector2] = []
+	for k in 10:
+		var a := -PI * 0.5 + PI * k / 5.0
+		points.append(at + Vector2(cos(a), sin(a)) * (radius if k % 2 == 0 else radius * 0.45))
+	for k in 10:
+		t.tri(at, points[k], points[(k + 1) % 10], color)
 
 
 ## Dört kenar şeridi (üst, sol, sağ: side; alt: bottom).

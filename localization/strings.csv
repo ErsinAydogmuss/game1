@@ -824,12 +824,16 @@ OUTFIT_rod_red,Red wrap,Kırmızı kaplama
 OUTFIT_rod_flower,Flower wrap,Çiçekli kaplama
 OUTFIT_rod_night,Night wrap,Gece kaplaması
 OUTFIT_rod_keeper,Keeper's wrap,Bekçi'nin kaplaması
+OUTFIT_hat_captain,Captain's hat,Kaptan şapkası
+OUTFIT_vest_gold,Golden vest,Altın yelek
+OUTFIT_rod_gold,Golden wrap,Altın kaplama
 UI_OUTFIT_RANK,Rank %d,Rütbe %d
 UI_OUTFIT_SPECIES,%d species in the book,Defterde %d tür
 UI_OUTFIT_REQUESTS,Finish %d requests,%d istek bitir
 UI_OUTFIT_LOVE,Lake love %d,Göl sevgisi %d
 UI_OUTFIT_KEEPER,Let the Lake Keeper go,Gölün Bekçisi'ni göle bırak
 UI_OUTFIT_CAT,Feed Tekir %d times,Tekir'i %d kez besle
+UI_OUTFIT_SUPPORTER,In the Supporter Pack,Destekçi Paketi'nde
 UI_OUTFIT_NEW,New outfit: %s! Tap your angler.,Yeni kıyafet: %s! Balıkçına dokun.
 UI_OUTFIT_GIFT,Tekir brought you a gift: %s!,Tekir sana hediye getirdi: %s!
 UI_OUTFIT_NEW_MANY,%d new outfits in the wardrobe! Tap your angler.,Dolapta %d yeni kıyafet! Balıkçına dokun.
@@ -850,6 +854,7 @@ UI_PHOTO_FRAME_WOOD,Wood,Ahşap
 UI_PHOTO_FRAME_POLAROID,Polaroid,Polaroid
 UI_PHOTO_FRAME_FLOWER,Flowers,Çiçekli
 UI_PHOTO_FRAME_PAPER,Old paper,Eski kâğıt
+UI_PHOTO_FRAME_GOLD,Gold,Altın
 UI_GUIDE_HOME,Home,Yuva
 UI_GUIDE_HOME_LEAD,"A home by the lake: the aquarium, Tekir, your wardrobe and photos.","Göl kenarında bir yuva: akvaryum, Tekir, dolap ve fotoğraflar."
 UI_GUIDE_AQUARIUM_TEXT,The biggest of each species swims in Nana's tank. Visitors drop coins in the box; collect them at the shop.,"Nine'nin tankında her türün en irisi yüzer. Ziyaretçiler kutuya para bırakır, dükkâna uğrayınca toplanır."

@@ -91,6 +91,16 @@ func head_point() -> Vector3:
 	return _body.call("head_point")
 
 
+## Destekçi Paketi: Tekir'in fuları (gövdenin gölgelendiricisinde; yedek gövdede aynı ağda).
+func set_scarf(on: bool) -> void:
+	if _body != null and _body.has_method("set_scarf"):
+		_body.call("set_scarf", on)
+
+
+func has_scarf() -> bool:
+	return _body != null and bool(_body.get("scarf"))
+
+
 ## Mırlar: kalpli balon ve sıçrayış (sesi ve titreşimi main verir).
 func purr() -> void:
 	bubble.pop(SpeechBubble.Kind.HEART, HEART_HOLD)

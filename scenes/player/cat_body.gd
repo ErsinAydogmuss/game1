@@ -24,6 +24,8 @@ const HEAD := Vector3(0.27, 0.34, 0.0)
 const HOP_TIME := 0.35
 const HOP_HEIGHT := 0.08
 
+## Fular takılı mı (Destekçi Paketi).
+var scarf: bool = false
 var _model: Node3D
 var _player: AnimationPlayer
 var _anim: String = ""
@@ -43,6 +45,7 @@ func _ready() -> void:
 		mi.mesh = merged_mesh(mi.mesh)
 		mi.material_override = material()
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_apply_scarf()
 	_player = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _player != null:
 		for anim: String in [IDLE, WALK]:
@@ -56,6 +59,23 @@ static func material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://scenes/player/cat.gdshader")
 	return m
+
+
+## Destekçi Paketi: Tekir'in fuları (gölgelendiricide; ayrı ağ yok).
+func set_scarf(on: bool) -> void:
+	if on == scarf:
+		return
+	scarf = on
+	_apply_scarf()
+
+
+func _apply_scarf() -> void:
+	if _model == null:
+		return
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		var m := (node as MeshInstance3D).material_override as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter("scarf", 1.0 if scarf else 0.0)
 
 
 ## Yürüme hızı (m/sn; 0: durur). Animasyon yürüyüş ya da bekleme, tempo hıza göre.

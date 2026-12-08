@@ -6,10 +6,14 @@ extends RefCounted
 ## oturduğu yer (AnglerBody: görünüşün hat_y'si, biçimin DROP'u kadar aşağı); +z yüzün yönü, y yukarı.
 ## Biçimler: bucket (kova şapka), straw (hasır: geniş kenar, kurdele), beanie (bere: kıvrık kenar, ponpon),
 ## cap (kasket: yassı tepe, siper), fly (sinekçi: kova şapka, bantta yapay sinekler), crown (çiçek tacı: başın
-## çevresinde çiçekler ve yapraklar), keeper (Bekçi'nin şapkası: turkuaz kova şapka, tepede yüzgeç, benekler).
+## çevresinde çiçekler ve yapraklar), keeper (Bekçi'nin şapkası: turkuaz kova şapka, tepede yüzgeç, benekler),
+## captain (Destekçi Paketi'nin kaptan şapkası: beyaz geniş tepe, lacivert bant, siyah parlak siper, altın çapa).
 
 ## Biçimin oturduğu yerin baş kemiğinden yüksekliğe göre aşağı payı (bere ve taç başı sarar).
-const DROP := { "beanie": 0.16, "crown": 0.2, "cap": 0.06, "straw": 0.02 }
+const DROP := { "beanie": 0.16, "crown": 0.2, "cap": 0.06, "straw": 0.02, "captain": 0.05 }
+## Kaptan şapkasının siperi ve altın süsleri.
+const VISOR := Color("#1c1d22")
+const GOLD := Color("#e3b23c")
 
 
 ## Şapkanın ağı (biçim bilinmiyorsa kova şapka).
@@ -30,6 +34,8 @@ static func build(shape: String, color: Color, band: Color) -> MeshBatch:
 		"keeper":
 			_bucket(b, color, band)
 			_fin(b, color, band)
+		"captain":
+			_captain(b, color, band)
 		_:
 			_bucket(b, color, band)
 	return b
@@ -104,3 +110,17 @@ static func _fin(b: MeshBatch, color: Color, band: Color) -> void:
 		for k in 2:
 			var a := side * (0.9 + 0.55 * k)
 			b.sphere(0.05, Vector3(sin(a) * 0.47, 0.14 + 0.06 * k, cos(a) * 0.47), band, Vector3(1.0, 0.7, 1.0), 8, 4)
+
+
+## Kaptan şapkası: bantın üstünde öne taşan geniş beyaz tepe (önden biraz yüksek), lacivert bant, önde aşağı eğik
+## siyah siper ve altın şerit, bantın önünde altın çapa rozeti.
+static func _captain(b: MeshBatch, color: Color, band: Color) -> void:
+	b.cylinder(0.5, 0.5, 0.2, Vector3(0, -0.02, 0), band, 18)
+	b.cylinder(0.52, 0.66, 0.16, Vector3(0, 0.16, 0.04), color.darkened(0.05), 20)
+	b.cylinder(0.66, 0.64, 0.06, Vector3(0, 0.27, 0.04), color, 20)
+	b.box(Vector3(0.6, 0.05, 0.3), Vector3(0, -0.1, 0.56), VISOR, Vector3(-0.32, 0, 0))
+	b.box(Vector3(0.62, 0.035, 0.035), Vector3(0, 0.06, 0.505), GOLD)
+	# Çapa: dik gövde, üstte halka, altta kollar.
+	b.box(Vector3(0.035, 0.13, 0.03), Vector3(0, -0.01, 0.52), GOLD)
+	b.sphere(0.03, Vector3(0, 0.065, 0.52), GOLD, Vector3.ONE, 8, 4)
+	b.box(Vector3(0.12, 0.03, 0.03), Vector3(0, -0.065, 0.52), GOLD)

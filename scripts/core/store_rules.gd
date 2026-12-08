@@ -13,6 +13,11 @@ const SETTINGS_KEY := "store"
 const SUPPORTER := "supporter"
 ## Bilinen ürünler (data/store.json'daki anahtarlar; yenisi sona eklenir, anahtarlar değişmez: kayıtlar tutar).
 const PRODUCTS: Array[String] = [SUPPORTER]
+## Destekçinin açıp kapatabildiği süsler (kaydın ayarlarında "store" → seçenek → false: kapalı; yoksa açık):
+## Tekir'in fuları, sandalın boyası.
+const SCARF := "scarf"
+const PAINT := "paint"
+const OPTIONS: Array[String] = [SCARF, PAINT]
 ## Mağaza kimliğinin biçimi: App Store ve Google Play'in ikisine de uyan (küçük harf, rakam, nokta, alt çizgi).
 const ID_PATTERN := "^[a-z0-9][a-z0-9_.]{2,99}$"
 
@@ -42,6 +47,34 @@ static func owns(save: SaveData, product: String) -> bool:
 ## Destekçi mi (geçiş reklamı yok, destekçi süsleri açık).
 static func is_supporter(save: SaveData) -> bool:
 	return owns(save, SUPPORTER)
+
+
+## Destekçinin süsü görünüyor mu (destekçi ve seçenek kapatılmamış).
+static func option_on(save: SaveData, option: String) -> bool:
+	if not is_supporter(save) or not OPTIONS.has(option):
+		return false
+	var st: Variant = save.settings.get(SETTINGS_KEY)
+	return not (st is Dictionary and (st as Dictionary).get(option) == false)
+
+
+## Tekir'in fuları.
+static func cat_scarf(save: SaveData) -> bool:
+	return option_on(save, SCARF)
+
+
+## Sandalın boyası.
+static func boat_paint(save: SaveData) -> bool:
+	return option_on(save, PAINT)
+
+
+## Süsü açar ya da kapatır (destekçi değilse bir şey yapmaz).
+static func set_option(save: SaveData, option: String, on: bool) -> void:
+	if not is_supporter(save) or not OPTIONS.has(option):
+		return
+	var st: Variant = save.settings.get(SETTINGS_KEY)
+	var d: Dictionary = (st as Dictionary).duplicate() if st is Dictionary else {}
+	d[option] = on
+	save.settings[SETTINGS_KEY] = d
 
 
 ## Ürünü kayda yazar. Yeni verildiyse true (zaten varsa ya da ürün bilinmiyorsa false).

@@ -269,8 +269,11 @@ Adımlar (her biri ayrı commit; sonunda inceleme ajanı):
   `data/store.json`, sahiplik kayıtta; açılışta mağaza sessizce geri yükler (yeniden kurulan oyunda paket döner).
   Ödenen paket oyunda hiç geri alınmaz: mağazanın bir an boş cevap vermesi paketi silmesin. iPhone'da en düşük
   iOS 17 (eklentinin StoreKit 2 parçası). Lisanslar sayfasında eklenti ve Google Play Billing. `test_store` ✅
-- [ ] D2 Paketin süsleri ve reklamsız: kıyafetlerde yeni şart "destekçi" (sona eklenir), Tekir'in fuları, sandalın
-  boyası, altın çerçeve; destekçiye geçiş reklamı yok.
+- [x] D2 Paketin süsleri ve reklamsız: kıyafetlerde yeni şart "destekçi" (sona eklenir): kaptan şapkası, altın yelek
+  (parıltılı, pullu), altın kaplama; dolap 5 sütun (şapkalar 9). Tekir'in fuları (kedinin gölgelendiricisinde) ve
+  sandalın boyası (lacivert gövde, krem iç; paletin boyalı kopyası): ikisi de çizim eklemez, destekçi açıp kapatabilir
+  (seçenekler D3'te Destekçi sekmesinde). Altın fotoğraf çerçevesi yalnızca destekçide. Destekçiye geçiş reklamı yok
+  (yüklenmez de); ödüllü reklamlar isteğe bağlı kalır.
 - [ ] D3 Nine'nin dükkânında Destekçi sekmesi: içindekiler, mağazanın gerçek fiyatı, SATIN AL, GERİ YÜKLE, teşekkür;
   dolapta kilitli destekçi karoları; `supporter` botu. Dede ve Nine ısrar etmez, geri sayım yok.
 - [ ] D4 Mağaza: Ersin'in işleri (App Store Connect: Ücretli Uygulamalar Sözleşmesi, banka ve vergi bilgisi, ürün;

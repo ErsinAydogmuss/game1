@@ -136,9 +136,11 @@ static func dress(model: Node3D, kind: String = "girl") -> ShaderMaterial:
 
 
 ## Yeleğin rengi: boyanmış dokunun sarısı yerine (default true: dokunun kendi rengi).
-static func set_vest_color(material: ShaderMaterial, color: Color, default: bool) -> void:
+## shine: parlak yelek (Destekçi Paketi'nin altın yeleği; outfits.json "shine").
+static func set_vest_color(material: ShaderMaterial, color: Color, default: bool, shine: bool = false) -> void:
 	material.set_shader_parameter("vest_on", not default)
 	material.set_shader_parameter("vest_color", color)
+	material.set_shader_parameter("vest_shine", 1.0 if shine and not default else 0.0)
 
 
 ## Kıyafeti giyer (Dalga 5): şapka değiştiyse yeniden kurulur, yeleğin rengi malzemede. Boş satır varsayılan.
@@ -154,7 +156,7 @@ func set_outfit(hat: Dictionary, vest: Dictionary) -> void:
 func _apply_vest() -> void:
 	var start := vest_look.is_empty() or str(vest_look.get("unlock", "start")) == "start"
 	var color := Color(str(vest_look.get("color", VEST_PAINT.to_html(false))))
-	set_vest_color(_material, color, start)
+	set_vest_color(_material, color, start, bool(vest_look.get("shine", false)))
 
 
 ## Her kare. speed: yatay hız (m/sn). pose: free, hold ya da reel. tension: çekişmede gerilim (0..1+).

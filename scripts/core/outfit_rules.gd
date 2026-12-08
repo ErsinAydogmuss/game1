@@ -4,15 +4,18 @@ extends RefCounted
 ## Her kıyafetin yuvası (SaveData.OUTFIT_SLOTS: hat, vest, rod), açılma şartı ve görünüşü:
 ## - unlock: start (başta açık; her yuvada tam bir tane: varsayılan), rank (rütbe), species (defterdeki tür),
 ##   requests (biten istek: stats.requests), love (göl sevgisinin seviyesi), keeper (Gölün Bekçisi göle bırakıldı),
-##   cat (Tekir'in n. hediyesi: değerler 1'den sırayla, boşluksuz; hediye sırası buradan türer);
-## - value: şartın sayısı (start ve keeper'da yok);
+##   cat (Tekir'in n. hediyesi: değerler 1'den sırayla, boşluksuz; hediye sırası buradan türer), supporter
+##   (Destekçi Paketi: StoreRules.is_supporter; gerçek parayla alınan tek seferlik paket, yalnızca görünüş);
+## - value: şartın sayısı (start, keeper ve supporter'da yok);
+## - shine: parlak (Destekçi Paketi'nin altın yeleği: gölgelendiricide parıltı);
 ## - shape (şapka: HAT_SHAPES), color, band (şapkanın rengi ve bandı; yelekte color; kamışta kaplamanın rengi ve
 ##   sargısı: varsayılan kamışta yok, kamışın kendi rengi).
 ## Kimlikler değişmez (kayıt kimliği tutar); yeni kıyafet sona eklenir.
 
-const KINDS: Array[String] = ["start", "rank", "species", "requests", "love", "keeper", "cat"]
+const KINDS: Array[String] = ["start", "rank", "species", "requests", "love", "keeper", "cat", "supporter"]
 ## Şapkaların biçimleri (HatModel kurar).
-const HAT_SHAPES: Array[String] = ["bucket", "straw", "beanie", "cap", "fly", "crown", "keeper"]
+## captain: Destekçi Paketi'nin kaptan şapkası.
+const HAT_SHAPES: Array[String] = ["bucket", "straw", "beanie", "cap", "fly", "crown", "keeper", "captain"]
 
 ## Dosyadaki sırayla: { id, slot, unlock, value, shape, color, band } (renkler "#rrggbb" ya da boş).
 var items: Array[Dictionary] = []
@@ -37,6 +40,7 @@ static func from_dict(d: Dictionary, errors: PackedStringArray) -> OutfitRules:
 			"shape": str(e.get("shape", "")),
 			"color": str(e.get("color", "")),
 			"band": str(e.get("band", "")),
+			"shine": bool(e.get("shine", false)),
 		}
 		r._index[item["id"]] = r.items.size()
 		r.items.append(item)

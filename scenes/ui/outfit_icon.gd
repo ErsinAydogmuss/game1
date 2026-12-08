@@ -87,6 +87,18 @@ func _hat(shape: String, color: Color, band: Color) -> void:
 			_poly(_ellipse(Vector2(44, 60), Vector2(34, 22), PI, TAU, 18), color)
 			_poly(PackedVector2Array([Vector2(10, 58), Vector2(78, 58), Vector2(78, 68), Vector2(10, 68)]), band)
 			_poly(PackedVector2Array([Vector2(74, 60), Vector2(96, 64), Vector2(93, 71), Vector2(72, 68)]), band.darkened(0.15))
+		"captain":
+			_poly(PackedVector2Array([Vector2(26, 52), Vector2(74, 52), Vector2(74, 66), Vector2(26, 66)]), band)
+			_poly(_ellipse(Vector2(50, 46), Vector2(42, 14)), color.darkened(0.06))
+			_poly(_ellipse(Vector2(50, 40), Vector2(40, 12)), color)
+			_poly(PackedVector2Array([Vector2(28, 66), Vector2(72, 66), Vector2(80, 80), Vector2(20, 80)]),
+					HatModel.VISOR)
+			_poly(PackedVector2Array([Vector2(26, 54), Vector2(74, 54), Vector2(74, 57), Vector2(26, 57)]),
+					HatModel.GOLD)
+			_poly(PackedVector2Array([Vector2(48, 50), Vector2(52, 50), Vector2(52, 64), Vector2(48, 64)]),
+					HatModel.GOLD)
+			_poly(PackedVector2Array([Vector2(43, 61), Vector2(57, 61), Vector2(57, 64), Vector2(43, 64)]),
+					HatModel.GOLD)
 		"crown":
 			var petals: Array[Color] = [band, Color.WHITE, Color("#c9a6e8"), Color("#ffd84a")]
 			for i in 8:

@@ -433,6 +433,7 @@ func _ready() -> void:
 	_check_lantern()
 	_world_line_due = true
 	GameState.changed.connect(_on_state_changed)
+	Purchases.changed.connect(_sync_supporter)
 	GameState.focus_lost.connect(_on_focus_lost)
 	GameState.focus_gained.connect(_on_focus_gained)
 	get_viewport().size_changed.connect(_apply_graphics)
@@ -3066,6 +3067,16 @@ func _on_photo_closed() -> void:
 func _sync_outfit() -> void:
 	angler.set_outfit(Outfits.look(GameState.db, GameState.save))
 	_sync_technique()
+	_sync_supporter()
+
+
+## Destekçi Paketi'nin dünyadaki süsleri (StoreRules; oturumun başında ve satın alma, geri yükleme ya da seçenek
+## değişince): Tekir'in fuları, sandalın boyası. İkisi de çizim eklemez (gölgelendirici ve malzeme).
+func _sync_supporter() -> void:
+	if GameState.save == null:
+		return
+	cat.set_scarf(StoreRules.cat_scarf(GameState.save))
+	scene.set_boat_paint(StoreRules.boat_paint(GameState.save))
 
 
 ## Dolapta açık bir kıyafete dokunuldu: giyilir (balıkçı hemen değişir), kayda.

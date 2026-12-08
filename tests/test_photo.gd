@@ -21,6 +21,10 @@ func test_frames_have_borders() -> void:
 	for kind in PhotoFrame.KINDS.slice(1):
 		var b := PhotoFrame.border(rect, kind)
 		assert_true(b > 10.0 and b < rect.size.y * 0.1, "%s çerçevesinin kenarı (%.0f)" % [kind, b])
+	# Destekçi Paketi'nin çerçevesi (altın) KINDS'ta sona eklenir; yalnızca destekçinin fotoğraf modunda görünür.
+	for kind in PhotoFrame.SUPPORTER_KINDS:
+		assert_true(kind in PhotoFrame.KINDS, "destekçinin çerçevesi bilinen bir çeşit: " + kind)
+	assert_eq(PhotoFrame.KINDS[PhotoFrame.KINDS.size() - 1], "gold", "altın çerçeve sonda")
 
 
 func test_photo_name_is_dated() -> void:

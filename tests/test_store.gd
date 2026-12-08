@@ -122,3 +122,48 @@ func test_presets_package_the_plugin_right() -> void:
 			"iPhone: .gdextension pakete girer")
 	assert_eq(str(cfg.get_value(android + ".options", "openiap/android_store", "")), "play",
 			"Android: Google Play'in faturalandırması (cihaza bakıp tahmin etmez)")
+
+
+## Destekçinin dünyadaki süsleri (Tekir'in fuları, sandalın boyası): yalnızca destekçide, varsayılan açık,
+## açılıp kapanır; destekçi olmayanın seçeneği yazılmaz.
+func test_supporter_options() -> void:
+	var save := SaveData.create_new(1000)
+	assert_true(not StoreRules.cat_scarf(save) and not StoreRules.boat_paint(save), "paketsiz süs yok")
+	StoreRules.set_option(save, StoreRules.SCARF, true)
+	assert_true(not StoreRules.cat_scarf(save), "paketsiz seçenek işe yaramaz")
+	assert_true(not save.settings.has(StoreRules.SETTINGS_KEY), "paketsiz kayda bir şey yazılmaz")
+	StoreRules.grant(save, StoreRules.SUPPORTER)
+	assert_true(StoreRules.cat_scarf(save) and StoreRules.boat_paint(save), "paketle ikisi de açık")
+	StoreRules.set_option(save, StoreRules.PAINT, false)
+	assert_true(StoreRules.cat_scarf(save) and not StoreRules.boat_paint(save), "boya kapatıldı, fular açık")
+	assert_true(StoreRules.is_supporter(save), "seçenek sahipliği silmez")
+	var back := SaveData.from_dict(JSON.parse_string(JSON.stringify(save.to_dict())))
+	assert_true(not StoreRules.boat_paint(back) and StoreRules.cat_scarf(back), "seçenekler kayıtla döner")
+	StoreRules.set_option(back, StoreRules.PAINT, true)
+	assert_true(StoreRules.boat_paint(back), "boya yeniden açıldı")
+	StoreRules.set_option(back, "magic", true)
+	assert_true(not (back.settings[StoreRules.SETTINGS_KEY] as Dictionary).has("magic"), "bilinmeyen seçenek yazılmaz")
+
+
+## Sandalın boyası: paletin sandalın kullandığı iki ahşap sütunu boyanır, öteki renkler aynı; sandalın kendi
+## malzemesine dokunulmaz (kopya).
+func test_boat_paint_recolors_only_the_boat_columns() -> void:
+	if not ModelLibrary.has("boat"):
+		return
+	var holder := Node3D.new()
+	var nodes := ModelLibrary.merge(holder, "Boat", [["boat", Transform3D.IDENTITY]])
+	var plain := nodes[0].material_override as StandardMaterial3D
+	var painted := LakeScene.painted_boat(plain) as StandardMaterial3D
+	assert_true(painted != null and painted != plain, "boyalı kopya kuruldu")
+	var before := plain.albedo_texture.get_image()
+	var after := painted.albedo_texture.get_image()
+	after.convert(before.get_format())
+	for column: Array in LakeScene.PAINT_COLUMNS:
+		var x := int(column[0]) + 8
+		var y := LakeScene.PAINT_REF_Y
+		assert_true(not before.get_pixel(x, y).is_equal_approx(after.get_pixel(x, y)), "sütun %d boyandı" % x)
+		var want: Color = column[1]
+		assert_true(absf(after.get_pixel(x + 8, y).r - want.r) < 0.03, "dayanak satırında boyanın rengi (%d)" % x)
+	for p: Vector2i in [Vector2i(100, 100), Vector2i(400, 450), Vector2i(360, 300)]:
+		assert_true(before.get_pixelv(p).is_equal_approx(after.get_pixelv(p)), "öteki renk aynı: %s" % str(p))
+	holder.free()
