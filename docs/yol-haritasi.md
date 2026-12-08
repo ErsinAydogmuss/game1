@@ -290,8 +290,37 @@ Adımlar (her biri ayrı commit; sonunda inceleme ajanı):
   `docs/magaza/magaza-metinleri.md`, Apple'ın inceleme görüntüsü `docs/magaza/iap/`, gizlilik sayfası 1.1 (§5
   satın alma), `tools/check_aab.py` BILLING iznini denetler; telefon denemesi 81–85. ✅ (Ersin'in sözleşme, banka ve
   vergi işleri ile Mac'teki gönderim bekliyor)
-- [ ] B Buz Gölü (D bittikten sonra ayrıntılı plan): göl değiştirme, buz ve kar, buz tekniği, türler ve canavar,
-  denge, sunum ve botlar; Ersin'in görselleri (bölge rozetleri, harita çıkartmaları, zemin karoları).
+
+**Buz Gölü (B; sürüm 1.2.0, 1.1.0 yayına çıktıktan sonra).** Ersin'in seçimleri (8 Aralık 2026, hepsi "(Önerilen)"):
+ayrı dağ gölü, delik aç ve oynat, yalnızca Dede, 5 tür ve 1 canavar. Tasarım `gdd.md` §10.10. Ersin'in
+seçmedikleri: Nine'nin kulübesi ve Tekir buzda yok, bu yüzden satış Dede'nin kızağıyla (dükkân uzaktan açılır,
+satış da yapılır) ve buz takımı Nine'nin dükkânında. Her adım ayrı commit ve push, sonunda "telefonda dene" listesi:
+
+- [ ] B1 Göl değiştirme ve dağ gölünün iskeleti: `spots.json`'da ikinci oynanan göl `ice_lake` (tek havza, buz:
+  `frozen`, üstünde yürünür; dünya küçük), `ContentDB` birden çok gölü yükler (bölge kimlikleri göller arasında eşsiz,
+  `zone_value` ve canavar denetimi her gölde), kayıt v10 (kaldığı göl `place`, Buz Gölü'nün şans garantisi `ice_pity`;
+  örneği `tests/fixtures/save_v10.json`), main seçili gölü kurar (geçiş: kararmanın arkasında sahne yeniden kurulur),
+  ana göle ait olanlar (Nine, dükkân, akvaryum, Tekir, sandal, tuzak, şişe, Bekçi, çitler) buzda kurulmaz; haritada
+  "Buz Gölü" kartı (paketsiz, rütbe, GİT) ve buzda "Büyük Göl" kartı; Dede kovanın üstünde; SAT → Dede'nin kızağı
+  (dükkân uzaktan, satışlı). Geçici görünüş: düz beyaz buz. `ice` botunun ilk bölümü; HEPSİNİ AÇ buzu da açar.
+- [ ] B2 Kar ve buz: buzun gölgelendiricisi (yarı saydam, altındaki gölgeler görünür, çatlak ve kırağı), karlı zemin
+  (Ersin'in karoları yoksa kodla), ağaç ve kayalarda kar, uzakta beyaz dağlar, kar yağışı (yağmurlu gün), soğuk ışık
+  ve gece feneri; gölgelendirici ısındırma; ekran görüntüleri, çizim ≤150, `perf` ölçümü.
+- [ ] B3 Buz tekniği: `IceTechnique` (delik aç: en çok 3, oynatma: basılıyken yem çıkar, bırakınca iner, buzun
+  altından gelen gölge yalnızca oynayan yemi fark eder, dürtme, VUR, dikey kısa çekişme), takım (3 buz kamışı, 3 jig;
+  burgu Dede'nin hediyesi), dükkânda buz sekmeleri, Takım Çantası'nda buz karosu, ilk 3 atışın ipuçları, Dede'nin
+  öğütleri; `session_timing.gd -- --technique=ice --spot=ice_lake` → `sim.json`, `reel_report.gd -- --technique=ice`.
+- [ ] B4 Türler ve canavar: 5 tür (Ripus, Kutup Alabalığı, Gelincik Balığı, Göl Alası, Kristal Balık; kodla
+  biçimleri `FishMesh`) ve Ak Sakal (iki dalış, en iyi buz takımı, ödül), oranlar ve kendi şans garantisi, defterde
+  "Buz Gölü 0/6" sayfası, bölge kartı, akvaryum ve istekler buz türlerini almaz, buzda bırakmak sevgi vermez; katalog
+  (`fish_catalog.gd`).
+- [ ] B5 Denge ve yayın: `test_economy` (buzun dakikada parası ve rütbe puanı ana gölün aynı rütbedeki en iyi
+  bölgesini geçmez), `ice` botu tam (geçiş, delik, oynatma, çekişme, kızakla satış, canavar, dönüş, çizim ≤150, TR ve
+  EN), Destekçi panelinin içindekilerine Buz Gölü, mağazanın ürün metni, sürüm 1.2.0 (iPhone yapı 8, Android 9),
+  telefon denemesi, mağaza görüntüsü (isteğe bağlı), inceleme ajanı.
+- Ersin'den görseller (Parti 6; gelmezse kodla çizilen yedekler kullanılır): Buz Gölü rozeti, haritadaki kartın
+  resmi (karlı dağ gölü), 4 karlı zemin karosu (kar, karlı çim, taşlı kar, buz kenarı), buz tekniğinin ikonu, 3 buz
+  kamışı ve 3 jig resmi, el burgusu.
 
 ## Faz 3: Ücretsiz oyun katmanı
 

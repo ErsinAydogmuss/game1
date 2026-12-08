@@ -1304,6 +1304,56 @@ seviyeye kadar kasılınca tutulsun; oyun yine Bekçi'yle bitsin." Ersin'in seç
   Nilüfer Sultanı 146–169, Saz Ağası 174–198, Kaya Dişi 182–207, Dere Hayaleti 263–281, Derin Bey 295–313; final hazır
   295–313 (önce 151–188), Bekçi 297–331 (önce 213–260). Bot insandan ~2 kat hızlı: insanda final ~10 saat.
 
+### 10.10 Buz Gölü (Destekçi Paketi; plan, sürüm 1.2.0)
+
+Ersin'in seçimleri (8 Aralık 2026, hepsi "(Önerilen)"): ayrı dağ gölü; delik aç ve oynat; yalnızca Dede; 5 tür ve 1
+canavar. Adımlar `yol-haritasi.md` "Destekçi Paketi ve Buz Gölü" B1–B5.
+
+- **Yer:** karlı bir dağın tepesinde küçük, donmuş bir göl (yeni göl `ice_lake`, tek bölge "Buz Gölü"; ana gölün
+  bölgelerinden bağımsız). Gölün üstü buz: balıkçı buzun üstünde yürür (kıyıda durmaz); kıyı karlı çam ormanı, uzakta
+  beyaz dağlar. Ana göl hiç değişmez.
+- **Kimler girer:** Destekçi Paketi olan ve rütbesi 5'e gelen oyuncu. Paketi önceden alan da alır (paket aynı ürün).
+  Haritanın köşesinde "Buz Gölü" kartı: paketsizde "Destekçi Paketi'nde" (dokununca yalnızca bilgi: paketin paneli
+  açılır, ısrar yok), rütbe yetmezse "Rütbe 5", yoksa GİT. Ekran kararır, dağ gölünde açılır; dönüş haritadaki
+  "Büyük Göl" kartıyla. Oyun kapanıp açılınca kaldığı gölde açılır (paket ya da rütbe yoksa ana gölde).
+- **Kimler var:** yalnızca Dede: deliklerden birinin yanında ters çevrilmiş kovanın üstünde oturur, öğüt verir,
+  canavarı anlatır; gece yanında fener (ışık havuzu). Nine, dükkân, Tekir, akvaryum, sandal, tuzak, şişe ana gölde
+  kalır.
+- **Satış ve takım:** kova dolunca SAT: Dede "Kızağa yükle, Nine'ye ben götürürüm" der, Nine'nin dükkânı uzaktan
+  açılır ama bu kez satış da yapılır (göl değiştirmeden). Buz takımı Nine'nin dükkânında (buz tekniğinin sekmeleri).
+  El burgusu Dede'nin hediyesi (ilk gelişte, bedava).
+- **Buz tekniği** (yeni teknik `ice`, yalnızca Buz Gölü'nde; ana gölde ve öteki teknikler buzda yok):
+  - Buza dokun: balıkçı oraya yürür, burguyla delik açar (~1,2 sn: buz kırıntısı, ses, titreşim). En çok 3 delik;
+    dördüncü açılınca en eskisi donar. Delikler kayda yazılmaz (yeniden açmak kolay).
+  - Deliğe dokun (ya da yanındayken AT): yem deliğe iner, buzun altına. Basılı tut: yem yukarı çekilir; bırak: süzülerek
+    iner (oynatma). Buzun altındaki gölgeler yalnızca oynayan yemi fark eder, deliğe gelir.
+  - Balık dürter (kamışın ucu seğirir, delikte halka), sonra ısırır: VUR. Çekişme kısa ve dikey: uzaklık suyun derinliği
+    (2–6 m); gerilim, kopma ve kaçma ortak `ReelModel`.
+  - Takım: 3 buz kamışı, 3 jig (kurşun jig, balans yemi, ışıltılı jig); makara ve misina ortak (her teknikte).
+- **Türler** (defterde ayrı sayfa "Buz Gölü 0/6"; ana gölün 19 türü, canavarları ve finali paketsiz tamamlanır):
+
+  | Tür | Nadirlik | Not |
+  |---|---|---|
+  | Ripus | Sıradan | sürü balığı, küçük, gümüş |
+  | Kutup Alabalığı | İyi | kırmızı karınlı |
+  | Gelincik Balığı | Nadir | gece daha çok (×3), çenesinde tek bıyık |
+  | Göl Alası | Destansı | iri, benekli |
+  | Kristal Balık | Efsanevi | yarı saydam, buz mavisi; korunur, göle bırakılır |
+  | Ak Sakal (canavar) | Efsanevi | dev, ak bıyıklı gelincik; en iyi buz takımıyla; göle bırakılır, ödül parası |
+
+- **Adil kalsın diye** (gelir kuralları 3 ve 7):
+  - Kazanç ana gölü geçmez: aynı takım kademesinde Buz Gölü'nün dakikada parası ve rütbe puanı ana gölün o rütbede
+    açık en iyi bölgesinden az (`test_economy` denetler). Buz Gölü yeni bir manzara ve teknik; daha hızlı para yolu
+    değil (yoksa oyun parası gerçek parayla satılmış olurdu).
+  - Şans garantisi Buz Gölü'nün kendi sayacıyla (kayıt v10): orada tutulan balık ana gölün garantisini ilerletmez.
+  - Buzda bırakılan balık göl sevgisini artırmaz (göl sevgisi ana gölün Nadir+ oranını yükseltir: parayla oran olmasın).
+  - Dede'nin istekleri ve Gölün Sırrı ana gölde kalır; buz türleri akvaryuma girmez.
+  - Oyun saati ve hava ortak: yağmurlu günde Buz Gölü'nde kar yağar, sis aynı; gece Gelincik Balığı çoğalır.
+- **Görünüş:** buz yarı saydam (altındaki gölgeler görünür, buzun çatlakları ve kırağısı), delikler koyu su halkası,
+  karlı zemin (Ersin'in kar karoları gelince onlarla), ağaçlarda ve kayalarda kar (malzemede yukarı bakan yüz beyaz),
+  kar yağışı (yağmurun parçacığı gibi tek çizim), soğuk ışık. Çizim sınırı ≤150 (Buz Gölü'nde dükkân, kedi ve sandal
+  yok: daha az çizim).
+
 ## 11. Gelir
 
 Ayrıntı: [`saha-arastirmasi.md`](saha-arastirmasi.md) §7–8 ve [`CLAUDE.md`](../CLAUDE.md).
