@@ -230,6 +230,32 @@ Play tr: Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve ol
 Play en: Removes interstitial ads; adds a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase. Gives no luck and no coins.
 ```
 
+## Sürüm notları (1.2.1, iPhone yapı 10, Android yapı 11: oyun istatistikleri)
+
+İki mağaza. 9 Aralık 2026: Ersin 1.2.1'i (iPhone 9, Android 10) incelemeden geri çekti, istatistikler aynı sürümle çıkar
+(`docs/istatistik.md`). 1.2.0 yayında değil: Buz Gölü'nün notu ve istatistik cümlesi (TR 442, EN 471; en çok
+500). Play'de yapı 10 (1.2.1) bu arada onaylanıp yayına çıktıysa kısa not (TR 251, EN 244).
+
+```
+<tr-TR>
+Yeni: Buz Gölü! Destekçi Paketi'ne dahil donmuş bir dağ gölü (rütbe 5): buzu burguyla del, jig'i oynat, sonarda balığı izle, dikey çekişmede sar. 5 yeni tür ve efsanevi Ak Sakal. Dede kızağıyla orada. Haritadaki BUZ GÖLÜ düğmesiyle git, KÖY GÖLÜ ile dön. Paketi önceden alanlar için kendiliğinden açılır. Oyunu geliştirmek için, adın olmadan rastgele bir oyuncu numarasıyla oyun istatistikleri toplanır; Ayarlar → Gizlilik'ten kapatabilirsin.
+</tr-TR>
+<en-US>
+New: Ice Lake! A frozen mountain lake included in the Supporter Pack (rank 5): drill the ice, jig your lure, watch fish on the sonar and reel them straight up. 5 new species and the legendary White Beard. Grandpa is there with his sled. Go with ICE LAKE on the map, come back with VILLAGE LAKE. If you own the pack, it opens by itself. To improve the game, game statistics are collected with a random player number, without your name; turn this off in Settings → Privacy.
+</en-US>
+```
+
+Kısa not (yapı 10 yayındaysa):
+
+```
+<tr-TR>
+Buz Gölü'ne yeni görseller: buz kamışları ve jig'ler kendi resimleriyle, yeni düğmeler, Dede'nin kızağı haritada. Oyunu geliştirmek için, adın olmadan rastgele bir oyuncu numarasıyla oyun istatistikleri toplanır; Ayarlar → Gizlilik'ten kapatabilirsin.
+</tr-TR>
+<en-US>
+New Ice Lake artwork: ice rods and jigs have their own pictures, new buttons, and Grandpa's sled on the map. To improve the game, game statistics are collected with a random player number, without your name; turn this off in Settings → Privacy.
+</en-US>
+```
+
 ## Sürüm notları (1.2.1, iPhone yapı 9, Android yapı 10)
 
 İki mağaza. 1.2.0 yayında ya da onaylandıysa bu kısa not (TR 159, EN 153). 1.2.0 hiç gönderilmediyse 1.2.1 onun

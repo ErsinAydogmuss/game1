@@ -1464,7 +1464,8 @@ Ayrıntı: [`saha-arastirmasi.md`](saha-arastirmasi.md) §7–8 ve [`CLAUDE.md`]
   - **Ayarlar:** Dil satırında GİZLİLİK: aynı kart bilgi olarak, gizlilik politikası
     (`ersinaydogmuss.github.io/olta-gizlilik`), reklam seçimleri (Google'ın formu, gerektiğinde) ve Lisanslar
     (Godot, yazı tipleri, AdMob eklentisi, Google'ın SDK'ları).
-  - Reklam açıkken oyun durur ve ses kısılır; reklam yüklenmediyse teklif görünmez. Kendi analitiğimiz yok.
+  - Reklam açıkken oyun durur ve ses kısılır; reklam yüklenmediyse teklif görünmez.
+  - Oyuncu istatistikleri (1.2.1, Ersin'in kararı 9 Aralık 2026; eski "kendi analitiğimiz yok"un yerine): rastgele oyuncu numarasıyla oyun süresi, izlenen reklamlar, ilerleme ve satın alım Supabase'e gider; oyuncu Ayarlar → Gizlilik'ten kapatır (`docs/istatistik.md`).
   - **Reklamların dengesi** (A3): denge botu reklam izleyen oyuncuyu taklit eder (`SessionSim.ads`: her teklifi
     izler, günde bir saat oynar; ödüllü reklam 30 sn, geçiş 15 sn sürer, oyun saati durur).
     `economy_report -- --hours=16 --seeds=6 --ads`, reklamsızla aynı seed'ler:

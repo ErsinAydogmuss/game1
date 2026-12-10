@@ -227,6 +227,7 @@ var license_panel: LicensePanel
 var supporter_panel: SupporterPanel
 ## Bu oturumda "Reklamlar hakkında" kartı açıldı mı (bir kez).
 var _ad_notice_shown: bool = false
+var _stats_notice_shown: bool = false
 ## Teklif bekleyen Dede isteklerinin parası (ödendikçe toplanır; olta boşa dönünce teklif kartı) ve açık kartın
 ## teklifi (reklam izlenince bir kez daha verilir).
 var _ad_request_coins: int = 0
@@ -4215,6 +4216,12 @@ func _tend_ads(delta: float) -> void:
 				ad_notice.open_notice()
 			return
 		Ads.start()
+		return
+	# Oyuncu istatistikleri (1.2.1): "Reklamlar hakkında" kartını eski sürümde görmüş oyuncu satırı bir kez görür
+	# (görmeden rapor gitmez).
+	if Stats.needs_notice() and not _stats_notice_shown:
+		_stats_notice_shown = true
+		ad_notice.open_stats()
 		return
 	if _ad_request_coins > 0:
 		var coins := _ad_request_coins

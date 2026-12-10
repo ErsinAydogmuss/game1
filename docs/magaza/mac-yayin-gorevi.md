@@ -26,7 +26,27 @@
 
 ---
 
-## Şimdiki durum (8 Aralık 2026, sürüm 1.2.1): önce bunu oku
+## Şimdiki durum (10 Aralık 2026, sürüm 1.2.1, iPhone yapı 10, Android 11: oyuncu istatistikleri): önce bunu oku
+
+- **Bu tur:** 1.2.1'e oyuncu istatistikleri eklendi (Kazı'daki gibi Supabase; `docs/istatistik.md`).
+  - Yapı 9 ve AAB 10 (9 Aralık'ta gönderilmişti) incelemeden geri çekilir.
+  - Yerlerine iPhone yapı **10**, Android sürüm kodu **11** gelir; görünen sürüm yine 1.2.1.
+- **Gönderimden önce:**
+  1. Supabase'te `tools/supabase/olta_stats.sql` çalıştırılır (`docs/istatistik.md` §1) ve curl'le denenir (§2).
+  2. Gizlilik sayfası yayınlanır: `docs/gizlilik-sayfasi/index.html` → `olta-gizlilik` deposu, yeni 4a. madde.
+  3. Play'de Veri güvenliği, App Store Connect'te App Privacy güncellenir (`docs/istatistik.md` §5).
+  4. Sürüm notu: `magaza-metinleri.md` → "Sürüm notları (1.2.1, iPhone yapı 10, Android yapı 11…)".
+- **Akış:**
+  1. 5: iPhone yapı 10. 6: AAB 11, `check_aab.py`.
+  2. Play: AAB 11 ve sürüm notu (sürüm 10'un yerine).
+  3. App Store Connect: 1.2.1 sürümüne yapı 10 ve Destekçi Paketi.
+  4. Ersin'in onayıyla iki mağazada gönder.
+  5. 9: rapor, durum.md'ye.
+- **Telefon denemesi:** 98 (`docs/iphone-kurulum.md`).
+
+Aşağıdaki 8 Aralık notu yapı 9 ve 10 içindi; yapılanlar bu tura aynen geçer.
+
+## Önceki tur (8 Aralık 2026, sürüm 1.2.1, yapı 9 / 10)
 
 - **Bu tur: Buz Gölü'nün görselleri, sürüm 1.2.1** (iPhone yapı **9**, Android sürüm kodu **10**). Senin Gemini'de
   ürettiğin Parti 6 görselleri oyunda: buz kamışları ve jig'ler dükkânda, buz tekniğinin ikonu, eylem düğmesinin

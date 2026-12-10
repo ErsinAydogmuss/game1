@@ -1,0 +1,5 @@
+{
+	"_note": "Oyuncu istatistikleri (docs/istatistik.md): Supabase projesinin adresi (https://<proje>.supabase.co) ve açık anahtarı (Project Settings → API Keys: publishable / anon). Olta, Kazı'nın projesinde kendi tablosuna (olta_players) report_olta işleviyle yazar. Açık anahtar oyunun içine girer; tabloyu okuyamaz, yalnızca işlevi çağırır. İkisi de boşsa istatistik kapalı.",
+	"url": "https://xsjtgvskkeczbfavzdnt.supabase.co",
+	"key": "sb_publishable_2U7yB-kS3nrtHEchR9naXA_2BEpRWM_"
+}

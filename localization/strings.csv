@@ -918,6 +918,9 @@ UI_PRIVACY_POLICY,Privacy policy,Gizlilik politikası
 UI_SET_PRIVACY,Privacy,Gizlilik
 UI_SET_PRIVACY_OPTIONS,Ad choices,Reklam seçimleri
 UI_LICENSES,Licenses,Lisanslar
+UI_SET_STATS,Game statistics,Oyun istatistikleri
+UI_STATS_ID,Player no: %s,Oyuncu no: %s
+UI_STATS_NOTICE,"To improve the game, short statistics (play time, rank, species, ads watched) are collected with a random player number, never your name. You can turn this off here.","Oyunu geliştirmek için, adın olmadan rastgele bir oyuncu numarasıyla kısa istatistikler (oyun süresi, rütbe, türler, izlenen reklamlar) toplanır. Buradan kapatabilirsin."
 UI_LICENSES_INTRO,Olta uses free and open-source software and fonts. Their licenses ask for these notices to be shipped with the game.,"Olta, ücretsiz ve açık kaynaklı yazılımlar ve yazı tipleri kullanır. Lisansları, bu notların oyunla birlikte verilmesini ister."
 UI_LICENSES_FONTS,Fonts,Yazı tipleri
 UI_LICENSES_LIBS,Libraries,Kitaplıklar

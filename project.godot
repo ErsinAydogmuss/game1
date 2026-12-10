@@ -32,6 +32,7 @@ GameState="*res://scripts/autoload/game_state.gd"
 Sounds="*res://scripts/autoload/sounds.gd"
 Ads="*res://scripts/autoload/ads.gd"
 Purchases="*res://scripts/autoload/purchases.gd"
+Stats="*res://scripts/autoload/stats.gd"
 
 [debug]
 

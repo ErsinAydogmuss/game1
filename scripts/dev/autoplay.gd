@@ -7215,10 +7215,15 @@ func _play_ads() -> void:
 	var offer: AdOfferPanel = main.get("ad_offer")
 	var shop: ShopPanel = main.get("shop_panel")
 	Ads.use_fake("reward")
+	# Oyuncu istatistikleri (1.2.1): botta kapalı; burada deneme kipinde açılır (raporlar gönderilmez, birikir).
+	Stats.use_fake()
 	# 1) "Reklamlar hakkında" kartı oyunun ilk sakin anında, ısınmadan önce de (Apple 22 Kasım 2026, 2.1: ATT
 	# penceresini 3. balıktan sonra bulamadı; Kazı 0.14.1 gibi oyunun başında). Kart açılmadan reklamlar başlamaz.
 	var shown := await _wait_until(func() -> bool: return notice.visible, 3.0)
+	var reports_before := Stats.fake_reports.size()
 	await _wait(0.4)
+	_check("kart açılmadan istatistik raporu gitmez (%d rapor); kart satırı gösterince görüldü" % reports_before,
+			reports_before == 0 and StatsRules.is_told(StatsRules.state(save.settings)))
 	_check("\"Reklamlar hakkında\" kartı oyunun başında, ısınmadan önce (%d balık; ilk kez, reklamlar başlamadı)"
 			% save.catches, shown and not notice.info and save.catches < AdRules.WARMUP_CATCHES and not Ads.started
 			and tr("UI_ADS_NOTICE_BODY") in _texts_in(notice))
@@ -7226,6 +7231,10 @@ func _play_ads() -> void:
 			and _panel_inside(notice))
 	_check("kartta politika ve ANLADIM; reklam seçimleri ve lisanslar yok", notice.policy_button.visible
 			and notice.ok_button.visible and not notice.choices_button.visible and not notice.licenses_button.visible)
+	_check("kartta oyun istatistiklerinin satırı: ne toplandığı, oyuncu numarası, AÇIK", notice.stats_row.visible
+			and tr("UI_STATS_NOTICE") in _texts_in(notice) and Stats.short_id().length() == 8
+			and (tr("UI_STATS_ID") % Stats.short_id()) in _texts_in(notice)
+			and notice.stats_button.text == UiKit.upper(tr("UI_ON")))
 	_check_panel_buttons(notice, "bildirim kartının düğmeleri")
 	await _shot("01_bildirim")
 	await _tap_control(notice.ok_button)
@@ -7493,6 +7502,22 @@ func _play_ads() -> void:
 			and notice.licenses_button.visible and not notice.ok_button.visible and settings.visible)
 	_check("bilgi kartı küçülmeden sığar (ölçek %.3f)" % notice.fit_scale(), notice.fit_scale() > 0.999 and _panel_inside(notice))
 	_check_panel_buttons(notice, "bilgi kartının düğmeleri")
+	var sent_before := Stats.fake_reports.size()
+	_check("istatistik raporları gidiyor (%d rapor; alanlar tam, rütbe ve türler kayıttan)" % sent_before,
+			sent_before > 0 and (Stats.fake_reports.back()["p"] as Dictionary).size() == StatsRules.FIELDS.size()
+			and int((Stats.fake_reports.back()["p"] as Dictionary)["rank"]) == Rank.rank(db, save)
+			and int((Stats.fake_reports.back()["p"] as Dictionary)["ads_rewarded"]) > 0)
+	await _tap_control(notice.stats_button)
+	await _wait_frames(3)
+	_check("İSTATİSTİK KAPALI: düğme KAPALI, kayıtta kapalı", notice.stats_button.text == UiKit.upper(tr("UI_OFF"))
+			and not Stats.allowed() and StatsRules.is_off(StatsRules.state(save.settings)) and notice.visible)
+	Stats.request_send()
+	await _wait(StatsRules.MIN_GAP + 1.0)
+	_check("kapalıyken rapor gitmez", Stats.fake_reports.size() == sent_before)
+	await _shot("12_gizlilik_kapali")
+	await _tap_control(notice.stats_button)
+	await _wait_frames(3)
+	_check("yeniden AÇIK", notice.stats_button.text == UiKit.upper(tr("UI_ON")) and Stats.allowed())
 	await _wait(0.4)
 	await _shot("12_gizlilik")
 	await _tap_control(notice.licenses_button)
@@ -7522,6 +7547,28 @@ func _play_ads() -> void:
 	_check("kart kapanınca ayarlar açık, reklamlar yeniden başlamaz", not notice.visible and settings.visible)
 	await _tap(settings.close_button.get_global_rect().get_center())
 	await _wait(0.6)
+	# 11) Kartı eski sürümde görmüş oyuncu (1.2.1): istatistik satırını görmediyse kart bir kez, ANLADIM'la açılır.
+	StatsRules.state(save.settings)["told"] = false
+	main.set("_stats_notice_shown", false)
+	var sent_old := Stats.fake_reports.size()
+	var again := await _wait_until(func() -> bool: return notice.visible, 8.0)
+	await _wait(0.4)
+	_check("eski oyuncuya istatistik kartı bir kez: satır, politika ve ANLADIM; lisanslar ve reklam seçimleri yok",
+			again and notice.stats_intro and notice.stats_row.visible and notice.ok_button.visible
+			and notice.policy_button.visible and not notice.licenses_button.visible and not notice.choices_button.visible)
+	_check("istatistik kartı küçülmeden sığar (ölçek %.3f)" % notice.fit_scale(), notice.fit_scale() > 0.999
+			and _panel_inside(notice))
+	_check("kart görülmeden rapor gitmedi; görünce görüldü", Stats.fake_reports.size() == sent_old
+			and StatsRules.is_told(StatsRules.state(save.settings)))
+	await _shot("14_istatistik_karti")
+	await _tap_control(notice.ok_button)
+	await _wait(1.0)
+	_check("ANLADIM → kart kapanır, reklamlar sürer", not notice.visible and Ads.started)
+	var resumed := await _wait_until(func() -> bool: return Stats.fake_reports.size() > sent_old,
+			StatsRules.MIN_GAP + 2.0)
+	_check("kart görülünce raporlar yeniden gider", resumed)
+	await _wait(6.0)
+	_check("istatistik kartı bir kez", not notice.visible)
 	_check_buttons()
 	for line in _results:
 		print("KONTROL ", line)

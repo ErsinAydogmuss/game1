@@ -105,6 +105,8 @@ func reset_save() -> void:
 		fresh.settings["locale"] = locale
 	# Gerçek parayla alınanlar (Destekçi Paketi) kayıtla silinmez.
 	StoreRules.carry(save, fresh)
+	# Oyuncu istatistiğinin seçimi (kapalıysa kapalı kalır), sayaçları ve oyuncu numarası da (StatsRules.carry).
+	StatsRules.carry(save, fresh)
 	use_save(fresh)
 	save_game()
 

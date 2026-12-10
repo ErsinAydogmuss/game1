@@ -19,6 +19,8 @@ signal ready_changed
 signal coins_rewarded(amount: int)
 ## Ödüllü reklam sonuna kadar izlenmedi (main söyler: ödül yok).
 signal reward_missed(place: String)
+## Ödüllü reklam sonuna kadar izlendi ya da geçiş reklamı gösterildi (kind: "rewarded", "interstitial"; Stats sayar).
+signal ad_watched(kind: String)
 
 const IDS_PATH := "res://data/ads.json"
 ## Gizlilik politikası (Ersin'in GitHub Pages sitesi; Ayarlar ve "Reklamlar hakkında" kartı açar).
@@ -193,6 +195,7 @@ func show_rewarded(place: String) -> bool:
 	if earned:
 		AdRules.record_reward(_state(), place, today())
 		GameState.save_game()
+		ad_watched.emit("rewarded")
 	else:
 		reward_missed.emit(place)
 	_reload()
@@ -226,6 +229,7 @@ func show_interstitial() -> bool:
 	if shown:
 		AdRules.record_interstitial(_state(), today())
 		GameState.save_game()
+		ad_watched.emit("interstitial")
 	_reload()
 	ready_changed.emit()
 	return shown
