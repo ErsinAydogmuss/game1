@@ -4217,7 +4217,7 @@ func _tend_ads(delta: float) -> void:
 			return
 		Ads.start()
 		return
-	# Oyuncu istatistikleri (1.2.1): "Reklamlar hakkında" kartını eski sürümde görmüş oyuncu satırı bir kez görür
+	# Oyuncu istatistikleri (1.2.2): "Reklamlar hakkında" kartını eski sürümde görmüş oyuncu satırı bir kez görür
 	# (görmeden rapor gitmez).
 	if Stats.needs_notice() and not _stats_notice_shown:
 		_stats_notice_shown = true

@@ -1,5 +1,5 @@
 extends BaseTest
-## Oyuncu istatistikleri (Kazı'nın v0.16.2 katmanı, Olta'da 1.2.1): ayarlardaki sayaçlar, oyuncu numarasının biçimi,
+## Oyuncu istatistikleri (Kazı'nın v0.16.2 katmanı, Olta'da 1.2.2): ayarlardaki sayaçlar, oyuncu numarasının biçimi,
 ## kayıt sıfırlanınca taşınanlar, sunucunun ayarı ve başlıkları, ilerleme (kayıttan türer) ve sunucuya giden rapor
 ## (StatsRules); ayar dosyası, Stats autoload'u ve sunucunun SQL'i.
 

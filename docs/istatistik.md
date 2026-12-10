@@ -1,4 +1,4 @@
-# Oyuncu istatistikleri (1.2.1): Supabase kurulumu ve okunması
+# Oyuncu istatistikleri (1.2.2): Supabase kurulumu ve okunması
 
 Ersin'in kararı (9 Aralık 2026): Kazı'daki gibi. Oyun her oyuncu için Supabase'te **tek satırlık** bir istatistik tutar
 ve birkaç dakikada bir günceller. Bu, CLAUDE.md'nin eski "kendi analitiğimiz yok" kuralının yerine geçer.
@@ -9,7 +9,7 @@ ve birkaç dakikada bir günceller. Bu, CLAUDE.md'nin eski "kendi analitiğimiz 
   ilk 8 hanesi yazar.
 - İlk "Reklamlar hakkında" kartında da aynı satır var (KVKK aydınlatması).
 - Oyuncu satırı görmeden rapor gitmez: yeni oyuncu ilk "Reklamlar hakkında" kartında görür; kartı eski sürümde
-  görmüş oyuncuya 1.2.1'de bir kez yalnızca istatistik için aynı kart (ANLADIM'lı) açılır.
+  görmüş oyuncuya 1.2.2'de bir kez yalnızca istatistik için aynı kart (ANLADIM'lı) açılır.
 - Kapalıyken sayaçlar da işlemez: yeniden açınca kapalı geçen süre gitmez.
 - Gizlilik politikasının 4a. maddesi bunu anlatır.
 
@@ -168,7 +168,7 @@ yeniden açar: cevapta "silindi; yeniden gönderilmesin istersen Ayarlar → Giz
     (isim, hesap ya da iletişim bilgisiyle eşleşmiyor); izleme için değil.
   - İzleme izni (ATT) penceresi bu istatistik için gerekmez: reklam kimliği kullanılmıyor, veri başka şirketlerin
     verisiyle birleştirilmiyor.
-- **Mağaza notu:** 1.2.1'in notunda istatistik satırı (`docs/magaza/magaza-metinleri.md`).
+- **Mağaza notu:** 1.2.2'nin notunda istatistik satırı (`docs/magaza/magaza-metinleri.md`).
 
 ## 6. Ücretsiz planın sınırları
 

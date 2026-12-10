@@ -230,11 +230,27 @@ Play tr: Geçiş reklamlarını kaldırır; kaptan şapkası, altın yelek ve ol
 Play en: Removes interstitial ads; adds a captain's hat, golden vest and rod, a scarf for Tekir, boat paint and a golden photo frame. One-time purchase. Gives no luck and no coins.
 ```
 
-## Sürüm notları (1.2.1, iPhone yapı 10, Android yapı 11: oyun istatistikleri)
+## Sürüm notları (1.2.2, iPhone yapı 10, Android yapı 11: oyun istatistikleri)
 
-İki mağaza. 9 Aralık 2026: Ersin 1.2.1'i (iPhone 9, Android 10) incelemeden geri çekti, istatistikler aynı sürümle çıkar
-(`docs/istatistik.md`). 1.2.0 yayında değil: Buz Gölü'nün notu ve istatistik cümlesi (TR 442, EN 471; en çok
-500). Play'de yapı 10 (1.2.1) bu arada onaylanıp yayına çıktıysa kısa not (TR 251, EN 244).
+İki mağaza (`docs/istatistik.md`). İstatistikler 1.2.1'e girecekti; Apple 1.2.1'i (yapı 9) geri çekilemeden onayladı
+(10 Aralık 2026), bu yüzden sürüm 1.2.2.
+
+- **App Store:** 1.2.1 onaylı: 1.2.2'nin notu yalnızca istatistikler (aşağıdaki "1.2.2 notu").
+- **Play:** sürüm kodu 10 (1.2.1) yayına çıktıysa yine "1.2.2 notu". 10 hâlâ incelemedeyken 11 gönderilirse (10'un yerine
+  geçer, oyuncular 1.2.1'i hiç görmez) Buz Gölü'nün notu ve istatistik cümlesi (TR 442, EN 471; en çok 500).
+
+1.2.2 notu (TR 205, EN 193):
+
+```
+<tr-TR>
+Oyun istatistikleri: oyunu geliştirmek için, adın olmadan rastgele bir oyuncu numarasıyla kısa istatistikler (oyun süresi, rütbe, türler, izlenen reklamlar) toplanır. Ayarlar → Gizlilik'ten kapatabilirsin.
+</tr-TR>
+<en-US>
+Game statistics: to improve the game, short statistics (play time, rank, species, ads watched) are collected with a random player number, without your name. Turn this off in Settings → Privacy.
+</en-US>
+```
+
+Play'de 10 incelemedeyken (Buz Gölü'nün notu ve istatistik cümlesi):
 
 ```
 <tr-TR>
@@ -245,7 +261,7 @@ New: Ice Lake! A frozen mountain lake included in the Supporter Pack (rank 5): d
 </en-US>
 ```
 
-Kısa not (yapı 10 yayındaysa):
+Eski kısa not (1.2.1 ve istatistik birlikteyken; artık kullanılmaz):
 
 ```
 <tr-TR>

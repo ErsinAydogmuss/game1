@@ -466,7 +466,7 @@ Oyun açılınca kullanıcıdan şunlara bakmasını iste (v0.3: büyük göl; v
 97. **Buz Gölü'nün görselleri: harita ve rehber.** Haritada buzun rozeti (karlı göl, buz deliği) ve Dede'nin kızağı
     (balık kasası ve fener) var mı, rozete binmiyor mu? Destekçi panelinin ilk karosu da bu rozetle mi? Rehberin
     Buz Gölü sayfasında burgu ve kızak resimleri.
-98. **Oyun istatistikleri (1.2.1, yapı 10).** Ayarlar → GİZLİLİK: kartta "Oyun istatistikleri · Oyuncu no: …" satırı,
+98. **Oyun istatistikleri (1.2.2, yapı 10).** Ayarlar → GİZLİLİK: kartta "Oyun istatistikleri · Oyuncu no: …" satırı,
     açıklaması ve AÇIK düğmesi var mı, kart küçülmeden sığıyor mu? Bir iki dakika oyna, uygulamayı arka plana al:
     Supabase → Table Editor → şema `reports` → `olta_oyuncular`'da bu oyuncu numarasıyla bir satır çıkıyor mu (rütbe,
     tür, dakika doğru mu)? KAPALI'ya bas, birkaç dakika oyna: satırın `son_gorulme`'si değişmemeli. Yeniden AÇIK.

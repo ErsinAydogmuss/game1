@@ -7215,7 +7215,7 @@ func _play_ads() -> void:
 	var offer: AdOfferPanel = main.get("ad_offer")
 	var shop: ShopPanel = main.get("shop_panel")
 	Ads.use_fake("reward")
-	# Oyuncu istatistikleri (1.2.1): botta kapalı; burada deneme kipinde açılır (raporlar gönderilmez, birikir).
+	# Oyuncu istatistikleri (1.2.2): botta kapalı; burada deneme kipinde açılır (raporlar gönderilmez, birikir).
 	Stats.use_fake()
 	# 1) "Reklamlar hakkında" kartı oyunun ilk sakin anında, ısınmadan önce de (Apple 22 Kasım 2026, 2.1: ATT
 	# penceresini 3. balıktan sonra bulamadı; Kazı 0.14.1 gibi oyunun başında). Kart açılmadan reklamlar başlamaz.
@@ -7547,7 +7547,7 @@ func _play_ads() -> void:
 	_check("kart kapanınca ayarlar açık, reklamlar yeniden başlamaz", not notice.visible and settings.visible)
 	await _tap(settings.close_button.get_global_rect().get_center())
 	await _wait(0.6)
-	# 11) Kartı eski sürümde görmüş oyuncu (1.2.1): istatistik satırını görmediyse kart bir kez, ANLADIM'la açılır.
+	# 11) Kartı eski sürümde görmüş oyuncu (1.2.2): istatistik satırını görmediyse kart bir kez, ANLADIM'la açılır.
 	StatsRules.state(save.settings)["told"] = false
 	main.set("_stats_notice_shown", false)
 	var sent_old := Stats.fake_reports.size()

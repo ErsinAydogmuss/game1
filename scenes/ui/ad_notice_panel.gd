@@ -129,7 +129,7 @@ func open_notice() -> void:
 	_mark_told()
 
 
-## Kartı eski sürümde görmüş oyuncuya bir kez (1.2.1): istatistik satırıyla, ANLADIM'la; reklamlar zaten başladı.
+## Kartı eski sürümde görmüş oyuncuya bir kez (1.2.2): istatistik satırıyla, ANLADIM'la; reklamlar zaten başladı.
 func open_stats() -> void:
 	info = true
 	stats_intro = true

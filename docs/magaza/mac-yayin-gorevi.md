@@ -26,25 +26,26 @@
 
 ---
 
-## Şimdiki durum (10 Aralık 2026, sürüm 1.2.1, iPhone yapı 10, Android 11: oyuncu istatistikleri): önce bunu oku
+## Şimdiki durum (10 Aralık 2026, sürüm 1.2.2, iPhone yapı 10, Android 11: oyuncu istatistikleri): önce bunu oku
 
-- **Bu tur:** 1.2.1'e oyuncu istatistikleri eklendi (Kazı'daki gibi Supabase; `docs/istatistik.md`).
-  - Yapı 9 ve AAB 10 (9 Aralık'ta gönderilmişti) incelemeden geri çekilir.
-  - Yerlerine iPhone yapı **10**, Android sürüm kodu **11** gelir; görünen sürüm yine 1.2.1.
-- **Gönderimden önce:**
-  1. Supabase'te `tools/supabase/olta_stats.sql` çalıştırılır (`docs/istatistik.md` §1) ve curl'le denenir (§2).
-  2. Gizlilik sayfası yayınlanır: `docs/gizlilik-sayfasi/index.html` → `olta-gizlilik` deposu, yeni 4a. madde.
-  3. Play'de Veri güvenliği, App Store Connect'te App Privacy güncellenir (`docs/istatistik.md` §5).
-  4. Sürüm notu: `magaza-metinleri.md` → "Sürüm notları (1.2.1, iPhone yapı 10, Android yapı 11…)".
+- **Bu tur:** oyuncu istatistikleri (Kazı'daki gibi Supabase; `docs/istatistik.md`), görünen sürüm **1.2.2**.
+  - 1.2.1'e girecekti: Apple 1.2.1'i (yapı 9) geri çekilemeden onayladı (yapı 10'un yüklemesi "train 1.2.1 is closed"
+    dedi). 1.2.1 App Store'da onaylı kalır (yayına alınmadıysa Ersin'e sor); istatistikler 1.2.2 ile gelir.
+  - Play: sürüm kodu 10 (1.2.1) incelemedeydi. Onaylanıp yayına çıktıysa 11 küçük güncellemedir; hâlâ incelemedeyse
+    11'i göndermek 10'un incelemesini yeniden başlatır (Ersin'e sor).
+- **Yapıldı (10 Aralık):** Supabase'te `tools/supabase/olta_stats.sql` çalıştı (tablo, işlev, görünümler, silme işi;
+  oyunun açık anahtarıyla rapor 204, okuma 401; deneme satırları silindi). Gizlilik sayfası yayında (4a). Play'de Veri
+  güvenliği kaydedildi (silme isteği "Evet" ve adresi `…/olta-gizlilik/#data-deletion`, satın alma geçmişine "Analiz");
+  incelemeye gönderilmedi, sürümle birlikte gider.
 - **Akış:**
-  1. 5: iPhone yapı 10. 6: AAB 11, `check_aab.py`.
-  2. Play: AAB 11 ve sürüm notu (sürüm 10'un yerine).
-  3. App Store Connect: 1.2.1 sürümüne yapı 10 ve Destekçi Paketi.
+  1. 5: iPhone yapı 10 (1.2.2). 6: AAB 11, `check_aab.py`.
+  2. Play: AAB 11 ve sürüm notu (`magaza-metinleri.md` → "Sürüm notları (1.2.2…)").
+  3. App Store Connect: yeni sürüm 1.2.2, yapı 10, "1.2.2 notu"; App Privacy (`docs/istatistik.md` §5).
   4. Ersin'in onayıyla iki mağazada gönder.
   5. 9: rapor, durum.md'ye.
 - **Telefon denemesi:** 98 (`docs/iphone-kurulum.md`).
 
-Aşağıdaki 8 Aralık notu yapı 9 ve 10 içindi; yapılanlar bu tura aynen geçer.
+Aşağıdaki 8 Aralık notu yapı 9 ve 10 içindi.
 
 ## Önceki tur (8 Aralık 2026, sürüm 1.2.1, yapı 9 / 10)
 
