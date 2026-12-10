@@ -43,6 +43,10 @@
   3. App Store Connect: yeni sürüm 1.2.2, yapı 10, "1.2.2 notu"; App Privacy (`docs/istatistik.md` §5).
   4. Ersin'in onayıyla iki mağazada gönder.
   5. 9: rapor, durum.md'ye.
+- **Gönderildi (10 Aralık akşam, Ersin'in "Gönder"iyle):** App Store'da 1.2.2 (yapı 10) "Waiting for Review"
+  (1.2.1 yayında; onaydan sonra kendiliğinden yayın; App Privacy'ye Kullanıcı kimliği ve satın alma geçmişine Analiz
+  eklendi). Play'de 11 (1.2.2) incelemede: 10'un incelemesi iptal edilip 11'le yeniden başladı (notlar Buz Gölü +
+  istatistik; Veri güvenliği de). Sırada iki mağazanın onayı; Play yayına girince AdMob'da Android için "Mağaza ekle".
 - **Telefon denemesi:** 98 (`docs/iphone-kurulum.md`).
 
 Aşağıdaki 8 Aralık notu yapı 9 ve 10 içindi.
